@@ -20,7 +20,7 @@ export function ConfirmStep({
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="font-heading text-4xl leading-[1.05] font-bold tracking-[-0.035em]">
+      <h2 className="font-heading text-3xl leading-[1.05] font-bold sm:text-4xl tracking-[-0.035em]">
         Confirme o envio
       </h2>
       <dl className="flex flex-col gap-4">

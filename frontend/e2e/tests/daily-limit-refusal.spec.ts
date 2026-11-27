@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import {
   chooseRecipient,
+  clearAmount,
   completeProfile,
   DEMO,
   DEMO_PHONE_DIGITS,
   openAccount,
   signUp,
-  transfer,
   typeAmount,
   uniqueEmail,
   uniquePhoneDigits,
@@ -28,7 +28,10 @@ test('an amount above the daily limit is held on the keypad and a refused transf
   await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
 
   // Within the limit but above the balance of a new account: the saga refuses it and the reason is in Portuguese.
-  await transfer(page, DEMO_PHONE_DIGITS, '4.000,00', DEMO.fullName);
+  await clearAmount(page);
+  await typeAmount(page, '4.000,00');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
   const status = page.getByRole('status');
   await expect(status).toContainText('Recusada', { timeout: 30_000 });
   await expect(page.getByText('Motivo: Saldo insuficiente para esta transferência.')).toBeVisible();

@@ -63,7 +63,8 @@ export async function signIn(page: Page, email: string, password: string): Promi
 /** Opens the account on "Início" and waits for the balance to finish counting up. */
 export async function openAccount(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Abrir conta' }).click();
-  await expect(page.getByText('Saldo disponível')).toBeVisible();
+  // Opening the account and loading the home cross three services: allow for a cold stack.
+  await expect(page.getByText('Saldo disponível')).toBeVisible({ timeout: 15_000 });
   await expectSettledBalance(page);
 }
 
@@ -130,6 +131,16 @@ export async function typeAmount(page: Page, amount: string): Promise<void> {
   await expect(page.getByRole('status', { name: 'Valor' })).toHaveText(
     new RegExp(`^R\\$\\s${amount.replace('.', '\\.')}$`),
   );
+}
+
+/** Erases the amount on the keypad back to zero. */
+export async function clearAmount(page: Page): Promise<void> {
+  const amount = page.getByRole('status', { name: 'Valor' });
+  const erase = page.getByRole('button', { name: 'Apagar' });
+  await expect(async () => {
+    await erase.click();
+    await expect(amount).toHaveText(/^R\$\s0,00$/, { timeout: 200 });
+  }).toPass({ timeout: 10_000, intervals: [0] });
 }
 
 /** Runs the three steps of "Transferir" (recipient, amount, confirm); the caller asserts the result. */

@@ -38,7 +38,13 @@ export function StepBar({
                 active ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
-              {index + 1}. {step.label}
+              <span aria-hidden={done ? true : undefined}>
+                {index + 1}. {step.label}
+              </span>
+              {/* The name of a done step contains its visible label's text (WCAG 2.5.3). */}
+              {done ? (
+                <span className="sr-only">{`Voltar para ${index + 1}. ${step.label}`}</span>
+              ) : null}
             </span>
           </>
         );
@@ -49,7 +55,6 @@ export function StepBar({
                 type="button"
                 disabled={disabled}
                 onClick={() => onGo(step.id)}
-                aria-label={`Voltar para ${step.label}`}
                 className="flex min-h-11 w-full flex-col justify-center gap-1.5 rounded-sm py-1 text-left disabled:opacity-50"
               >
                 {body}

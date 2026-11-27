@@ -7,7 +7,7 @@ import { displayPhone } from '@/lib/phone';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 const KEY_CLASS =
-  'grid h-16 place-items-center rounded-2xl bg-glass-strong text-2xl font-semibold tabular-nums transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-95 disabled:opacity-50';
+  'grid h-14 place-items-center rounded-2xl sm:h-16 bg-glass-strong text-2xl font-semibold tabular-nums transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-95 disabled:opacity-50';
 
 /** Step 2: the amount on a big numeric keypad, with what is left of today's limit. */
 export function AmountStep({
@@ -51,7 +51,7 @@ export function AmountStep({
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="font-heading text-4xl leading-[1.05] font-bold tracking-[-0.035em]">
+      <h2 className="font-heading text-3xl leading-[1.05] font-bold sm:text-4xl tracking-[-0.035em]">
         Quanto você quer enviar?
       </h2>
       <div className="flex items-center gap-3">

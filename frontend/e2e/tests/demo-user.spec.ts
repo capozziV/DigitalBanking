@@ -7,7 +7,8 @@ test('the demo user signs in and sees balance, statement entries and notificatio
   await signIn(page, DEMO.email, DEMO.password);
 
   await expect(page.getByText(`Olá, ${DEMO.fullName.split(' ')[0]}`)).toBeVisible();
-  await expect(page.getByText('Saldo disponível')).toBeVisible();
+  // The home crosses three services behind the BFF: allow for a cold stack.
+  await expect(page.getByText('Saldo disponível')).toBeVisible({ timeout: 15_000 });
   await expectSettledBalance(page);
 
   await page.getByRole('link', { name: 'Extrato', exact: true }).first().click();

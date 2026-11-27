@@ -51,24 +51,27 @@ export function HomePage() {
   return (
     <div>
       <h1 className="font-heading text-3xl font-bold tracking-[-0.03em] lg:text-4xl">Início</h1>
+      {/* From the session, known before the home loads: the greeting never pushes the content down. */}
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">
+        {firstName ? `Olá, ${firstName}` : 'Olá'}
+      </p>
       {failed ? (
-        <div className="mt-4">
+        <div>
           <LoadError onRetry={() => void query.refetch()} />
         </div>
       ) : null}
       {home === null && !failed ? (
-        <div className="mt-6 grid gap-4" aria-busy="true">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-32 rounded-2xl" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-busy="true">
+          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-72 rounded-2xl" />
         </div>
       ) : null}
       {home !== null ? (
         <>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">
-            {firstName ? `Olá, ${firstName}` : 'Olá'}
-          </p>
           {account ? (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Reveal>
                 <GlassPanel className="flex h-full flex-col p-5">
                   <span className="text-xs tracking-wide text-muted-foreground uppercase">
