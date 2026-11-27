@@ -55,6 +55,12 @@ describe('SignInPage', () => {
     expect(card.closest('.hidden')).toBeNull();
   });
 
+  it('uses a compact card on phones, so the form stays above the fold', async () => {
+    renderRoutes('/entrar');
+    const card = await screen.findByRole('img', { name: 'Cartão Black' });
+    expect(card).toHaveAttribute('data-compact-phone', 'true');
+  });
+
   it('shows capzzPay once as visible text in the sign-in content (the card brand)', async () => {
     renderRoutes('/entrar');
     await screen.findByRole('img', { name: 'Cartão Black' });

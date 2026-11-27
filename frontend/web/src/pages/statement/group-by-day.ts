@@ -1,6 +1,5 @@
 import type { Entry } from '@/lib/api-types';
-
-export const BANK_TIME_ZONE = 'America/Sao_Paulo';
+import { BANK_TIME_ZONE } from '@/components/entries/bank-time';
 
 export interface DayGroup {
   /** `YYYY-MM-DD` of the São Paulo day. */

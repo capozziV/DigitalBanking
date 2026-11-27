@@ -11,7 +11,7 @@ import {
   Field,
   FormError,
   SUBMIT_CLASS,
-} from '@/pages/sign-in/AuthLayout';
+} from '@/components/auth/AuthLayout';
 
 export function CompleteProfilePage() {
   const navigate = useNavigate();

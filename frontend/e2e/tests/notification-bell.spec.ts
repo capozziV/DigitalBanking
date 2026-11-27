@@ -17,16 +17,19 @@ test('the bell shows the unread counter, zeroes it when opened and no text carri
   await completeProfile(page, 'Cliente Sininho E2E', uniquePhoneDigits());
   await openAccount(page);
 
-  const bell = page.locator('app-notification-bell button.bell');
+  // Only the bell of the visible navigation is in the accessibility tree (side nav on desktop, top bar on phones).
+  const bell = page.getByRole('button', { name: /^Notificações/ });
   // The welcome notification is projected from events: reload until the counter shows it.
-  await eventually(page, () => expect(bell.locator('.bell-count')).toBeVisible({ timeout: 2_000 }));
+  await eventually(page, () =>
+    expect(bell).toHaveAccessibleName(/^Notificações, \d+ não lidas?$/, { timeout: 2_000 }),
+  );
 
   await bell.click();
   const panel = page.getByRole('dialog', { name: 'Notificações' });
-  await expect(panel.locator('li').first()).toBeVisible();
-  await expect(bell.locator('.bell-count')).toHaveCount(0);
+  await expect(panel.getByRole('listitem').first()).toBeVisible();
+  await expect(bell).toHaveAccessibleName('Notificações');
 
-  const texts = await panel.locator('li').allTextContents();
+  const texts = await panel.getByRole('listitem').allTextContents();
   expect(texts.length).toBeGreaterThan(0);
   for (const text of texts) expect(text).not.toMatch(UUID);
 

@@ -108,6 +108,9 @@ describe('AccountPage', () => {
     expect(
       screen.getByText('Informe um celular com DDD, como (11) 98765-4321.'),
     ).toBeInTheDocument();
+    const field = screen.getByLabelText('Novo celular');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription('Informe um celular com DDD, como (11) 98765-4321.');
     expect(bff.calls.filter((c) => c.path !== '/bff/home')).toHaveLength(0);
   });
 

@@ -3,10 +3,33 @@ import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '@/routes';
 
+// The screens and the shell are lazy routes. Warm their modules once per test file, so the first
+// test does not spend its waiting time on the transform of a cold import.
+await Promise.all([
+  import('@/shell/AppShell'),
+  import('@/pages/sign-in/SignInPage'),
+  import('@/pages/sign-up/SignUpPage'),
+  import('@/pages/complete-profile/CompleteProfilePage'),
+  import('@/pages/unavailable/UnavailablePage'),
+  import('@/pages/home/HomePage'),
+  import('@/pages/statement/StatementPage'),
+  import('@/pages/transfer/TransferPage'),
+  import('@/pages/notifications/NotificationsPage'),
+  import('@/pages/account/AccountPage'),
+]);
+
 /** Renders the app's real route table at `path` and returns the router to inspect navigation. */
 export function renderRoutes(path: string, onNavigate?: (pathname: string) => void) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  if (onNavigate) router.subscribe((state) => onNavigate(state.location.pathname));
+  // Lazy routes publish more than one state per address (loading, then loaded): report changes only.
+  let last = router.state.location.pathname;
+  if (onNavigate) {
+    router.subscribe((state) => {
+      if (state.location.pathname === last) return;
+      last = state.location.pathname;
+      onNavigate(last);
+    });
+  }
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });

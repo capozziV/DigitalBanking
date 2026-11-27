@@ -10,8 +10,8 @@ import {
   Field,
   FormError,
   SUBMIT_CLASS,
-  isEmail,
-} from '@/pages/sign-in/AuthLayout';
+} from '@/components/auth/AuthLayout';
+import { isEmail } from '@/components/auth/email';
 
 export function SignUpPage() {
   const navigate = useNavigate();

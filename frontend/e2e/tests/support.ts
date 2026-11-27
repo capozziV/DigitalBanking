@@ -60,10 +60,38 @@ export async function signIn(page: Page, email: string, password: string): Promi
   await expect(page).toHaveURL(/\/inicio$/);
 }
 
-/** Opens the account on "Início" and waits for the welcome bonus balance. */
+/** Opens the account on "Início" and waits for the balance to finish counting up. */
 export async function openAccount(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Abrir conta' }).click();
   await expect(page.getByText('Saldo disponível')).toBeVisible();
+  await expectSettledBalance(page);
+}
+
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const AMOUNT = /-?R\$\s[\d.]+,\d{2}/g;
+
+/** "-R$ 1.234,56" as integer cents, from the text only. */
+function centsOf(text: string): number {
+  const digits = text.replace(/\D/g, '');
+  return (text.startsWith('-') ? -1 : 1) * Number.parseInt(digits, 10);
+}
+
+function formatCents(cents: number): string {
+  const absolute = Math.abs(cents);
+  const decimal = `${cents < 0 ? '-' : ''}${Math.floor(absolute / 100)}.${String(absolute % 100).padStart(2, '0')}`;
+  return BRL.format(decimal as `${number}`);
+}
+
+/**
+ * The available balance on "Início" counts up from zero. Waits for its final value: the balance plus the overdraft
+ * limit, both read from the line under it (which does not animate).
+ */
+export async function expectSettledBalance(page: Page): Promise<void> {
+  const detail = await page.getByText(/· saldo .* · cheque especial /).innerText();
+  const [balanceText, overdraftText] = detail.match(AMOUNT) ?? [];
+  expect(balanceText && overdraftText, `amounts in "${detail}"`).toBeTruthy();
+  const available = centsOf(balanceText!) + centsOf(overdraftText!);
+  await expect(page.getByTestId('balance')).toHaveText(formatCents(available));
 }
 
 /**
@@ -79,20 +107,43 @@ export async function eventually(page: Page, check: () => Promise<void>): Promis
   }).toPass({ timeout: 15_000, intervals: [500, 1_000, 2_000, 5_000] });
 }
 
-/** Runs the first three steps of "Transferir" (phone, amount, confirm); the caller asserts the status step. */
-export async function transfer(
+/** Goes to "Transferir", looks the recipient up by phone and checks the full name shown. */
+export async function chooseRecipient(
   page: Page,
   phone: string,
-  amount: string,
   expectedRecipient: string,
 ): Promise<void> {
   await page.getByRole('link', { name: 'Transferir', exact: true }).first().click();
   await page.getByLabel('Celular do destinatário').fill(phone);
   await page.getByRole('button', { name: 'Próximo' }).click();
   await expect(page.getByText(expectedRecipient)).toBeVisible();
-  await page.getByLabel('Valor (R$)').fill(amount);
+}
+
+/**
+ * Types an amount such as "5.000,01" on the keypad of the amount step, one digit button at a time (the keypad fills
+ * the cents from the right), and checks the amount shown.
+ */
+export async function typeAmount(page: Page, amount: string): Promise<void> {
+  for (const digit of amount.replace(/\D/g, '').replace(/^0+/, '')) {
+    await page.getByRole('button', { name: digit, exact: true }).click();
+  }
+  await expect(page.getByRole('status', { name: 'Valor' })).toHaveText(
+    new RegExp(`^R\\$\\s${amount.replace('.', '\\.')}$`),
+  );
+}
+
+/** Runs the three steps of "Transferir" (recipient, amount, confirm); the caller asserts the result. */
+export async function transfer(
+  page: Page,
+  phone: string,
+  amount: string,
+  expectedRecipient: string,
+): Promise<void> {
+  await chooseRecipient(page, phone, expectedRecipient);
+  await typeAmount(page, amount);
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.getByRole('heading', { name: 'Confirme o envio' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
 }
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;

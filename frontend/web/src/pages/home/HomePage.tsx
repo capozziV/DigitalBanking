@@ -10,8 +10,8 @@ import { bff } from '@/lib/bff-client';
 import { formatCents } from '@/lib/money';
 import { problemMessage } from '@/lib/problem';
 import { loadMe, useSession } from '@/lib/session';
-import { EntryList } from '../statement/EntryList';
-import { LoadError } from '../statement/LoadError';
+import { EntryList } from '@/components/entries/EntryList';
+import { LoadError } from '@/components/LoadError';
 import { NO_ACCOUNT, useHome } from './use-home';
 
 const usedPercent = (limit: DailyLimit | null): number =>
@@ -64,7 +64,9 @@ export function HomePage() {
       ) : null}
       {home !== null ? (
         <>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">Olá, {firstName}</p>
+          <p className="mt-1 mb-6 text-sm text-muted-foreground">
+            {firstName ? `Olá, ${firstName}` : 'Olá'}
+          </p>
           {account ? (
             <div className="grid gap-4 lg:grid-cols-2">
               <Reveal>

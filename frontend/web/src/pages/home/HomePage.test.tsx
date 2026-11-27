@@ -54,6 +54,17 @@ describe('HomePage', () => {
     await waitFor(() => expect(bff.pending('/bff/home')).toHaveLength(1));
   };
 
+  it.each([[''], ['   ']])('never greets with an empty name (%j)', async (name) => {
+    fakeSession.customer({
+      customer: { name, email: 'v@example.com', phone: '11987654321' },
+      account,
+    });
+    await open();
+    bff.only('/bff/home').respond(200, { account, dailyLimit: null, latestEntries: [] });
+    expect(await screen.findByText('Olá')).toBeInTheDocument();
+    expect(screen.queryByText(/Olá,/)).not.toBeInTheDocument();
+  });
+
   it('shows the balance, the card of the account type, the daily limit and the latest entries', async () => {
     await open();
     bff.only('/bff/home').respond(200, {

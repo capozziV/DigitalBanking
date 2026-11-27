@@ -1,7 +1,7 @@
 import type { Entry } from '@/lib/api-types';
 import { formatCents } from '@/lib/money';
 import { EntryIcon } from './EntryIcon';
-import { BANK_TIME_ZONE } from './group-by-day';
+import { BANK_TIME_ZONE } from './bank-time';
 
 const timeFormat = new Intl.DateTimeFormat('pt-BR', {
   timeZone: BANK_TIME_ZONE,

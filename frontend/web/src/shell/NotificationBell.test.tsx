@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useNavigate, type NavigateFunction } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationBell } from '@/shell/NotificationBell';
 import { FakeBff } from '@/lib/test-support';
@@ -150,6 +151,46 @@ describe('NotificationBell', () => {
       .only('/bff/notifications')
       .respond(200, page([notification('10', 'x'), notification('9', 'x')]));
     await waitFor(() => expect(within(panel()).getAllByRole('listitem')).toHaveLength(2));
+  });
+
+  it('closes on any route change, not only through its own link', async () => {
+    let navigate: NavigateFunction | null = null;
+    function Navigator() {
+      navigate = useNavigate();
+      return null;
+    }
+    const user = userEvent.setup();
+    renderWithProviders(
+      <>
+        <NotificationBell />
+        <Navigator />
+      </>,
+      { route: '/inicio' },
+    );
+    await user.click(bell());
+    expect(panel()).toBeInTheDocument();
+    await act(async () => {
+      await navigate!('/extrato');
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('closes when the bell is clicked again and on a click outside', async () => {
+    const user = await openWith([notification('9', 'x')], null);
+    await within(panel()).findAllByRole('listitem');
+    await user.click(bell());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(bell());
+    expect(panel()).toBeInTheDocument();
+    await user.click(document.body);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('makes the scrolling list reachable by keyboard, with a name', async () => {
+    await openWith([notification('9', 'x')], null);
+    const region = await within(panel()).findByRole('region', { name: 'Notificações recentes' });
+    expect(region).toHaveAttribute('tabindex', '0');
+    expect(region).toHaveAttribute('data-testid', 'notification-scroll');
   });
 
   it('links to the full screen', async () => {
