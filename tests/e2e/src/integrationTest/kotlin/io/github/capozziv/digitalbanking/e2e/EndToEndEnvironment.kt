@@ -105,7 +105,10 @@ class EndToEndEnvironment(
 
     /** Starts LocalStack first: without the token the whole class is skipped locally (and fails on CI) right away. */
     fun start() {
-        localStack = LocalStackTestSupport.container(listOf("sns", "sqs")).withEnv(NOTIFICATION_QUEUE_SETTINGS)
+        localStack =
+            LocalStackTestSupport
+                .container(listOf("sns", "sqs"), startupTimeout = LOCALSTACK_STARTUP_TIMEOUT)
+                .withEnv(NOTIFICATION_QUEUE_SETTINGS)
         scripts(systemPath("e2e.localstack-init-dir")).forEach { script ->
             localStack.withCopyFileToContainer(
                 MountableFile.forHostPath(script, EXECUTABLE),
@@ -332,7 +335,10 @@ class EndToEndEnvironment(
         private const val MOCK_OAUTH2_CONFIG = "/config/mock-oauth2-config.json"
         private const val TRANSFERS_INSPECTION_QUEUE = "transfers-events-inspection.fifo"
         private const val EXECUTABLE = 0b111_101_101
-        private val LOCALSTACK_INIT_TIMEOUT: Duration = Duration.ofSeconds(60)
+        // The end-to-end LocalStack runs 8 init scripts (2-3 s each under load) and, in a full build, starts next to
+        // four or five other LocalStacks that saturate the CPU: boot alone takes ~80 s, so the 3 min default is too tight.
+        private val LOCALSTACK_STARTUP_TIMEOUT: Duration = Duration.ofMinutes(5)
+        private val LOCALSTACK_INIT_TIMEOUT: Duration = Duration.ofSeconds(120)
         private val INIT_POLL: Duration = Duration.ofMillis(250)
         private val mapper = JsonMapper.builder().build()
 

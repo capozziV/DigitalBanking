@@ -74,7 +74,7 @@ Guia completo, para macOS (zsh) e Linux: [`docs/rodando-localmente.md`](rodando-
 ## Convenções que já custaram caro
 - Agentes em worktree (`.claude/worktrees/`, fora do git) não regeneram nem commitam `graphify-out/`; a coordenadora regenera o grafo depois de juntar as branches.
 - Teste que "passa de primeira" não prova nada: a revisão roda o mutante (desliga a regra) e o teste tem de ficar vermelho. Na etapa 3, o teste de 20 entregas passava sem a deduplicação.
-- LocalStack iniciado logo depois de outros pode passar de 60 s para ficar pronto; o apoio de testes usa 3 min de prazo e imprime os logs do contêiner.
+- LocalStack iniciado logo depois de outros pode passar de 60 s para ficar pronto; o apoio de testes usa 3 min de prazo (o e2e, com 8 scripts de init, usa 5 min mais 2 min para os scripts) e imprime os logs do contêiner.
 - Healthchecks e curls dentro de contêineres usam `127.0.0.1`, nunca `localhost`: no runner do GitHub, `localhost` resolve para IPv6 e o nginx escuta só em IPv4 (sem `listen [::]:80`, que derruba o nginx em máquinas sem IPv6).
 - Script novo em `infra/local/localstack/ready.d` quebra os testes de integração de outros serviços que montam a pasta inteira (na etapa 4, o `04-statement.sh` exigiu DynamoDB no LocalStack do `accounts` e do `transfers`): rode o `./gradlew build` completo ao mexer ali.
 - Toda tabela nova do `accounts` precisa de `grant` próprio para o `accounts_app` (sem `ALTER DEFAULT PRIVILEGES`).
