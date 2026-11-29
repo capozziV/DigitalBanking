@@ -21,4 +21,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("io.micrometer:micrometer-core")
     runtimeOnly(libs.postgresql)
+
+    // MicrometerSagaTracingTest runs the saga spans on a real OpenTelemetry SDK, with an in-memory exporter.
+    testImplementation("io.opentelemetry:opentelemetry-sdk-testing")
+    testImplementation("io.micrometer:micrometer-tracing-bridge-otel")
 }

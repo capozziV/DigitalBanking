@@ -43,10 +43,10 @@ class JdbcTransferRepository(
                 """
                 insert into transfer (id, source_account_id, destination_account_id, amount, description, idempotency_key,
                                       status, step, failure_reason, deadline_at, next_attempt_at, attempts, correlation_id,
-                                      created_at, updated_at, limit_day, limit_reserved, source_customer_id)
+                                      created_at, updated_at, limit_day, limit_reserved, source_customer_id, trace_parent)
                 values (:id, :source, :destination, :amount, :description, :key,
                         :status, :step, :failureReason, :deadline, :nextAttemptAt, :attempts, :correlationId,
-                        :createdAt, :updatedAt, :limitDay, :limitReserved, :sourceCustomer)
+                        :createdAt, :updatedAt, :limitDay, :limitReserved, :sourceCustomer, :traceParent)
                 on conflict (idempotency_key) do nothing
                 """.trimIndent(),
             ).param("id", transfer.id)
@@ -67,6 +67,7 @@ class JdbcTransferRepository(
             .param("limitDay", transfer.limitDay)
             .param("limitReserved", transfer.limitReserved)
             .param("sourceCustomer", transfer.sourceCustomerId)
+            .param("traceParent", transfer.traceParent)
             .update() == 1
 
     override fun tryAcquireLease(

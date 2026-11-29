@@ -6,8 +6,11 @@ import io.github.capozziv.digitalbanking.transfers.application.port.CallResult
 import io.github.capozziv.digitalbanking.transfers.application.port.DailyLimitGateway
 import io.github.capozziv.digitalbanking.transfers.application.port.EventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.port.ReservationResult
+import io.github.capozziv.digitalbanking.transfers.application.port.SagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.port.StepRecord
+import io.github.capozziv.digitalbanking.transfers.application.port.StepSpanOutcome
 import io.github.capozziv.digitalbanking.transfers.application.port.TransactionRunner
+import io.github.capozziv.digitalbanking.transfers.application.port.TransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferStepLog
 import io.github.capozziv.digitalbanking.transfers.domain.StepCall
@@ -15,6 +18,7 @@ import io.github.capozziv.digitalbanking.transfers.domain.StepOutcome
 import io.github.capozziv.digitalbanking.transfers.domain.Transfer
 import io.github.capozziv.digitalbanking.transfers.domain.TransferStep
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -26,6 +30,10 @@ import java.util.UUID
  * that ends failed or compensated with its daily limit reserved releases it after that transaction (best effort). The loop stops on a terminal step,
  * on a transient failure (the scheduler retries at `next_attempt_at`), when a step does not change after a refusal,
  * when the lease is lost, or when too little of the lease is left to make another call safely.
+ *
+ * Each step's call (with its immediate repeats) runs under its own span ([SagaTracing.step]), marked as an error with
+ * the refusal reason or the transient failure. The run that saves the final status records it once in
+ * [TransferOutcomeMetrics]; a run that loses the lease records nothing, since another run then owns the transfer.
  */
 class RunTransferSagaUseCase(
     private val transfers: TransferRepository,
@@ -37,6 +45,8 @@ class RunTransferSagaUseCase(
     private val backoff: RetryBackoff,
     private val settings: SagaSettings,
     private val clock: Clock,
+    private val tracing: SagaTracing,
+    private val metrics: TransferOutcomeMetrics,
 ) {
     /**
      * Returns the transfer as persisted by the last step, or `null` when the lease could not be taken,
@@ -88,13 +98,9 @@ class RunTransferSagaUseCase(
             while (true) {
                 val call = transfer.step.call(transfer) ?: return transfer
                 val pending = mutableListOf<StepRecord>()
-                var result = callIfLeaseAllows(transfer, call) ?: return transfer
-                var attempts = 1
-                while (isBusy(result) && attempts < busyAttempts) {
-                    pending += record(transfer, result, clock.instant())
-                    result = callIfLeaseAllows(transfer, call) ?: return transfer
-                    attempts++
-                }
+                val result =
+                    tracing.step(transfer.step, transfer.id, { callStep(transfer, call, pending) }, ::spanOutcome)
+                        ?: return transfer
 
                 val at = clock.instant()
                 val next = transfer.advance(result.outcome, at)
@@ -131,11 +137,33 @@ class RunTransferSagaUseCase(
                 }
                 leaseUntil = renewedUntil
                 logUnexpected(transfer, result)
-                if (terminal) releaseLimitIfReserved(next)
+                if (terminal) {
+                    releaseLimitIfReserved(next)
+                    recordFinished(next)
+                }
 
                 transfer = next
                 if (terminal || retryLater) return transfer
             }
+        }
+
+        /**
+         * Makes the step's call, repeated right away on `503` up to [busyAttempts] calls in all; each repeated result is
+         * added to [pending]. Null means stop without writing (too little lease left).
+         */
+        private fun callStep(
+            transfer: Transfer,
+            call: StepCall,
+            pending: MutableList<StepRecord>,
+        ): CallResult? {
+            var result = callIfLeaseAllows(transfer, call) ?: return null
+            var attempts = 1
+            while (isBusy(result) && attempts < busyAttempts) {
+                pending += record(transfer, result, clock.instant())
+                result = callIfLeaseAllows(transfer, call) ?: return null
+                attempts++
+            }
+            return result
         }
 
         /**
@@ -160,6 +188,26 @@ class RunTransferSagaUseCase(
                 is StepCall.ReserveLimit -> reserveLimit(call)
             }
         }
+    }
+
+    private fun spanOutcome(result: CallResult?): StepSpanOutcome =
+        when (val outcome = result?.outcome) {
+            null -> StepSpanOutcome.Error(LEASE_TOO_SHORT)
+            StepOutcome.Success -> StepSpanOutcome.Ok
+            is StepOutcome.Refused -> StepSpanOutcome.Error(outcome.reason)
+            StepOutcome.TransientFailure -> StepSpanOutcome.Error(result.detail ?: TRANSIENT_FAILURE)
+        }
+
+    /** Best effort, like the release of the limit: a metric that cannot be recorded never undoes a saved final status. */
+    private fun recordFinished(transfer: Transfer) {
+        runCatching { metrics.finished(transfer.status, transfer.failureReason, Duration.between(transfer.createdAt, transfer.updatedAt)) }
+            .onFailure {
+                LOG.log(
+                    System.Logger.Level.WARNING,
+                    "could not record the outcome of transfer ${transfer.id} (correlation ${transfer.correlationId})",
+                    it,
+                )
+            }
     }
 
     /** The daily limit answers inside `transfers`, so there is no HTTP status; the result maps onto a step outcome. */
@@ -242,6 +290,8 @@ class RunTransferSagaUseCase(
 
     private companion object {
         const val HTTP_SERVICE_UNAVAILABLE = 503
+        const val LEASE_TOO_SHORT = "lease-too-short"
+        const val TRANSIENT_FAILURE = "transient-failure"
         val LOG: System.Logger = System.getLogger(RunTransferSagaUseCase::class.java.name)
     }
 }

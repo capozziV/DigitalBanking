@@ -8,6 +8,8 @@ import io.github.capozziv.digitalbanking.transfers.application.fake.FakeEventOut
 import io.github.capozziv.digitalbanking.transfers.application.fake.ImmediateTransactionRunner
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryDailyLimitGateway
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryManualResolutionLog
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemorySagaTracing
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferStepLog
 import io.github.capozziv.digitalbanking.transfers.application.fake.MutableClock
@@ -63,6 +65,8 @@ class StuckTransferAdminUseCasesTest {
             RetryBackoff(Duration.ofSeconds(1), Duration.ofSeconds(15)),
             settings,
             clock,
+            InMemorySagaTracing(),
+            InMemoryTransferOutcomeMetrics(),
         )
     private val retry = RetryTransferUseCase(repository, runSaga, correlation, newOwner)
     private val compensate =
