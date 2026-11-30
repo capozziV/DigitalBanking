@@ -121,6 +121,8 @@
 
 ### Task 3: Contexto do trace no outbox, no SNS e no consumo SQS (Marina, `dev-kotlin`; depois da Task 2)
 
+> Como foi feito: a observação de SQS do Spring Cloud AWS 4.2.1 já lê o `traceparent`, então não há `TraceParentSqsMessageInterceptor` (criaria um segundo span). O consumo liga `spring.cloud.aws.sqs.observation-enabled: true` no `notification` e no `statement`, e `libs/observabilidade` registra a `SqsProcessObservationConvention` (nome `<queue> process`; `event.id`, `event.type` e `correlation.id`, sem `messaging.message.*`). A task também tirou as tarefas `@Scheduled` do tracing (`ScheduledTaskObservationPredicate`), por custo no X-Ray. Ver o [ADR 0028](../../adr/0028-tracing-distribuido-com-opentelemetry.md) e a seção 11 da spec.
+
 **Files:**
 - Modify: `libs/outbox/src/main/resources/outbox/outbox-table.sql` (`trace_parent text`, anulável)
 - Modify: `libs/outbox/src/main/kotlin/.../JdbcOutboxWriter.kt`, `PendingEvent.kt` e `libs/outbox/src/testFixtures/.../OutboxSchemaAssertions.kt`
@@ -154,6 +156,8 @@
 - [ ] **Step 8: Commit** (`feat: traceparent no outbox, no SNS e no consumo SQS`)
 
 ### Task 4: Spans da saga e métricas das transferências (Marina, `dev-kotlin`; depois da Task 2, em paralelo com a 3)
+
+> Como foi feito: os spans de passo levam também `transfer.status` (depois do passo) e `account.id` (origem em `ReserveLimit`, `Debit` e `Compensate`; destino em `Credit`), por isso `resume` e `step` ganharam parâmetros além da interface abaixo. A retentativa do admin continua o trace da transferência; falha transitória vira erro com a razão fixa `transient-failure`; recusa marca erro sem evento `exception`. A compensação manual do admin conta nas métricas como `COMPENSATED` com `reason=manual-compensation`, depois do commit e uma vez por transferência (decisão do usuário, 2026-11-29). Ver a seção 11 da spec.
 
 **Files:**
 - Create: `services/transfers/adapters/src/main/resources/db/migration/V11__transfer_trace_parent.sql` (`trace_parent text`, anulável)

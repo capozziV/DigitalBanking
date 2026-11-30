@@ -60,9 +60,9 @@ Roda **local agora**, mas nada pode ficar só local: o desenho da AWS sai pronto
 ## 1. Sinais e nomes
 - **Traces:** W3C Trace Context (`traceparent`) como propagação, nos dois ambientes.
 - **Atributos do span** (comuns): `transfer.id`, `account.id` (quando houver), `event.id` e `event.type` (mensageria), `correlation.id`. Nos spans da saga, também `transfer.step` e `transfer.status`.
-- **Span por passo da saga**, nomeado pelo `TransferStep` (`ReserveLimit`, `Debit`, `Credit`, consulta, `Compensation`...). O passo que termina em recusa ou erro marca o span com status de erro e o motivo (`daily-limit-exceeded`, saldo insuficiente, conta bloqueada).
+- **Span por passo da saga**, nomeado pelo `TransferStep` (`ReserveLimit`, `Debit`, `ResolveDebit`, `Credit`, `ResolveCredit`, `Compensate`). O passo que termina em recusa ou erro marca o span com status de erro e o motivo (`daily-limit-exceeded`, saldo insuficiente, conta bloqueada).
 - **Métricas novas** no `transfers`:
-  - `transfers.finished` (contador), com o rótulo `status` (`COMPLETED`, `FAILED`, `COMPENSATED`) e `reason` só nas recusas (conjunto fechado). Dá o "transferências por minuto";
+  - `transfers.finished` (contador), com o rótulo `status` (`COMPLETED`, `FAILED`, `COMPENSATED`) e `reason` em `FAILED` e `COMPENSATED` (conjunto fechado mais `other`; `none` quando não há motivo). A compensação manual do admin conta como `COMPENSATED` com `reason=manual-compensation`, registrada depois do commit e uma vez por transferência (decisão do usuário, 2026-11-29). Dá o "transferências por minuto";
   - `transfers.saga.duration` (timer, do pedido ao status final), com o rótulo `status`.
 - As métricas que já existem (`outbox.*`, `statement.cache.*`, DLQs, circuito do limite diário) passam a ser exportadas e entram no painel.
 - **Logs:** JSON estruturado no stdout, com `traceId`, `spanId` e `correlationId`. Corrige a divergência atual: o ADR 0006 diz "logs JSON", mas os serviços gravam texto.
@@ -79,7 +79,7 @@ Roda **local agora**, mas nada pode ficar só local: o desenho da AWS sai pronto
 - **Transferência:** coluna nova `trace_parent text` em `transfer` (migration no `transfers`), gravada no pedido a partir do span corrente. Quando o agendador retoma a transferência, o span do passo nasce como filho desse contexto. É assim que o trace fica um só, mesmo com retomadas segundos ou minutos depois.
 - **Outbox:** coluna nova `trace_parent text` em `outbox` (no modelo `libs/outbox/.../outbox-table.sql` e numa migration em cada serviço que tem outbox: `accounts`, `transfers` e `customer`), preenchida no `append` pelo span corrente, como o `correlation_id`.
 - **Relay:** o span de publicação no SNS é filho do `trace_parent` do evento, e o `traceparent` vai num atributo de mensagem SNS, ao lado do correlation ID (raw message delivery já entrega isso no SQS).
-- **Consumidores SQS** (`notification`, `statement` e os demais que consomem): o interceptor de `libs/observabilidade`, que já põe o correlation ID no MDC, abre o span de consumo como filho do `traceparent` da mensagem. Mensagem sem o atributo (eventos antigos, mensagens já nas filas) gera um trace novo, sem erro.
+- **Consumidores SQS** (`notification` e `statement`): a observação do Spring Cloud AWS 4.2.1 (`spring.cloud.aws.sqs.observation-enabled: true`) abre o span de consumo como filho do `traceparent` da mensagem, que ela já lê dos headers. `libs/observabilidade` só registra uma `SqsProcessObservationConvention` (nome `<queue> process`, atributos `event.id`, `event.type` e `correlation.id`, este lido do header `correlationId`; sem os `messaging.message.*`). Não há interceptor de tracing: ele criaria um segundo span (desvio registrado na execução). Mensagem sem o atributo (eventos antigos, mensagens já nas filas) gera um trace novo, sem erro.
 - Linhas antigas sem `trace_parent` continuam funcionando (coluna anulável).
 
 ## 4. BFF (NestJS)
@@ -119,17 +119,22 @@ Roda **local agora**, mas nada pode ficar só local: o desenho da AWS sai pronto
 - Fica no #182 a prova real: subir, fazer transferências e ver traces e painel no console.
 
 ## 7. Custo estimado na AWS
-Preços de tabela a conferir na página oficial durante o plano (task de pesquisa), em `us-east-1`. Volume de uma demonstração: algumas centenas de transferências em 8 h.
+Da [pesquisa da Task 6](../../pesquisa/2026-11-23-observabilidade-aws.md) (seção 7), com preços de **sa-east-1** (a região do ambiente), publicados em 2026-11-19. Volume de uma demonstração: algumas centenas de transferências em 8 h. Estimativa sem contar as franquias (pior caso):
 
-| Item | Grátis por mês | Depois | Estimativa por subida |
+| Item | Preço (sa-east-1) | Volume estimado | Custo por subida |
 |---|---|---|---|
-| X-Ray, traces gravados | 100 mil | ~US$ 5 por milhão | US$ 0 |
-| CloudWatch Logs, ingestão | 5 GB | ~US$ 0,50/GB | US$ 0 (retenção de 1 dia) |
-| Métricas próprias (EMF) | 10 | ~US$ 0,30/métrica/mês, proporcional às horas | centavos |
-| Painel | 3 | US$ 3/painel/mês | US$ 0 (um painel) |
-| Coletor ADOT | — | roda nos nós que já existem (~200 MB) | US$ 0 |
+| Spans (Transaction Search; item `Application-Signals-Bytes`, inferência da pesquisa) | US$ 0,35/GB (franquia: 100 GB) | ~40 MB (300 transferências x ~25 spans, mais HTTP) | US$ 0,014 |
+| X-Ray, spans indexados | US$ 0,75 por milhão (1% grátis) | 1% de ~10 mil spans | US$ 0 |
+| Métricas próprias (EMF) | US$ 0,30/métrica/mês (10 grátis), proporcional às horas | ~40 séries x 8/730 | US$ 0,13 |
+| Registros EMF no CloudWatch Logs | US$ 0,90/GB ingerido | ~8 MB | US$ 0,007 |
+| Logs dos serviços | US$ 0,90/GB ingerido | ~20 MB | US$ 0,018 |
+| Armazenamento de logs (1 dia) | US$ 0,0408/GB-mês | < 0,1 GB | < US$ 0,01 |
+| Painel | 3 grátis (50 métricas cada) | 1 | US$ 0 |
+| Coletor ADOT | nós que já existem (requests 50m/128Mi) | 1 réplica | US$ 0 |
+| NAT Gateway (dados) | já existe | < 0,2 GB | centavos |
+| **Total** | | | **~US$ 0,2** (sem franquias; com elas, perto de US$ 0,1) |
 
-Orçamento atual: US$ 20/mês, com alertas em 50%, 80% e 100%. A etapa não pode empurrar uma subida comum para perto de US$ 1 a mais. A task de custo confirma isso com os preços reais.
+Mesmo com 10x o volume, fica abaixo de US$ 1 por subida. Orçamento atual: US$ 20/mês, com alertas em 50%, 80% e 100%. O grupo `aws/spans` não é do ambiente efêmero e fica na conta depois do destroy, com poucos MB.
 
 ## 8. Testes
 - **Unidade/integração (`transfers`):** com um exportador em memória, uma transferência que passa pelo agendador gera um trace só, com um span por passo, e o `trace_parent` gravado. Mutante: sem gravar ou sem retomar o contexto, o teste fica vermelho.
@@ -138,8 +143,7 @@ Orçamento atual: US$ 20/mês, com alertas em 50%, 80% e 100%. A etapa não pode
 - **Resiliência:** com o endpoint OTLP apontando para o nada, a transferência conclui no mesmo tempo (margem de teste) e sem erro nos logs a cada requisição.
 - **ArchUnit:** o `domain` não depende de OpenTelemetry nem de Micrometer.
 - **BFF:** a requisição de transferência sai com `traceparent`; o log tem `traceId`.
-- **e2e:** com o compose de observabilidade, uma transferência é achada no Tempo (API de busca) pelo `transfer.id`, com spans de `bff`, `transfers`, `accounts`, `notification` e `statement`.
-- **Smoke:** Grafana, Tempo, Prometheus e Loki prontos; a métrica `transfers.finished` aparece no Prometheus depois da transferência do smoke.
+- **Smoke (prova ponta a ponta):** com o compose de observabilidade, uma transferência feita pelo BFF é achada no Tempo (API de busca) pelo `transfer.id`, com spans de `bff`, `transfers`, `accounts`, `notification` e `statement`, e a métrica `transfers_finished_total` aparece no Prometheus (`infra/local/observability-check.sh`). Fica no smoke, e não no e2e Kotlin, porque o e2e roda sem o BFF (ajuste da Task 7 do plano; ver seção 10, item 5).
 - **Infra:** `terraform validate` e os scripts de checagem de `envs/aws`, e `helm lint`/`template` com os valores novos.
 
 ## 9. Documentação
@@ -152,12 +156,20 @@ Orçamento atual: US$ 20/mês, com alertas em 50%, 80% e 100%. A etapa não pode
 ## 10. Pontos fechados na revisão do builder (decisões da coordenadora, ajustáveis pelo usuário)
 1. **Onde fica o `transfer.id`:** no span de servidor do `POST /transfers` do `transfers`, em todos os spans da saga e nos spans de consumo de eventos da transferência. O BFF põe o atributo no próprio span quando recebe a resposta, antes de fechá-lo. O Tempo acha o trace por atributo de qualquer span, sem índice extra. O trace ID **não** é derivado do ID da transferência: os eventos do `accounts` e do `customer` também precisam de contexto, e o `trace_parent` resolve os dois casos do mesmo jeito.
 2. **Duração da saga:** o prazo é de 2 min (`transfers.saga.deadline`), com retentativas de até 15 s. Um trace de alguns minutos cabe nas janelas do Tempo e do X-Ray, então o "filho do original" basta e não há links.
-3. **Um trace só também na AWS:** a propagação pelo SNS/SQS é nossa (atributo de mensagem lido pelo interceptor), sem depender do `AWSTraceHeader`. O que precisa valer é o X-Ray aceitar os IDs W3C do OpenTelemetry. A task de pesquisa confirma isso na documentação atual (endpoint OTLP do X-Ray ou busca de transações). Se não aceitar, os serviços e o BFF passam a gerar IDs no formato X-Ray (gerador de IDs da AWS), que também valem no Tempo. Critério: o mesmo trace inteiro nos dois ambientes.
+3. **Um trace só também na AWS:** a propagação pelo SNS/SQS é nossa (atributo de mensagem `traceparent`, lido pela observação de SQS do Spring Cloud AWS; ver seção 3), sem depender do `AWSTraceHeader`. O que precisa valer é o X-Ray aceitar os IDs W3C do OpenTelemetry. A task de pesquisa confirma isso na documentação atual (endpoint OTLP do X-Ray ou busca de transações). Se não aceitar, os serviços e o BFF passam a gerar IDs no formato X-Ray (gerador de IDs da AWS), que também valem no Tempo. Critério: o mesmo trace inteiro nos dois ambientes.
 4. **Migrations do `trace_parent`:** a coluna é anulável e cada serviço roda uma instância só, localmente e no EKS. O relay lê a coluna só se ela existir com valor. Não há janela de compatibilidade a testar além de "linha sem `trace_parent` funciona", que já está na seção 3.
-5. **CI:** o e2e existente sobe só o `otel-collector` e o `tempo` (leves) e confere o trace pela API do Tempo. O Grafana, o Prometheus e o Loki entram no smoke local. Não cria job novo no `ci-ok`. Aceita-se até ~2 min a mais no job de e2e.
+5. **CI:** ~~o e2e existente sobe só o `otel-collector` e o `tempo`~~. Ajustado no plano (Task 7): a prova ponta a ponta do trace fica no job `smoke`, que já sobe a stack inteira pelo compose, BFF incluído, com `--profile observability`; o e2e Kotlin roda sem o BFF. A continuidade dentro do `transfers` e pela fila tem testes de integração próprios (Tasks 3 e 4). Não cria job novo no `ci-ok`. Aceita-se até ~2 min a mais no job `smoke`.
 6. **Memória no Mac:** o profile `observability` é separado do `apps`. O guia e o `up` do usuário o incluem, mas dá para subir sem ele.
 7. **Nomes das métricas:** no código, os nomes Micrometer (`transfers.finished`, `transfers.saga.duration`). No Prometheus e no painel local, os nomes convertidos (`transfers_finished_total`; o timer vira histograma, com p50/p95 por `histogram_quantile`). No CloudWatch, o nome que o `awsemf` gerar, registrado no Terraform do painel. O smoke usa o nome do Prometheus.
 8. **Logs JSON:** todos os serviços mudam juntos, na mesma task. Antes, a task procura quem lê o formato atual (smoke, e2e, guia, scripts de `infra/local`) e ajusta o que depender dele.
+
+## 11. Desvios decididos na execução
+Registrados também no [ADR 0028](../../adr/0028-tracing-distribuido-com-opentelemetry.md) e em `docs/arquitetura.md`.
+1. **Consumo SQS sem interceptor próprio** (Task 3): ver seção 3.
+2. **Tarefas `@Scheduled` fora do tracing** (Task 3): `ScheduledTaskObservationPredicate`, auto-configurado em `libs/observabilidade`, descarta a observação `tasks.scheduled.execution` (a métrica de mesmo nome some junto; ninguém a usava). Motivo: o relay a cada 500 ms gerava ~170 mil traces vazios por subida de 8 h (3 serviços x 2/s x 28.800 s). Na AWS os spans vão para o X-Ray Transaction Search (`aws/spans`), cobrado por GB ingerido; com os ~4 KB por span da pesquisa (40 MB para ~10 mil spans) e ao menos um span por trace, seriam ~0,7 GB por subida (estimativa), mais de 15 vezes o volume da demonstração inteira da seção 7. Dominaria a ingestão e o custo por GB e poluiria o Tempo e a busca, sem valor de diagnóstico. Spans abertos dentro da tarefa (publicação do outbox, saga retomada) continuam.
+3. **Spans da saga** (Task 4): nomes pelo `TransferStep` do código (`ReserveLimit`, `Debit`, `ResolveDebit`, `Credit`, `ResolveCredit` e `Compensate`: todo passo não terminal roda em `step(...)`; `Compensate` é o nome do passo, o conceito segue Compensação), dentro de um span `transfer saga` por execução. Levam `transfer.status` (o status depois do passo) e `account.id` (origem em `ReserveLimit`, `Debit` e `Compensate`; destino em `Credit`). A retentativa do admin continua o trace da transferência. Falha transitória marca o span como erro com a razão fixa `transient-failure` (nunca o detalhe da chamada); recusa marca o span como erro, sem evento `exception`.
+4. **Compensação manual na métrica** (decisão do usuário, 2026-11-29): ver seção 1.
+5. **Prova ponta a ponta no smoke**, não no e2e: ver seções 8 e 10, item 5.
 
 ## Fora do escopo
 - Alarmes, SLOs, *profiling* e alertas por e-mail.
