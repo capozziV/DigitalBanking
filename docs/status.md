@@ -2,10 +2,10 @@
 
 > Resumo do projeto, atualizado pela coordenadora ao fim de cada tarefa. Tasks, débito técnico, decisões pendentes e tarefas do usuário ficam no board.
 
-**Última atualização:** 2026-11-23
+**Última atualização:** 2026-11-26
 **Board:** [Digital Banking no GitHub Projects](https://github.com/users/capozziV/projects/2)
 **Fase atual:** etapas 0 a 9 na `main`. Em 2026-11-23 entraram: DynamoDB Local com volume (#234, PR #248, ADR 0027), com o extrato da stack local `capzzpay` recuperado pelo outbox; retentativa de ~1 hora antes da DLQ do extrato (#239, PR #251); débitos #222/#238 (PR #243), #223 (PR #245) e #152 (PR #249). Minor novos em Ready: #244, #246, #247, #250.
-**Próximo passo:** escolher com o usuário entre os débitos em Ready (#225, #230, #236 e os Minor #244, #246, #247, #250), a etapa 10 de observabilidade (#202, proposta) e a subida real na AWS (#182), que depende das tarefas do usuário #219 e #224.
+**Próximo passo:** terminar a etapa 10 de observabilidade (#202, em andamento na branch `etapa-10`). A etapa 11, migração do web para React + Tailwind + shadcn com redesenho (#261, no Backlog), começa só quando o usuário mandar. O 21st MCP já está configurado no escopo local (conectado em 2026-11-26); o shadcn MCP e a skill Impeccable são instalados no início da etapa. Seguem pendentes os débitos em Ready e a subida real na AWS (#182, depende de #219 e #224).
 
 ## Handoff da etapa 9 (2026-11-22)
 O checkout principal está na `main` 132 commits atrás e com um `docs/status.md` antigo: vale este arquivo, no worktree da etapa. Há mudanças não commitadas no checkout principal (memória de agentes, grafo) e em cerca de 35 worktrees: não descarte sem olhar.
