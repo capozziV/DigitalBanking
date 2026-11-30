@@ -93,3 +93,7 @@ Na etapa 2 (transfers), cada task chega com brief, global-constraints, diff e re
   - `check` já `UP-TO-DATE` no worktree: apague `build/test-results` dos módulos antes (`--no-build-cache`). No zsh, `":$m:check"` vira o modificador `:c`; escreva as tasks por extenso.
   - Fontes de dependência para conferir o comportamento de uma lib: `~/.gradle/caches/modules-2/.../*-sources.jar` (unzip no scratchpad).
   - Ruído de `@Scheduled` no tracing: faça a conta de traces/dia contra o preço do X-Ray (franquia de 100 mil/mês) e o teto de custo da spec.
+- Etapa 10 (re-revisões T3 r1 e T4 r2, 2026-11-30): as duas aprovadas. T3: 399 testes nos 7 módulos (3 min). T4 application: 141 testes. Lições:
+  - **Atributo da spec que o plano omitiu passa nas duas revisões:** a spec §10 item 1 pede `transfer.id` nos spans de consumo e o plano da Task 3 não pede. Na primeira revisão, leia as "decisões" da spec (§10), não só a §2.
+  - **Marca de span em caminho de recusa:** depois da regra "marca na repetição", rode o mutante "marca antes da recusa" (aqui, chave reusada → 422). Ele sobreviveu.
+  - **Predicado que descarta uma observação** (`tasks.scheduled.execution`): grep do nome da métrica com `_` e `.` em todas as branches da etapa (painéis, smoke, plano) e confira se os spans internos têm pai explícito.

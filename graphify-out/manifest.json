@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "build-logic/src/main/kotlin/digitalbanking.kotlin-library.gradle.kts": {
-    "mtime": 1792680867.6181781,
-    "seen": 1795459180.2570162,
-    "ast_hash": "5405eebb6bf26841163d68c7f95c6ce6",
+    "mtime": 1795508584.666453,
+    "seen": 1795508604.735918,
+    "ast_hash": "651818f808afa2ca76d17440b268d09c",
     "semantic_hash": ""
   },
   "build-logic/src/main/kotlin/digitalbanking.spring-boot-app.gradle.kts": {
@@ -54,15 +54,15 @@
     "semantic_hash": ""
   },
   "libs/outbox/build.gradle.kts": {
-    "mtime": 1793154543.4027371,
-    "seen": 1795459180.257422,
-    "ast_hash": "4d5afaa6cbab1d01ce609677fbbf32e0",
+    "mtime": 1796050492.3165212,
+    "seen": 1796050510.763065,
+    "ast_hash": "ece1323ff834e3fa0b1c750893593f8f",
     "semantic_hash": ""
   },
   "libs/outbox/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/JdbcOutboxWriter.kt": {
-    "mtime": 1792806339.9780893,
-    "seen": 1795459180.257427,
-    "ast_hash": "ac2e90062aed8cc7b62858f592608499",
+    "mtime": 1796050492.3195965,
+    "seen": 1796050510.7631319,
+    "ast_hash": "89db979f78386e5050fe80c46d4e06eb",
     "semantic_hash": ""
   },
   "libs/outbox/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/OutboxMessage.kt": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1795464459.9941385,
-    "seen": 1795464481.462225,
-    "ast_hash": "7f8acda11fffc3b81ae53da2788443c4",
+    "mtime": 1796055260.4192536,
+    "seen": 1796055298.982605,
+    "ast_hash": "130b32448e62828e2d1ecddcf2493829",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0006-observabilidade-com-correlation-id.md": {
-    "mtime": 1792621878.1473475,
-    "seen": 1795459180.2587461,
-    "ast_hash": "f275535f202d0e84d99dfa1ef585f813",
+    "mtime": 1796050908.2339582,
+    "seen": 1796050947.64006,
+    "ast_hash": "d741a632acbe33277bd7c1468c3dd8f8",
     "semantic_hash": ""
   },
   "docs/adr/0007-conta-e-ledger-no-accounts.md": {
@@ -630,27 +630,27 @@
     "semantic_hash": ""
   },
   "docs/adr/README.md": {
-    "mtime": 1795464459.9980395,
-    "seen": 1795464481.464611,
-    "ast_hash": "c74ad7fd050c4ddfba2022b1cd2c3bf3",
+    "mtime": 1796050908.2356775,
+    "seen": 1796050947.640908,
+    "ast_hash": "2e34bc99e140c4217b37a467149527ff",
     "semantic_hash": ""
   },
   "docs/arquitetura.md": {
-    "mtime": 1795466354.0395424,
-    "seen": 1795466373.947567,
-    "ast_hash": "a5dcbcc767d4a1d9624aad22ad62d680",
+    "mtime": 1796050908.2365367,
+    "seen": 1796050947.640911,
+    "ast_hash": "96299a35fb3314341cb2f80a97aeb925",
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1795459159.6757686,
-    "seen": 1795459180.258794,
-    "ast_hash": "0457964950bac9bc929bee7ad9feeb67",
+    "mtime": 1796050908.2381206,
+    "seen": 1796050947.6410828,
+    "ast_hash": "562e5cfec747a837d0d26845b3531c9f",
     "semantic_hash": ""
   },
   "docs/status.md": {
-    "mtime": 1795466365.532507,
-    "seen": 1795466373.94772,
-    "ast_hash": "ba4c5b0258a5ff75d1d62cc8a1486e42",
+    "mtime": 1796050104.1821833,
+    "seen": 1796050118.2810152,
+    "ast_hash": "4890baedbbdec9467ceb9ba204935f83",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-21-etapa-0-fundacao.md": {
@@ -684,21 +684,21 @@
     "semantic_hash": ""
   },
   "infra/local/docker-compose.yml": {
-    "mtime": 1795466354.0497713,
-    "seen": 1795466373.948788,
-    "ast_hash": "40d2d4143eedbd078e01ea91365d3001",
+    "mtime": 1795485479.1080785,
+    "seen": 1795485510.8197272,
+    "ast_hash": "98462723d6472f31d57519f239104938",
     "semantic_hash": ""
   },
   "services/accounts/bootstrap/src/main/resources/application.yml": {
-    "mtime": 1795459160.0934944,
-    "seen": 1795459180.258858,
-    "ast_hash": "ef6a19d0bf9de49c36bc8b7953861bdc",
+    "mtime": 1795508584.687749,
+    "seen": 1795508604.80426,
+    "ast_hash": "fef8e4aeefd38d145a944a25bd166cf6",
     "semantic_hash": ""
   },
   "libs/outbox/src/main/resources/outbox/outbox-table.sql": {
-    "mtime": 1795459160.0058956,
-    "seen": 1795459180.2574348,
-    "ast_hash": "31c99552c7940ab2caa2bc722eed4ee4",
+    "mtime": 1796050492.3219624,
+    "seen": 1796050510.7632,
+    "ast_hash": "5e252b8e350b9c3800ba150bb3e33c9a",
     "semantic_hash": ""
   },
   "services/accounts/adapters/src/main/resources/db/migration/V1__account_type.sql": {
@@ -750,15 +750,15 @@
     "semantic_hash": ""
   },
   "infra/local/smoke.sh": {
-    "mtime": 1795459159.9389653,
-    "seen": 1795459180.257332,
-    "ast_hash": "fb2c571913b249c35fbe14386572a789",
+    "mtime": 1796055260.4211085,
+    "seen": 1796055298.8580632,
+    "ast_hash": "065f6db90f0a5e7a5e37e0e5a0cc5de9",
     "semantic_hash": ""
   },
   "docs/rodando-localmente.md": {
-    "mtime": 1795466354.4550433,
-    "seen": 1795466373.9477172,
-    "ast_hash": "21844b7af4fa40b1099546b3c05cbb79",
+    "mtime": 1796055268.8152816,
+    "seen": 1796055298.987672,
+    "ast_hash": "9654d0fe8284776d8f5c5b8d15ba7bbb",
     "semantic_hash": ""
   },
   "services/accounts/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/accounts/bootstrap/web/RetryWhileAccountBusy.kt": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "libs/testing-localstack/src/main/kotlin/io/github/capozziv/digitalbanking/testing/localstack/LocalStackTestSupport.kt": {
-    "mtime": 1795464460.013157,
-    "seen": 1795464481.399731,
-    "ast_hash": "3cfe5b870880cc584e9b7cc61c60d097",
+    "mtime": 1796050104.183608,
+    "seen": 1796050118.279813,
+    "ast_hash": "58b31b513b73d24b10d2af595309c9dc",
     "semantic_hash": ""
   },
   "libs/testing-localstack/src/test/kotlin/io/github/capozziv/digitalbanking/testing/localstack/LocalStackTestSupportTest.kt": {
@@ -792,9 +792,9 @@
     "semantic_hash": ""
   },
   "libs/outbox/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/PendingEvent.kt": {
-    "mtime": 1792806339.9794517,
-    "seen": 1795459180.2574332,
-    "ast_hash": "e01835a8622129f11bee44415ad2b596",
+    "mtime": 1796050492.321181,
+    "seen": 1796050510.763198,
+    "ast_hash": "4517ff56982b6712269757e5f233f428",
     "semantic_hash": ""
   },
   "services/accounts/adapters/src/main/resources/db/migration/V6__outbox_stuck_idx.sql": {
@@ -816,15 +816,15 @@
     "semantic_hash": ""
   },
   "libs/outbox/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/outbox/JdbcOutboxWriterIntegrationTest.kt": {
-    "mtime": 1792806339.9759026,
-    "seen": 1795459180.2574232,
-    "ast_hash": "63d497279612b0b29653741b12db09ec",
+    "mtime": 1796050492.3180056,
+    "seen": 1796050510.7630668,
+    "ast_hash": "9180350ceb600faa28d71dfcd4a1ae86",
     "semantic_hash": ""
   },
   "libs/outbox/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/OutboxEventEnvelope.kt": {
-    "mtime": 1792806339.978259,
-    "seen": 1795459180.257429,
-    "ast_hash": "47d15b2738d92ccb1c83df911694bf61",
+    "mtime": 1796050492.3204381,
+    "seen": 1796050510.7631328,
+    "ast_hash": "9797ecdc2dc6ae71dd148652fc6cf5ce",
     "semantic_hash": ""
   },
   "libs/outbox/src/test/kotlin/io/github/capozziv/digitalbanking/outbox/OutboxEventEnvelopeTest.kt": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "services/accounts/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/accounts/bootstrap/web/UnexpectedErrorApiIntegrationTest.kt": {
-    "mtime": 1794877106.485014,
-    "seen": 1795459180.257834,
-    "ast_hash": "c44b0713db1c4c1b2163accec2316f22",
+    "mtime": 1795508584.6866486,
+    "seen": 1795508604.76597,
+    "ast_hash": "699ab59cdf5aad9cc3d4d31c8481f8fa",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-10-27-etapa-2-transfers-design.md": {
@@ -930,15 +930,15 @@
     "semantic_hash": ""
   },
   "libs/outbox-relay/build.gradle.kts": {
-    "mtime": 1795459159.9902005,
-    "seen": 1795459180.257376,
-    "ast_hash": "c690fad2940a70c088992b4ad932ea51",
+    "mtime": 1796050492.305716,
+    "seen": 1796050510.762131,
+    "ast_hash": "59918c399e1a89653a27297e84247f78",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/outbox/relay/JdbcOutboxStoreIntegrationTest.kt": {
-    "mtime": 1795459159.9922473,
-    "seen": 1795459180.257378,
-    "ast_hash": "86550cbf0db296e3449b0b2abc4e732c",
+    "mtime": 1796050492.3070817,
+    "seen": 1796050510.762134,
+    "ast_hash": "bd5c2ad0d5d3b81489998a5d0e8d182f",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/outbox/relay/LocalStackFifoIntegrationTest.kt": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/outbox/relay/SnsEventPublisherIntegrationTest.kt": {
-    "mtime": 1793154543.3923829,
-    "seen": 1795459180.257386,
-    "ast_hash": "776724e446f28dcad72f376151d8506a",
+    "mtime": 1796050492.308264,
+    "seen": 1796050510.762202,
+    "ast_hash": "31eff7fdf50e2ff76cb575cc7b0bfb3f",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/EventPublisher.kt": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/JdbcOutboxStore.kt": {
-    "mtime": 1795459159.9952645,
-    "seen": 1795459180.2573912,
-    "ast_hash": "cf997055cae1ea248bb4857004e45f66",
+    "mtime": 1796050492.3094695,
+    "seen": 1796050510.762335,
+    "ast_hash": "2ebe0dc21f81727cd613f638b4bdac71",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/OutboxMetrics.kt": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/OutboxRelay.kt": {
-    "mtime": 1794500165.7403545,
-    "seen": 1795459180.257395,
-    "ast_hash": "1f9f487777f370954886f38eb25ab3c0",
+    "mtime": 1796050492.3107383,
+    "seen": 1796050510.7624,
+    "ast_hash": "a662858124b7c91bb0bd20a1c3be4806",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/OutboxRelaySettings.kt": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/SnsEventPublisher.kt": {
-    "mtime": 1793154543.39766,
-    "seen": 1795459180.2574,
-    "ast_hash": "acd39c5699ee8a9712abc8219a0dad63",
+    "mtime": 1796050492.3117614,
+    "seen": 1796050510.762526,
+    "ast_hash": "4b000dac0fa1ae0f549446af0fa97df7",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/test/kotlin/io/github/capozziv/digitalbanking/outbox/relay/OutboxMetricsTest.kt": {
@@ -1008,15 +1008,15 @@
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/test/kotlin/io/github/capozziv/digitalbanking/outbox/relay/OutboxRelayTest.kt": {
-    "mtime": 1795459160.0042498,
-    "seen": 1795459180.2574139,
-    "ast_hash": "2ed075c735c278915c592e0ebe60eede",
+    "mtime": 1796050492.315034,
+    "seen": 1796050510.762927,
+    "ast_hash": "8f5699713686ef387ceb5da08b966dad",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/test/kotlin/io/github/capozziv/digitalbanking/outbox/relay/SnsEventPublisherTest.kt": {
-    "mtime": 1793154543.4012983,
-    "seen": 1795459180.257416,
-    "ast_hash": "ee536fec942b882fce545d2123754d37",
+    "mtime": 1796050492.3157935,
+    "seen": 1796050510.762929,
+    "ast_hash": "8eb459bf04baf676e1fa753c045a90f9",
     "semantic_hash": ""
   },
   "libs/outbox/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/outbox/OutboxSchemaAssertionsIntegrationTest.kt": {
@@ -1032,21 +1032,21 @@
     "semantic_hash": ""
   },
   "libs/testing-architecture/build.gradle.kts": {
-    "mtime": 1793154543.4064598,
-    "seen": 1795459180.2574852,
-    "ast_hash": "0b8ae91d5d1372016502d00351d355c9",
+    "mtime": 1795508584.6788573,
+    "seen": 1795508604.752373,
+    "ast_hash": "25ae9518941a9dd55a5d69193ca37770",
     "semantic_hash": ""
   },
   "libs/testing-architecture/src/main/kotlin/io/github/capozziv/digitalbanking/testing/architecture/ServiceArchitectureRules.kt": {
-    "mtime": 1793154543.4082515,
-    "seen": 1795459180.257487,
-    "ast_hash": "80d85d6b77cf104fc76af86c91e3d0b4",
+    "mtime": 1796050492.773643,
+    "seen": 1796050510.764725,
+    "ast_hash": "5a9f5c22cb8427fe8ef3b88c227f1278",
     "semantic_hash": ""
   },
   "libs/testing-architecture/src/test/kotlin/io/github/capozziv/digitalbanking/testing/architecture/ServiceArchitectureRulesTest.kt": {
-    "mtime": 1793154543.4102526,
-    "seen": 1795459180.257489,
-    "ast_hash": "e6313ea23c28145a9878787bd045ebc4",
+    "mtime": 1796050492.7745595,
+    "seen": 1796050510.764727,
+    "ast_hash": "60a3031fc59a42d2025adc72b76ebd3d",
     "semantic_hash": ""
   },
   "libs/testing-architecture/src/test/kotlin/io/github/capozziv/digitalbanking/testing/architecture/samples/bad/adapters/persistence/PersistenceUsesWeb.kt": {
@@ -1254,9 +1254,9 @@
     "semantic_hash": ""
   },
   "services/transfers/domain/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/domain/Transfer.kt": {
-    "mtime": 1795459160.264314,
-    "seen": 1795459180.2585979,
-    "ast_hash": "5326eaae4645be3fb41ab8f82abcdf76",
+    "mtime": 1796050492.7960079,
+    "seen": 1796050510.8047302,
+    "ast_hash": "c98aa23f65f5568ef67bf1d24f1e7a88",
     "semantic_hash": ""
   },
   "services/transfers/domain/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/domain/TransferEvent.kt": {
@@ -1338,21 +1338,21 @@
     "semantic_hash": ""
   },
   ".claude/agent-memory/revisor/MEMORY.md": {
-    "mtime": 1795463275.9218407,
-    "seen": 1795464481.461647,
-    "ast_hash": "bc91cc61524d332eaeaaddf8dbd0977a",
+    "mtime": 1796053535.31654,
+    "seen": 1796055298.981387,
+    "ast_hash": "8dbeb6571b812da5f5d8f26a51b1bf5e",
     "semantic_hash": ""
   },
   ".claude/agent-memory/revisor/project_gate_revisao_task.md": {
-    "mtime": 1795463275.9154394,
-    "seen": 1795464481.461751,
-    "ast_hash": "a6697d833d1bc03cab1329c64dbc4284",
+    "mtime": 1796050467.86132,
+    "seen": 1796050510.8074298,
+    "ast_hash": "85d43460402c14732eaa0b41d93d48f3",
     "semantic_hash": ""
   },
   ".claude/agent-memory/revisor/project_revisao_final_bloco.md": {
-    "mtime": 1794877106.3663018,
-    "seen": 1795459180.2586749,
-    "ast_hash": "33b15dda04b26b55e8a240bb8f6773c9",
+    "mtime": 1796053530.8109527,
+    "seen": 1796055298.981848,
+    "ast_hash": "fea209805555dd4e1b0987a6360b5f54",
     "semantic_hash": ""
   },
   "api/bruno/transfers/bruno.json": {
@@ -1368,15 +1368,15 @@
     "semantic_hash": ""
   },
   "services/transfers/adapters/build.gradle.kts": {
-    "mtime": 1794877106.5302145,
-    "seen": 1795459180.2582889,
-    "ast_hash": "e1fc58f220a22d9c8ea402575054ac1d",
+    "mtime": 1796050492.7758958,
+    "seen": 1796050510.794349,
+    "ast_hash": "fa9a0844c977fbf44cef7346aefb2fb3",
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/accounts/AccountsClientConfiguration.kt": {
-    "mtime": 1795459160.1817155,
-    "seen": 1795459180.258291,
-    "ast_hash": "52d02eeebd539a6166fd5e9e8dad32a1",
+    "mtime": 1795508584.6951706,
+    "seen": 1795508604.7848651,
+    "ast_hash": "424ade48c6dca7f686c76763e1618a7f",
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/accounts/AccountsClientProperties.kt": {
@@ -1416,9 +1416,9 @@
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/persistence/JdbcTransferRepository.kt": {
-    "mtime": 1795459160.1948698,
-    "seen": 1795459180.258325,
-    "ast_hash": "c224c05666396e978e467aa54751b81e",
+    "mtime": 1796050492.7773793,
+    "seen": 1796050510.795715,
+    "ast_hash": "90bc6df9684b34eb14cccaefbac40ac0",
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/persistence/JdbcTransferStepLog.kt": {
@@ -1602,21 +1602,21 @@
     "semantic_hash": ""
   },
   "services/transfers/application/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/RequestTransferUseCase.kt": {
-    "mtime": 1794877106.5415397,
-    "seen": 1795459180.2584279,
-    "ast_hash": "4e0a4e5b4fc6532eab78f658229b0064",
+    "mtime": 1796050492.782432,
+    "seen": 1796050510.7992342,
+    "ast_hash": "b80c1b2aa22e77128b5468005bc4b260",
     "semantic_hash": ""
   },
   "services/transfers/application/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/ResumeDueTransfersUseCase.kt": {
-    "mtime": 1793154543.4627337,
-    "seen": 1795459180.2584288,
-    "ast_hash": "d91ad971126804a575e81493cf904f18",
+    "mtime": 1796050492.7833622,
+    "seen": 1796050510.799236,
+    "ast_hash": "2696c78357b9c5165f11176bce438814",
     "semantic_hash": ""
   },
   "services/transfers/application/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/RunTransferSagaUseCase.kt": {
-    "mtime": 1794524446.6884866,
-    "seen": 1795459180.258432,
-    "ast_hash": "23a476f17b974b1276eee19462a0ddc2",
+    "mtime": 1796050492.7846484,
+    "seen": 1796050510.799237,
+    "ast_hash": "475af45d6a81954c31dde3d017f16248",
     "semantic_hash": ""
   },
   "services/transfers/application/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/SagaSettings.kt": {
@@ -1692,27 +1692,27 @@
     "semantic_hash": ""
   },
   "services/transfers/application/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/RequestTransferUseCaseTest.kt": {
-    "mtime": 1794877106.5448446,
-    "seen": 1795459180.258466,
-    "ast_hash": "6afa9a89bca60093b345e0f7b5045538",
+    "mtime": 1796055594.4528694,
+    "seen": 1796055612.834213,
+    "ast_hash": "683cf576e27cdbb31f8517fb5e70e362",
     "semantic_hash": ""
   },
   "services/transfers/application/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/ResumeDueTransfersUseCaseTest.kt": {
-    "mtime": 1794877106.5452645,
-    "seen": 1795459180.2584682,
-    "ast_hash": "4ced9fbfed0eac26516fb99a2e728e25",
+    "mtime": 1796050492.789014,
+    "seen": 1796050510.800426,
+    "ast_hash": "6caaa205bc26699dfdcd8e23f75e6e46",
     "semantic_hash": ""
   },
   "services/transfers/application/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/RunTransferSagaUseCaseTest.kt": {
-    "mtime": 1795459160.222956,
-    "seen": 1795459180.2584698,
-    "ast_hash": "d77955dcd78dcd9eaa09b6d8d45f9bd8",
+    "mtime": 1796050492.7897785,
+    "seen": 1796050510.800428,
+    "ast_hash": "5a73dbe132e8d4db7e309589b950c776",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/build.gradle.kts": {
-    "mtime": 1795459160.2249956,
-    "seen": 1795459180.2584739,
-    "ast_hash": "aa92c5fd4efcf011848c81b3ee1080fb",
+    "mtime": 1796050492.7911062,
+    "seen": 1796050510.800431,
+    "ast_hash": "99db2f709ec9d66f2cb92bef6a823303",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/ClockWiringIntegrationTest.kt": {
@@ -1734,15 +1734,15 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/accounts/HttpAccountsGatewayIntegrationTest.kt": {
-    "mtime": 1795459160.2362266,
-    "seen": 1795459180.258502,
-    "ast_hash": "b18e8c659b7b8e464df4142189c95ff3",
+    "mtime": 1795508584.6981945,
+    "seen": 1795508604.7928178,
+    "ast_hash": "177cbcd05218f7c7fe124650f61f2eb5",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/persistence/JdbcTransferRepositoryIntegrationTest.kt": {
-    "mtime": 1795459160.2411375,
-    "seen": 1795459180.258511,
-    "ast_hash": "a0bd496572d2d6776f77da2ae201e2fd",
+    "mtime": 1796050492.791857,
+    "seen": 1796050510.80184,
+    "ast_hash": "3eae8f8a3db5fdb017d2371d27a6e67f",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/persistence/JdbcTransferStepLogIntegrationTest.kt": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/persistence/PersistenceFixtures.kt": {
-    "mtime": 1794877106.5519683,
-    "seen": 1795459180.258519,
-    "ast_hash": "e30b56f217360d280b198162c67dcc9f",
+    "mtime": 1796050492.7921312,
+    "seen": 1796050510.8020532,
+    "ast_hash": "cfe6f21cd2d25ddbf0422419e9690bd4",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/saga/AccountsStubs.kt": {
@@ -1824,9 +1824,9 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/web/UnexpectedErrorApiIntegrationTest.kt": {
-    "mtime": 1794877106.5573587,
-    "seen": 1795459180.2585568,
-    "ast_hash": "8b5c1bd27327f442a76dfe10d420e562",
+    "mtime": 1795508584.6994672,
+    "seen": 1795508604.795146,
+    "ast_hash": "084d610af603bcdc47e8670d70af63c7",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/resources/db/create-app-role.sql": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/UseCaseConfiguration.kt": {
-    "mtime": 1795459160.257617,
-    "seen": 1795459180.258574,
-    "ast_hash": "37e92102208719c5ac933bae43fa780c",
+    "mtime": 1796050492.7932224,
+    "seen": 1796050510.804086,
+    "ast_hash": "2913446992136c9aa4796fb17ca2f6db",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/ArchitectureTest.kt": {
@@ -1914,15 +1914,15 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/TransferSagaSchedulerTest.kt": {
-    "mtime": 1795459160.2613523,
-    "seen": 1795459180.258585,
-    "ast_hash": "429e2e17e635c3d7f739ca158fc55bb9",
+    "mtime": 1796050492.7942264,
+    "seen": 1796050510.8044171,
+    "ast_hash": "b2680ef22c2648de632199dca84a6d5e",
     "semantic_hash": ""
   },
   "tests/e2e/build.gradle.kts": {
-    "mtime": 1795464460.02315,
-    "seen": 1795464481.459921,
-    "ast_hash": "6d68b00b4ec16940f63f00c3dc874f47",
+    "mtime": 1796053293.1625235,
+    "seen": 1796053311.925507,
+    "ast_hash": "4060c1b67c72370cc747cf234431946b",
     "semantic_hash": ""
   },
   "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/AccountsProxy.kt": {
@@ -1932,9 +1932,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/EndToEndEnvironment.kt": {
-    "mtime": 1795464460.0243356,
-    "seen": 1795464481.460088,
-    "ast_hash": "a464cbc7bb320ddd0b9629d41804821d",
+    "mtime": 1796053293.1648848,
+    "seen": 1796053311.925698,
+    "ast_hash": "8776bff1908b4b43c18969ee2656aac7",
     "semantic_hash": ""
   },
   "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/ProcessLogsOnFailureExtension.kt": {
@@ -1950,9 +1950,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/ServiceProcess.kt": {
-    "mtime": 1795459160.2759593,
-    "seen": 1795459180.258646,
-    "ast_hash": "c47fc659c06e36932db775dd25fdbf2d",
+    "mtime": 1795508584.703489,
+    "seen": 1795508604.798429,
+    "ast_hash": "dec1b39a139d89b5994ed267381b8b50",
     "semantic_hash": ""
   },
   "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/TransferEventsQueue.kt": {
@@ -1974,9 +1974,9 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/main/resources/application.yml": {
-    "mtime": 1795459160.2596982,
-    "seen": 1795459180.258872,
-    "ast_hash": "1be04c11a070608aa107ac31983b4f2c",
+    "mtime": 1795508584.7003207,
+    "seen": 1795508604.804476,
+    "ast_hash": "8e0a2ff2db8e90231e87df906257380e",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-10-28-etapa-3-mensageria-design.md": {
@@ -1998,9 +1998,9 @@
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/spring/OutboxRelayConfigurationSupport.kt": {
-    "mtime": 1795459159.9990473,
-    "seen": 1795459180.2574022,
-    "ast_hash": "71170068ab70f91c21ac028913942529",
+    "mtime": 1796050492.3134243,
+    "seen": 1796050510.762528,
+    "ast_hash": "2c271c3cd531baffed6e724e3c417084",
     "semantic_hash": ""
   },
   "libs/outbox-relay/src/main/kotlin/io/github/capozziv/digitalbanking/outbox/relay/spring/OutboxRelayScheduler.kt": {
@@ -2034,9 +2034,9 @@
     "semantic_hash": ""
   },
   "services/notification/bootstrap/build.gradle.kts": {
-    "mtime": 1794877106.5162199,
-    "seen": 1795459180.258098,
-    "ast_hash": "a86568a37224fa50b2353d44b2f905ea",
+    "mtime": 1796050492.3246546,
+    "seen": 1796050510.787193,
+    "ast_hash": "241ff505311012859f8ae6b76b21cae7",
     "semantic_hash": ""
   },
   "services/notification/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/notification/bootstrap/SqsListenerFifoIntegrationTest.kt": {
@@ -2064,9 +2064,9 @@
     "semantic_hash": ""
   },
   "services/notification/bootstrap/src/main/resources/application.yml": {
-    "mtime": 1795459160.156717,
-    "seen": 1795459180.2588649,
-    "ast_hash": "41b1e921acc6e4588551e8522de0403b",
+    "mtime": 1796050492.325839,
+    "seen": 1796050510.8119848,
+    "ast_hash": "dbbfeaf141f21f8d2a35527f858512c4",
     "semantic_hash": ""
   },
   "services/notification/domain/src/main/kotlin/io/github/capozziv/digitalbanking/notification/domain/MoneyFormat.kt": {
@@ -2442,9 +2442,9 @@
     "semantic_hash": ""
   },
   "services/notification/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/notification/bootstrap/messaging/NotificationConsumptionIntegrationTest.kt": {
-    "mtime": 1795459160.1513686,
-    "seen": 1795459180.258106,
-    "ast_hash": "3e29c695543d7f28ea8dce66ff6a9fca",
+    "mtime": 1795508584.6904585,
+    "seen": 1795508604.7775512,
+    "ast_hash": "4942a9d327e513abb161e13e59aeb474",
     "semantic_hash": ""
   },
   "services/notification/bootstrap/src/main/kotlin/io/github/capozziv/digitalbanking/notification/bootstrap/DlqMetricsConfiguration.kt": {
@@ -2454,9 +2454,9 @@
     "semantic_hash": ""
   },
   ".claude/agent-memory/dev-kotlin/MEMORY.md": {
-    "mtime": 1795459535.353052,
-    "seen": 1795459553.751543,
-    "ast_hash": "8b1f03af5889040e4d1e6ba0e6d7014c",
+    "mtime": 1796050099.0670917,
+    "seen": 1796050118.280854,
+    "ast_hash": "47467914f5019422c5ed1615fef227d0",
     "semantic_hash": ""
   },
   ".claude/agent-memory/dev-kotlin/project_sqs_listener_tests.md": {
@@ -2472,9 +2472,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/NotificationEndToEndIntegrationTest.kt": {
-    "mtime": 1795459160.2733834,
-    "seen": 1795459180.258639,
-    "ast_hash": "5e7d9a9ec9e8fd5172d90e5807292f92",
+    "mtime": 1795508584.7027407,
+    "seen": 1795508604.7982342,
+    "ast_hash": "cea2a9c8f5016f05804f89d51ecee94e",
     "semantic_hash": ""
   },
   "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/NotificationQueues.kt": {
@@ -2688,9 +2688,9 @@
     "semantic_hash": ""
   },
   "services/statement/bootstrap/src/main/resources/application.yml": {
-    "mtime": 1795464460.0198784,
-    "seen": 1795464481.466889,
-    "ast_hash": "29865842b2557cdb9dd4f8230d6e1f26",
+    "mtime": 1796050492.3263264,
+    "seen": 1796050510.812043,
+    "ast_hash": "b304313fadbb19389e31b89eba542237",
     "semantic_hash": ""
   },
   "services/statement/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/statement/adapters/web/OpenApiConfiguration.kt": {
@@ -2790,9 +2790,9 @@
     "semantic_hash": ""
   },
   "services/statement/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/statement/bootstrap/messaging/StatementConsumptionIntegrationTest.kt": {
-    "mtime": 1795459160.1762257,
-    "seen": 1795459180.258244,
-    "ast_hash": "726b058aacb99a800118b8a2d427509f",
+    "mtime": 1795508584.6924222,
+    "seen": 1795508604.783066,
+    "ast_hash": "b99386ebd0468a0a595629e84bc36aeb",
     "semantic_hash": ""
   },
   "services/statement/bootstrap/src/main/kotlin/io/github/capozziv/digitalbanking/statement/bootstrap/DlqMetricsConfiguration.kt": {
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "services/statement/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/statement/bootstrap/web/UnexpectedErrorApiIntegrationTest.kt": {
-    "mtime": 1794877106.5294292,
-    "seen": 1795459180.258259,
-    "ast_hash": "d781a39e38283902ad96ed42e540a726",
+    "mtime": 1795508584.693226,
+    "seen": 1795508604.783657,
+    "ast_hash": "e34bb449eb1dec9c8a0615139cedcffb",
     "semantic_hash": ""
   },
   "services/statement/bootstrap/src/main/kotlin/io/github/capozziv/digitalbanking/statement/bootstrap/CacheConfiguration.kt": {
@@ -3150,9 +3150,9 @@
     "semantic_hash": ""
   },
   "services/transfers/domain/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/domain/StepCall.kt": {
-    "mtime": 1794524446.7183661,
-    "seen": 1795459180.258594,
-    "ast_hash": "f48adede8d8cee6728ef9762b025a0fb",
+    "mtime": 1796050492.795403,
+    "seen": 1796050510.804659,
+    "ast_hash": "44615a2b2a4ce1f59f3797f8b641649e",
     "semantic_hash": ""
   },
   "services/transfers/domain/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/domain/DailyLimitDayTest.kt": {
@@ -3222,9 +3222,9 @@
     "semantic_hash": ""
   },
   "libs/observabilidade/build.gradle.kts": {
-    "mtime": 1795459159.981662,
-    "seen": 1795459180.25735,
-    "ast_hash": "da17e7a10b2f9b75cfd364ba884218fe",
+    "mtime": 1795508584.6691666,
+    "seen": 1795508604.745879,
+    "ast_hash": "42fcb2487b14fc8d65ecab690f9b4aa3",
     "semantic_hash": ""
   },
   "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/CorrelationId.kt": {
@@ -3288,9 +3288,9 @@
     "semantic_hash": ""
   },
   "libs/security/build.gradle.kts": {
-    "mtime": 1795459160.0083716,
-    "seen": 1795459180.257448,
-    "ast_hash": "77008369ed761e0695b9a994f08809c0",
+    "mtime": 1795508584.6749103,
+    "seen": 1795508604.751101,
+    "ast_hash": "1415954ba956349509ee7a995645edd4",
     "semantic_hash": ""
   },
   "libs/security/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/security/GroupsClaimIntegrationTest.kt": {
@@ -3312,9 +3312,9 @@
     "semantic_hash": ""
   },
   "libs/security/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/security/ServiceTokenClientIntegrationTest.kt": {
-    "mtime": 1795459160.0110352,
-    "seen": 1795459180.257458,
-    "ast_hash": "95c5b14bec96fc74e7041d4448f7a155",
+    "mtime": 1795508584.6757395,
+    "seen": 1795508604.751481,
+    "ast_hash": "3f6e0d4247478ca3397f5e0a0a874e4e",
     "semantic_hash": ""
   },
   "libs/security/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/security/TestHttp.kt": {
@@ -3354,15 +3354,15 @@
     "semantic_hash": ""
   },
   "libs/security/src/main/kotlin/io/github/capozziv/digitalbanking/security/ServiceTokenAutoConfiguration.kt": {
-    "mtime": 1794877106.4560437,
-    "seen": 1795459180.257474,
-    "ast_hash": "54fcb14dbc3d0b504f55950b39262364",
+    "mtime": 1795508584.6766353,
+    "seen": 1795508604.7520928,
+    "ast_hash": "d96b885f5b94bb018423c9f49baca7aa",
     "semantic_hash": ""
   },
   "libs/security/src/main/kotlin/io/github/capozziv/digitalbanking/security/ServiceTokenClient.kt": {
-    "mtime": 1795459160.0153236,
-    "seen": 1795459180.257476,
-    "ast_hash": "76148ba92b6b48dee474049f1206df91",
+    "mtime": 1795508584.6774778,
+    "seen": 1795508604.752096,
+    "ast_hash": "ead936f6d4737afecce088cf9ebc12dc",
     "semantic_hash": ""
   },
   "libs/security/src/main/kotlin/io/github/capozziv/digitalbanking/security/WebExceptionHandling.kt": {
@@ -3402,9 +3402,9 @@
     "semantic_hash": ""
   },
   "services/accounts/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/accounts/adapters/customer/CustomerClientConfiguration.kt": {
-    "mtime": 1795459160.030708,
-    "seen": 1795459180.2575748,
-    "ast_hash": "d1f285af11b149998eb76a9402502854",
+    "mtime": 1795508584.6829858,
+    "seen": 1795508604.7558122,
+    "ast_hash": "56f864e4c9c7cdedb582cc0baf24bbc6",
     "semantic_hash": ""
   },
   "services/accounts/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/accounts/adapters/customer/CustomerClientProperties.kt": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "services/accounts/adapters/src/test/kotlin/io/github/capozziv/digitalbanking/accounts/adapters/customer/HttpCustomerGatewayTest.kt": {
-    "mtime": 1795459160.048128,
-    "seen": 1795459180.257641,
-    "ast_hash": "6f1b131add705d6800405af16c5bc39a",
+    "mtime": 1795508584.6842172,
+    "seen": 1795508604.758272,
+    "ast_hash": "acedf0abcc66a686ef9d8dc7ebab6ccb",
     "semantic_hash": ""
   },
   "services/accounts/application/src/main/kotlin/io/github/capozziv/digitalbanking/accounts/application/port/CustomerGateway.kt": {
@@ -3456,9 +3456,9 @@
     "semantic_hash": ""
   },
   "services/accounts/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/accounts/bootstrap/CustomerServiceStub.kt": {
-    "mtime": 1794877106.479336,
-    "seen": 1795459180.2577941,
-    "ast_hash": "56819bceccff768447a77427fc84441e",
+    "mtime": 1795508584.6857579,
+    "seen": 1795508604.764332,
+    "ast_hash": "9d231c65cc4cc7d19450b689428e2546",
     "semantic_hash": ""
   },
   "services/accounts/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/accounts/bootstrap/web/AccountAuthorizationIntegrationTest.kt": {
@@ -3774,9 +3774,9 @@
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/customer/CustomerClientConfiguration.kt": {
-    "mtime": 1794877106.531929,
-    "seen": 1795459180.258302,
-    "ast_hash": "a68b332da1a80d7a3b5c1383f04c811b",
+    "mtime": 1795508584.6956728,
+    "seen": 1795508604.785252,
+    "ast_hash": "e019a165eb408e9ab1aca754323ddbfd",
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/customer/CustomerClientProperties.kt": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/customer/HttpCustomerGatewayIntegrationTest.kt": {
-    "mtime": 1795459160.2371945,
-    "seen": 1795459180.258504,
-    "ast_hash": "9562f0d8bc0ac2bedc02e38b24084d3e",
+    "mtime": 1795508584.6989799,
+    "seen": 1795508604.79282,
+    "ast_hash": "0c23f4143ed4e8de966e1b750a475343",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/web/TransferAuthorizationIntegrationTest.kt": {
@@ -3894,15 +3894,15 @@
     "semantic_hash": ""
   },
   "infra/terraform/README.md": {
-    "mtime": 1795466354.052866,
-    "seen": 1795466373.94879,
-    "ast_hash": "0ed0e4d66057fd60291f350447b3c49a",
+    "mtime": 1795495120.2461293,
+    "seen": 1795495164.321175,
+    "ast_hash": "977340468416f332a118be9257cda6e0",
     "semantic_hash": ""
   },
   "libs/observabilidade/README.md": {
-    "mtime": 1794877106.4422371,
-    "seen": 1795459180.258852,
-    "ast_hash": "6f364810ceba2b93955565bf71b99b9f",
+    "mtime": 1796050908.2430904,
+    "seen": 1796050947.642744,
+    "ast_hash": "79eb4ea24adbe57af3d9b5f99a6cf829",
     "semantic_hash": ""
   },
   "libs/security/README.md": {
@@ -3912,9 +3912,9 @@
     "semantic_hash": ""
   },
   "services/customer/bootstrap/src/main/resources/application.yml": {
-    "mtime": 1794877106.5045514,
-    "seen": 1795459180.258861,
-    "ast_hash": "dc3db14849f3f96bac352cf948789ac2",
+    "mtime": 1795508584.6882448,
+    "seen": 1795508604.8043141,
+    "ast_hash": "215c9edb59d49118e65f5b4e6f0f051c",
     "semantic_hash": ""
   },
   "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/CorrelationIdOpenApiCustomizer.kt": {
@@ -3930,9 +3930,9 @@
     "semantic_hash": ""
   },
   "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/SqsCorrelationIdAutoConfiguration.kt": {
-    "mtime": 1795459159.9850667,
-    "seen": 1795459180.2573628,
-    "ast_hash": "f2286a75fdfd9e35118638877d519dd5",
+    "mtime": 1796050492.3016002,
+    "seen": 1796050510.7615201,
+    "ast_hash": "6b100c2326f636f2f77dcfe97cb561e9",
     "semantic_hash": ""
   },
   "libs/observabilidade/src/test/kotlin/io/github/capozziv/digitalbanking/observability/CorrelationIdOpenApiCustomizerTest.kt": {
@@ -4020,9 +4020,9 @@
     "semantic_hash": ""
   },
   "services/accounts/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/accounts/adapters/transfers/TransfersClientConfiguration.kt": {
-    "mtime": 1795459160.035261,
-    "seen": 1795459180.257597,
-    "ast_hash": "c72de4f630fad8a15c81bfba60eff869",
+    "mtime": 1795508584.6834867,
+    "seen": 1795508604.756642,
+    "ast_hash": "510775c78b2849f4aa11bdf9aa727147",
     "semantic_hash": ""
   },
   "services/accounts/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/accounts/adapters/transfers/TransfersClientProperties.kt": {
@@ -4212,9 +4212,9 @@
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/persistence/TransferRows.kt": {
-    "mtime": 1795459160.1971614,
-    "seen": 1795459180.258334,
-    "ast_hash": "efb72cb6e946bb8fbdc5a8077c753854",
+    "mtime": 1796050492.7779002,
+    "seen": 1796050510.795994,
+    "ast_hash": "c6a4fd3efccaeff0457eb4d4add0cc37",
     "semantic_hash": ""
   },
   "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/web/PendingTransfersController.kt": {
@@ -4284,9 +4284,9 @@
     "semantic_hash": ""
   },
   "services/transfers/application/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/StuckTransferAdminUseCases.kt": {
-    "mtime": 1795459160.2180989,
-    "seen": 1795459180.258435,
-    "ast_hash": "3768814035ecee4088125704e0193f03",
+    "mtime": 1796050492.785587,
+    "seen": 1796050510.79931,
+    "ast_hash": "4002e73e2d922d3117993b00e7c192a6",
     "semantic_hash": ""
   },
   "services/transfers/application/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/application/fake/InMemoryManualResolutionLog.kt": {
@@ -4302,9 +4302,9 @@
     "semantic_hash": ""
   },
   "services/transfers/application/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/application/usecase/StuckTransferAdminUseCasesTest.kt": {
-    "mtime": 1795459160.223888,
-    "seen": 1795459180.258472,
-    "ast_hash": "7c75a2d02b54eef01f9a3cd1a31cad54",
+    "mtime": 1796050492.7905304,
+    "seen": 1796050510.80043,
+    "ast_hash": "cff281dd94bbda737a06770e45e56435",
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/dailylimit/RedisDailyLimitGatewayResilienceIntegrationTest.kt": {
@@ -4452,9 +4452,9 @@
     "semantic_hash": ""
   },
   "deploy/helm/validate.sh": {
-    "mtime": 1795459159.6352932,
-    "seen": 1795459180.2570329,
-    "ast_hash": "d234118473521bd2fc4ae8cd55f12e74",
+    "mtime": 1795495120.2337008,
+    "seen": 1795495164.1882172,
+    "ast_hash": "d7b00972a3c8d1ce410515050171db0b",
     "semantic_hash": ""
   },
   "infra/aws/cognito-user.sh": {
@@ -4464,27 +4464,27 @@
     "semantic_hash": ""
   },
   "infra/aws/deploy-services.sh": {
-    "mtime": 1795459159.916206,
-    "seen": 1795459180.257288,
-    "ast_hash": "142230c00a29461b217db0d1b46a12e1",
+    "mtime": 1795495120.2422059,
+    "seen": 1795495164.198316,
+    "ast_hash": "34211adcbe71eb1a45fb7b69e642a2bd",
     "semantic_hash": ""
   },
   "infra/aws/deploy-services.test.sh": {
-    "mtime": 1795459159.9170725,
-    "seen": 1795459180.25729,
-    "ast_hash": "119c0d9b82cef3061d59f22e57e6f88a",
+    "mtime": 1795495120.2430837,
+    "seen": 1795495164.1983192,
+    "ast_hash": "9158330429aff84f6cb16663fe0f3b7a",
     "semantic_hash": ""
   },
   "infra/aws/helm-teardown.sh": {
-    "mtime": 1795459159.91778,
-    "seen": 1795459180.257292,
-    "ast_hash": "c852c251c0af837301433973a592393c",
+    "mtime": 1795495120.2438917,
+    "seen": 1795495164.1983218,
+    "ast_hash": "211bcb48d5deb53fb7036067542a35da",
     "semantic_hash": ""
   },
   "infra/aws/helm-teardown.test.sh": {
-    "mtime": 1795459159.9184625,
-    "seen": 1795459180.2572942,
-    "ast_hash": "bda2ead306e9903aa8d6aab9f5210a7a",
+    "mtime": 1795495120.2447543,
+    "seen": 1795495164.198325,
+    "ast_hash": "0cb4338aea326a2e3a0ffa45e8c53edc",
     "semantic_hash": ""
   },
   "infra/aws/leftovers.sh": {
@@ -4560,9 +4560,9 @@
     "semantic_hash": ""
   },
   "infra/terraform/envs/aws/validate.sh": {
-    "mtime": 1795459159.9582877,
-    "seen": 1795459180.257344,
-    "ast_hash": "3df90838d9eb322896d4fd12c2597c82",
+    "mtime": 1795495120.2511246,
+    "seen": 1795495164.200138,
+    "ast_hash": "5247971ffcabcaa49d49ee4782905f50",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge-alb/routes.json": {
@@ -4830,9 +4830,9 @@
     "semantic_hash": ""
   },
   "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/accounts/HttpAccountsGatewayContractIntegrationTest.kt": {
-    "mtime": 1795459160.2354202,
-    "seen": 1795459180.2585,
-    "ast_hash": "9e7aeba367bafcc2453cb6f2e00001dd",
+    "mtime": 1795508584.697351,
+    "seen": 1795508604.7928162,
+    "ast_hash": "159a3415a6377f21f06b94f26f839f7e",
     "semantic_hash": ""
   },
   ".github/actions/aws-tools/action.yml": {
@@ -4842,9 +4842,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/aws-down.yml": {
-    "mtime": 1795459159.5829093,
-    "seen": 1795459180.258691,
-    "ast_hash": "6dc93f15799de0b29c417b4743ed9e82",
+    "mtime": 1795495120.221421,
+    "seen": 1795495164.310158,
+    "ast_hash": "0bdc1a2b939c32d6f9c34ae7486ebacd",
     "semantic_hash": ""
   },
   ".github/workflows/aws-reaper.yml": {
@@ -4854,21 +4854,21 @@
     "semantic_hash": ""
   },
   ".github/workflows/aws-up.yml": {
-    "mtime": 1795459159.5847518,
-    "seen": 1795459180.258694,
-    "ast_hash": "257bb882e74df6cb013feb607d424f86",
+    "mtime": 1795495120.2231288,
+    "seen": 1795495164.310304,
+    "ast_hash": "4f30fa102cca1d35e8466900888a04b0",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795466354.038351,
-    "seen": 1795466373.9458098,
-    "ast_hash": "b004711cd59bdbe3194967f0ecc2abe3",
+    "mtime": 1796050908.232363,
+    "seen": 1796050947.638446,
+    "ast_hash": "b1d35ce0c58fc167d808e39b92e69280",
     "semantic_hash": ""
   },
   "deploy/helm/README.md": {
-    "mtime": 1795459159.6142995,
-    "seen": 1795459180.258703,
-    "ast_hash": "b912877d047c4edb05e226c44f00d790",
+    "mtime": 1795495120.2242956,
+    "seen": 1795495164.31072,
+    "ast_hash": "7754c388a42233a451b7f17220f39761",
     "semantic_hash": ""
   },
   "deploy/helm/db-init/Chart.yaml": {
@@ -4938,33 +4938,33 @@
     "semantic_hash": ""
   },
   "deploy/helm/values/accounts.yaml": {
-    "mtime": 1795459159.636737,
-    "seen": 1795459180.2587252,
-    "ast_hash": "9a7205de859c7096de2fb5dac4bd22e5",
+    "mtime": 1795495120.2350514,
+    "seen": 1795495164.311917,
+    "ast_hash": "d0555ef6e09e49a8ca1932074fa176bb",
     "semantic_hash": ""
   },
   "deploy/helm/values/customer.yaml": {
-    "mtime": 1795459159.6395025,
-    "seen": 1795459180.258729,
-    "ast_hash": "400c71dcb9c218a74bdf289ca0b3acfc",
+    "mtime": 1795495120.2369885,
+    "seen": 1795495164.311929,
+    "ast_hash": "d96210f19fe8b781cce2303510dbbd7a",
     "semantic_hash": ""
   },
   "deploy/helm/values/notification.yaml": {
-    "mtime": 1795459159.6409948,
-    "seen": 1795459180.25873,
-    "ast_hash": "8c46bd0857d7a24c2fd23d178368d7ce",
+    "mtime": 1795495120.2378392,
+    "seen": 1795495164.311935,
+    "ast_hash": "40880d5187f0ff04d455132bf1af3ec0",
     "semantic_hash": ""
   },
   "deploy/helm/values/statement.yaml": {
-    "mtime": 1795464459.9963787,
-    "seen": 1795464481.463244,
-    "ast_hash": "647b13503c513b98d59f63b1cc8bccd5",
+    "mtime": 1795495120.2393432,
+    "seen": 1795495164.3119411,
+    "ast_hash": "8a4da5ea1334f5c7266c6f7b3a3af460",
     "semantic_hash": ""
   },
   "deploy/helm/values/transfers.yaml": {
-    "mtime": 1795459159.6430004,
-    "seen": 1795459180.258734,
-    "ast_hash": "fc10ebbe2ed76ee1dba643f6343a872e",
+    "mtime": 1795495120.2403107,
+    "seen": 1795495164.311946,
+    "ast_hash": "c203e3aab5b3a45dcc241f020d604143",
     "semantic_hash": ""
   },
   "docs/adr/0021-deploy-e-ambiente-efemero.md": {
@@ -5004,9 +5004,9 @@
     "semantic_hash": ""
   },
   "frontend/bff/package.json": {
-    "mtime": 1795459159.703859,
-    "seen": 1795459180.257038,
-    "ast_hash": "41b0c951fa039a9482f784d8d78a1ae3",
+    "mtime": 1795486267.874714,
+    "seen": 1795486288.0379038,
+    "ast_hash": "ca2fabad4d8f196243a8a370cc585a3f",
     "semantic_hash": ""
   },
   "frontend/bff/src/app.module.ts": {
@@ -5136,15 +5136,15 @@
     "semantic_hash": ""
   },
   "frontend/bff/src/observability/correlation.ts": {
-    "mtime": 1795459159.736745,
-    "seen": 1795459180.2570932,
-    "ast_hash": "a517ba188e60a42f2377264bac75aad9",
+    "mtime": 1795486267.8758693,
+    "seen": 1795486288.03908,
+    "ast_hash": "d8c2007e9df8e52df28e31a49b00a8ea",
     "semantic_hash": ""
   },
   "frontend/bff/src/observability/logger.ts": {
-    "mtime": 1795459159.7375035,
-    "seen": 1795459180.2570949,
-    "ast_hash": "331b86040050783b47e43edbdb1ab82a",
+    "mtime": 1795486267.8776765,
+    "seen": 1795486288.0390851,
+    "ast_hash": "5e680e53592c54e0dcf3f30100bc6ae1",
     "semantic_hash": ""
   },
   "frontend/bff/src/redis/key-value-store.ts": {
@@ -5202,15 +5202,15 @@
     "semantic_hash": ""
   },
   "frontend/bff/src/screens/screens.spec.ts": {
-    "mtime": 1795459159.7497988,
-    "seen": 1795459180.25712,
-    "ast_hash": "4140cb0158bcaad96cfbdcc24f985726",
+    "mtime": 1795486267.8831563,
+    "seen": 1795486288.039624,
+    "ast_hash": "b86b5665145ae3ab25566a61cff4bd41",
     "semantic_hash": ""
   },
   "frontend/bff/src/screens/transfers.controller.ts": {
-    "mtime": 1795459159.7519836,
-    "seen": 1795459180.2571259,
-    "ast_hash": "900d18b5c9e2671c036e2511c77bb86e",
+    "mtime": 1795486267.8843331,
+    "seen": 1795486288.039716,
+    "ast_hash": "97e5a007bbfc6b458c9d7d7c04930bfa",
     "semantic_hash": ""
   },
   "frontend/bff/src/screens/views.ts": {
@@ -5910,9 +5910,9 @@
     "semantic_hash": ""
   },
   "deploy/helm/values/bff.yaml": {
-    "mtime": 1795459159.6384013,
-    "seen": 1795459180.2587268,
-    "ast_hash": "387b3117a33976c58551d6b095734fad",
+    "mtime": 1795495120.2361593,
+    "seen": 1795495164.311923,
+    "ast_hash": "604e9865e36c18b76dd4f7d6f9243250",
     "semantic_hash": ""
   },
   "deploy/helm/values/web.yaml": {
@@ -6163,265 +6163,265 @@
   },
   "infra/terraform/bootstrap/.terraform.lock.hcl": {
     "mtime": 1795459159.9417617,
-    "seen": 1795459487.329283,
+    "seen": 1796055313.746817,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/bootstrap/.tflint.hcl": {
     "mtime": 1795459159.942678,
-    "seen": 1795459487.3292859,
+    "seen": 1796055313.746819,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/bootstrap/main.tf": {
-    "mtime": 1795459159.944041,
-    "seen": 1795459487.3292868,
+    "mtime": 1795495120.2470148,
+    "seen": 1796055313.7468212,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/bootstrap/outputs.tf": {
     "mtime": 1795459159.9451613,
-    "seen": 1795459487.329289,
+    "seen": 1796055313.7468228,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/bootstrap/variables.tf": {
     "mtime": 1795459159.9473515,
-    "seen": 1795459487.329292,
+    "seen": 1796055313.746826,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/bootstrap/versions.tf": {
     "mtime": 1795459159.948567,
-    "seen": 1795459487.329294,
+    "seen": 1796055313.746828,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/envs/aws/.terraform.lock.hcl": {
     "mtime": 1795459159.9502547,
-    "seen": 1795459487.3292952,
+    "seen": 1796055313.74683,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/envs/aws/.tflint.hcl": {
     "mtime": 1795459159.9515986,
-    "seen": 1795459487.3292968,
+    "seen": 1796055313.746832,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/envs/aws/main.tf": {
-    "mtime": 1795459159.9564066,
-    "seen": 1795459487.3293068,
+    "mtime": 1795495120.249249,
+    "seen": 1796055313.746846,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/envs/aws/outputs.tf": {
-    "mtime": 1795459159.9575334,
-    "seen": 1795459487.329309,
+    "mtime": 1795495120.2501652,
+    "seen": 1796055313.746848,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/envs/aws/variables.tf": {
     "mtime": 1795459159.9590905,
-    "seen": 1795459487.329312,
+    "seen": 1796055313.7468522,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/envs/aws/versions.tf": {
     "mtime": 1795459159.9598358,
-    "seen": 1795459487.329313,
+    "seen": 1796055313.7468538,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/access/main.tf": {
-    "mtime": 1795459159.960591,
-    "seen": 1795459487.3293152,
+    "mtime": 1795495120.2520666,
+    "seen": 1796055313.746856,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/access/outputs.tf": {
-    "mtime": 1795459159.9610884,
-    "seen": 1795459487.3293161,
+    "mtime": 1795495120.252852,
+    "seen": 1796055313.746857,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/access/variables.tf": {
-    "mtime": 1795459159.961589,
-    "seen": 1795459487.329317,
+    "mtime": 1795495120.2536762,
+    "seen": 1796055313.746859,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/access/versions.tf": {
     "mtime": 1795459159.9621367,
-    "seen": 1795459487.329319,
+    "seen": 1796055313.746861,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/data/main.tf": {
     "mtime": 1795459159.9633605,
-    "seen": 1795459487.32932,
+    "seen": 1796055313.7468631,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/data/outputs.tf": {
     "mtime": 1795459159.9639294,
-    "seen": 1795459487.329322,
+    "seen": 1796055313.7468648,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/data/variables.tf": {
     "mtime": 1795459159.9649045,
-    "seen": 1795459487.329323,
+    "seen": 1796055313.746867,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/data/versions.tf": {
     "mtime": 1795459159.9656215,
-    "seen": 1795459487.329324,
+    "seen": 1796055313.746869,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge-alb/main.tf": {
     "mtime": 1795459159.9668162,
-    "seen": 1795459487.3293262,
+    "seen": 1796055313.74687,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge-alb/outputs.tf": {
     "mtime": 1795459159.967501,
-    "seen": 1795459487.329327,
+    "seen": 1796055313.746872,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge-alb/variables.tf": {
     "mtime": 1795459159.9688897,
-    "seen": 1795459487.32933,
+    "seen": 1796055313.746876,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge-alb/versions.tf": {
     "mtime": 1795459159.969074,
-    "seen": 1795459487.3293319,
+    "seen": 1796055313.746878,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge/main.tf": {
     "mtime": 1795459159.969647,
-    "seen": 1795459487.329333,
+    "seen": 1796055313.7468789,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge/outputs.tf": {
     "mtime": 1794877106.4403954,
-    "seen": 1795459487.329334,
+    "seen": 1796055313.746882,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge/variables.tf": {
     "mtime": 1795459159.970241,
-    "seen": 1795459487.3293362,
+    "seen": 1796055313.7468832,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/edge/versions.tf": {
     "mtime": 1794877106.4411163,
-    "seen": 1795459487.3293371,
+    "seen": 1796055313.746885,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/eks/lb-controller.tf": {
     "mtime": 1795459159.9713469,
-    "seen": 1795459487.3293388,
+    "seen": 1796055313.746887,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/eks/main.tf": {
     "mtime": 1795459159.9722335,
-    "seen": 1795459487.32934,
+    "seen": 1796055313.7468889,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/eks/outputs.tf": {
     "mtime": 1795459159.9729388,
-    "seen": 1795459487.329341,
+    "seen": 1796055313.746891,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/eks/variables.tf": {
     "mtime": 1795459159.9734337,
-    "seen": 1795459487.329343,
+    "seen": 1796055313.746892,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/eks/versions.tf": {
     "mtime": 1795459159.9738755,
-    "seen": 1795459487.329344,
+    "seen": 1796055313.7468941,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/identity/main.tf": {
     "mtime": 1795459159.9747028,
-    "seen": 1795459487.329345,
+    "seen": 1796055313.7468958,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/identity/outputs.tf": {
     "mtime": 1795459159.9754539,
-    "seen": 1795459487.3293471,
+    "seen": 1796055313.746898,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/identity/variables.tf": {
     "mtime": 1794877106.441734,
-    "seen": 1795459487.329348,
+    "seen": 1796055313.7469,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/identity/versions.tf": {
     "mtime": 1794877106.4419017,
-    "seen": 1795459487.32935,
+    "seen": 1796055313.746901,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/messaging/main.tf": {
-    "mtime": 1795459159.976311,
-    "seen": 1795459487.329351,
+    "mtime": 1795466354.0553274,
+    "seen": 1796055313.746903,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/messaging/outputs.tf": {
     "mtime": 1795459159.9769351,
-    "seen": 1795459487.329352,
+    "seen": 1796055313.746905,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/messaging/versions.tf": {
     "mtime": 1795459159.9777646,
-    "seen": 1795459487.329356,
+    "seen": 1796055313.746909,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/network/main.tf": {
     "mtime": 1795459159.978612,
-    "seen": 1795459487.3293571,
+    "seen": 1796055313.746911,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/network/outputs.tf": {
     "mtime": 1795459159.9793868,
-    "seen": 1795459487.329358,
+    "seen": 1796055313.746913,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/network/variables.tf": {
     "mtime": 1795459159.9800334,
-    "seen": 1795459487.3293598,
+    "seen": 1796055313.746915,
     "ast_hash": "",
     "semantic_hash": ""
   },
   "infra/terraform/modules/network/versions.tf": {
     "mtime": 1795459159.9803023,
-    "seen": 1795459487.329361,
+    "seen": 1796055313.746916,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -6543,6 +6543,438 @@
     "mtime": 1795464460.0007775,
     "seen": 1795464481.4659479,
     "ast_hash": "43988809503909d8492ed3a5091dc987",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-23-etapa-10-observabilidade-design.md": {
+    "mtime": 1796050908.2419631,
+    "seen": 1796050947.642226,
+    "ast_hash": "6700ed408fa6a60ecfbc70b5a6b3f4d2",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-11-23-etapa-10-observabilidade.md": {
+    "mtime": 1796050908.2404234,
+    "seen": 1796050947.64163,
+    "ast_hash": "d476eacfd401c207cee0f2b7316ee890",
+    "semantic_hash": ""
+  },
+  "infra/local/grafana/dashboards/transfers.json": {
+    "mtime": 1795485479.109152,
+    "seen": 1795485510.740791,
+    "ast_hash": "9cf75bf467436c31bd9fdcd1d20ed2f9",
+    "semantic_hash": ""
+  },
+  "infra/local/observability-check.sh": {
+    "mtime": 1795485479.1131477,
+    "seen": 1795485510.741109,
+    "ast_hash": "145e149c21985ace48565594a3efbee2",
+    "semantic_hash": ""
+  },
+  "infra/local/grafana/provisioning/dashboards/dashboards.yaml": {
+    "mtime": 1795485479.1102521,
+    "seen": 1795485510.819731,
+    "ast_hash": "aa0923c7e805102ba25f0fc70150eb8d",
+    "semantic_hash": ""
+  },
+  "infra/local/grafana/provisioning/datasources/datasources.yaml": {
+    "mtime": 1795485479.110952,
+    "seen": 1795485510.819734,
+    "ast_hash": "faf6a805a2d3eee39dfe64ca5b646b44",
+    "semantic_hash": ""
+  },
+  "infra/local/loki/loki.yaml": {
+    "mtime": 1795485479.1119664,
+    "seen": 1795485510.819736,
+    "ast_hash": "f9b744f4e1508e6ace5e9f9fc51808b5",
+    "semantic_hash": ""
+  },
+  "infra/local/otel-collector/config.yaml": {
+    "mtime": 1795485479.1139603,
+    "seen": 1795485510.8197381,
+    "ast_hash": "4b0d48460c8a612027f67be198827574",
+    "semantic_hash": ""
+  },
+  "infra/local/prometheus/prometheus.yml": {
+    "mtime": 1795485479.1148763,
+    "seen": 1795485510.819741,
+    "ast_hash": "6de92a6437719fc5a546c04adce1df43",
+    "semantic_hash": ""
+  },
+  "infra/local/tempo/tempo.yaml": {
+    "mtime": 1795485479.1157598,
+    "seen": 1795485510.819743,
+    "ast_hash": "16b92d39ed2452463c38dd16f17f532d",
+    "semantic_hash": ""
+  },
+  "frontend/bff/src/observability/logger.spec.ts": {
+    "mtime": 1795486267.8768232,
+    "seen": 1795486288.039083,
+    "ast_hash": "5a60476e3375153806d3f02e8fa78256",
+    "semantic_hash": ""
+  },
+  "frontend/bff/src/observability/otel.ts": {
+    "mtime": 1795486267.8786187,
+    "seen": 1795486288.039088,
+    "ast_hash": "23ef261f16ace3dfb03a9054d92135f3",
+    "semantic_hash": ""
+  },
+  "frontend/bff/src/observability/tracing-queue.spec.ts": {
+    "mtime": 1795486267.879446,
+    "seen": 1795486288.039089,
+    "ast_hash": "fe5acf9f1c152c6a292b6b677dc5508e",
+    "semantic_hash": ""
+  },
+  "frontend/bff/src/observability/tracing-unreachable.spec.ts": {
+    "mtime": 1795486267.8800044,
+    "seen": 1795486288.0390909,
+    "ast_hash": "e452b0bb2376cd4a77291d949e0ef494",
+    "semantic_hash": ""
+  },
+  "frontend/bff/src/observability/tracing.spec.ts": {
+    "mtime": 1795486267.8808503,
+    "seen": 1795486288.039092,
+    "ast_hash": "85109fe1c490066d73cb63b89ee58d79",
+    "semantic_hash": ""
+  },
+  "frontend/bff/src/observability/tracing.ts": {
+    "mtime": 1795486267.8815422,
+    "seen": 1795486288.039094,
+    "ast_hash": "d3b273f1251cfcea64f33f235a1d50fd",
+    "semantic_hash": ""
+  },
+  "frontend/bff/src/testing/hanging-exporters.ts": {
+    "mtime": 1795486267.8852377,
+    "seen": 1795486288.040032,
+    "ast_hash": "caad2ed4d869c0d55f6900cb82a09877",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/check-config.sh": {
+    "mtime": 1795495120.2262254,
+    "seen": 1795495164.188108,
+    "ast_hash": "1a9bc1b5f61b8eb4eeec009a95120863",
+    "semantic_hash": ""
+  },
+  "infra/terraform/envs/aws/check-observability.py": {
+    "mtime": 1795495120.2478125,
+    "seen": 1795495164.20002,
+    "ast_hash": "edf3e2b912c8484d778f1e9ef28f5205",
+    "semantic_hash": ""
+  },
+  ".claude/agent-memory/dev-kotlin/project_otlp_boot41_properties.md": {
+    "mtime": 1795494835.8105245,
+    "seen": 1795495164.307821,
+    "ast_hash": "2071198b897eb1c844231fb71c3bb022",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/Chart.yaml": {
+    "mtime": 1795495120.2253861,
+    "seen": 1795495164.311302,
+    "ast_hash": "76da1f4a0077c3a6c61ef6201de57d6e",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/files/config.yaml": {
+    "mtime": 1795495120.2270672,
+    "seen": 1795495164.311309,
+    "ast_hash": "8d745589b6e6496bf06109078f2fb39f",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/templates/configmap.yaml": {
+    "mtime": 1795495120.2285743,
+    "seen": 1795495164.311316,
+    "ast_hash": "02f34bb1881efd6789971797abcc5f9b",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/templates/deployment.yaml": {
+    "mtime": 1795495120.2293196,
+    "seen": 1795495164.311321,
+    "ast_hash": "334bd2ca92c3627598dc16a4805a1d65",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/templates/poddisruptionbudget.yaml": {
+    "mtime": 1795495120.2300434,
+    "seen": 1795495164.311326,
+    "ast_hash": "a6f708aaa303d3ff175d7bb595d9cb26",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/templates/service.yaml": {
+    "mtime": 1795495120.230749,
+    "seen": 1795495164.311331,
+    "ast_hash": "f8a9591b884ef51b4c04103a7d0142d9",
+    "semantic_hash": ""
+  },
+  "deploy/helm/otel-collector/values.yaml": {
+    "mtime": 1795495120.2324286,
+    "seen": 1795495164.311339,
+    "ast_hash": "9286bccbd3ee8655b82989dbf8274c1e",
+    "semantic_hash": ""
+  },
+  "docs/pesquisa/2026-11-23-observabilidade-aws.md": {
+    "mtime": 1795495120.2413082,
+    "seen": 1795495164.315596,
+    "ast_hash": "8360c8eaf626127051fa4210ff296bd8",
+    "semantic_hash": ""
+  },
+  "infra/terraform/modules/observability/README.md": {
+    "mtime": 1795495120.2545042,
+    "seen": 1795495164.321182,
+    "ast_hash": "07f3ce7e8795d4cb8881b1640297a48f",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/CorrelationIdSpanAttribute.kt": {
+    "mtime": 1795508584.6703172,
+    "seen": 1795508604.7462132,
+    "ast_hash": "21316d92242c2ad97b54a6f1b61e4c52",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/OtlpLogAppender.kt": {
+    "mtime": 1795508584.6708984,
+    "seen": 1795508604.746379,
+    "ast_hash": "11eb153ad10299436c81441385a89e47",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/TracedRestClient.kt": {
+    "mtime": 1795508584.6712577,
+    "seen": 1795508604.746481,
+    "ast_hash": "b41af7cc5d0eb227393c0cbb2d69483b",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/TracingAutoConfiguration.kt": {
+    "mtime": 1796055594.4483001,
+    "seen": 1796055612.792832,
+    "ast_hash": "1a65611862965a2acb80278536621c35",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/test/kotlin/io/github/capozziv/digitalbanking/observability/CorrelationIdSpanAttributeTest.kt": {
+    "mtime": 1795508584.6733496,
+    "seen": 1795508604.746689,
+    "ast_hash": "2aff9c01c090638f2dc341d0490f9b58",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/test/kotlin/io/github/capozziv/digitalbanking/observability/TracedRestClientTest.kt": {
+    "mtime": 1795508584.673829,
+    "seen": 1795508604.747016,
+    "ast_hash": "96d3213de43fa56bbd940e043de627d9",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/test/kotlin/io/github/capozziv/digitalbanking/observability/TracingAutoConfigurationTest.kt": {
+    "mtime": 1795508584.6742253,
+    "seen": 1795508604.747019,
+    "ast_hash": "a132ab8ef99e17f31a3b44aac7906f98",
+    "semantic_hash": ""
+  },
+  "libs/testing-architecture/src/test/kotlin/io/github/capozziv/digitalbanking/testing/architecture/samples/bad/application/ApplicationWithMicrometerTracing.kt": {
+    "mtime": 1795508584.6813269,
+    "seen": 1795508604.752959,
+    "ast_hash": "738e6bf65f30feb287afa591955852d8",
+    "semantic_hash": ""
+  },
+  "libs/testing-architecture/src/test/kotlin/io/github/capozziv/digitalbanking/testing/architecture/samples/bad/application/ApplicationWithOpenTelemetry.kt": {
+    "mtime": 1795508584.6817796,
+    "seen": 1795508604.752962,
+    "ast_hash": "07b0aff1dc2af04259ea9943b4d9d2cd",
+    "semantic_hash": ""
+  },
+  "libs/testing-architecture/src/test/kotlin/io/github/capozziv/digitalbanking/testing/architecture/samples/bad/domain/DomainWithMicrometer.kt": {
+    "mtime": 1795508584.6821291,
+    "seen": 1795508604.75362,
+    "ast_hash": "9e5713f8d054fbe1515efc3a62f39664",
+    "semantic_hash": ""
+  },
+  "libs/testing-architecture/src/test/kotlin/io/github/capozziv/digitalbanking/testing/architecture/samples/bad/domain/DomainWithOpenTelemetry.kt": {
+    "mtime": 1795508584.6824775,
+    "seen": 1795508604.753622,
+    "ast_hash": "56729ca6ea324db92bf22b03b101ffa6",
+    "semantic_hash": ""
+  },
+  "services/accounts/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/accounts/bootstrap/web/HttpTracePropagationIntegrationTest.kt": {
+    "mtime": 1795508584.686247,
+    "seen": 1795508604.76581,
+    "ast_hash": "d7620ab1626abb1f7337abc48e97b93a",
+    "semantic_hash": ""
+  },
+  "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/HttpTracePropagationIntegrationTest.kt": {
+    "mtime": 1795508584.6961951,
+    "seen": 1795508604.792526,
+    "ast_hash": "35d330ec125e331677b95c81d05df2c3",
+    "semantic_hash": ""
+  },
+  "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/OtlpExportUnavailableIntegrationTest.kt": {
+    "mtime": 1795508584.6968355,
+    "seen": 1795508604.792528,
+    "ast_hash": "96e3e2d090ecfef5ec9b0da25be7181b",
+    "semantic_hash": ""
+  },
+  "tests/e2e/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/e2e/ServiceProcessTest.kt": {
+    "mtime": 1795508584.70407,
+    "seen": 1795508604.798431,
+    "ast_hash": "ba87608537c188782f37d25cbdc593f7",
+    "semantic_hash": ""
+  },
+  "infra/terraform/modules/observability/main.tf": {
+    "mtime": 1795495120.2553174,
+    "seen": 1796055313.746918,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "infra/terraform/modules/observability/outputs.tf": {
+    "mtime": 1795495120.2562602,
+    "seen": 1796055313.7469199,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "infra/terraform/modules/observability/variables.tf": {
+    "mtime": 1795495120.25706,
+    "seen": 1796055313.746922,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "infra/terraform/modules/observability/versions.tf": {
+    "mtime": 1795495120.2580485,
+    "seen": 1796055313.746923,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  ".claude/agent-memory/dev-kotlin/project_micrometer_tracing_pitfalls.md": {
+    "mtime": 1796050099.0572698,
+    "seen": 1796050118.2808661,
+    "ast_hash": "8ccde31390e90b77c19e537bcd66b6c9",
+    "semantic_hash": ""
+  },
+  ".claude/agent-memory/dev-kotlin/project_sqs_observation_tracing.md": {
+    "mtime": 1796050099.0563233,
+    "seen": 1796050118.280871,
+    "ast_hash": "1601843c5f115d07559b3c6136f80473",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/ScheduledTaskObservationPredicate.kt": {
+    "mtime": 1796050492.2991645,
+    "seen": 1796050510.761517,
+    "ast_hash": "71f924b9aab581f00ca265e3d5f00275",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/SqsProcessObservationConvention.kt": {
+    "mtime": 1796050492.30242,
+    "seen": 1796050510.7615218,
+    "ast_hash": "6b19e9f3d8717231510255d3dbf1a0bc",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/test/kotlin/io/github/capozziv/digitalbanking/observability/ScheduledTaskTracingTest.kt": {
+    "mtime": 1796050492.304136,
+    "seen": 1796050510.761947,
+    "ast_hash": "c8f21d865bf353ab499d71927381c023",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/test/kotlin/io/github/capozziv/digitalbanking/observability/SqsProcessObservationConventionTest.kt": {
+    "mtime": 1796050492.3047545,
+    "seen": 1796050510.7620091,
+    "ast_hash": "60a7296e9e6934aa016dac7f61a6498a",
+    "semantic_hash": ""
+  },
+  "libs/testing-architecture/src/test/kotlin/io/github/capozziv/digitalbanking/testing/architecture/samples/bad/application/ApplicationWithMicrometerMetrics.kt": {
+    "mtime": 1796050492.7747295,
+    "seen": 1796050510.765266,
+    "ast_hash": "e388b1b674ae9777087dbc78ebd46bcf",
+    "semantic_hash": ""
+  },
+  "services/accounts/adapters/src/main/resources/db/migration/V11__outbox_trace_parent.sql": {
+    "mtime": 1796050492.3227854,
+    "seen": 1796050510.770114,
+    "ast_hash": "f8608c2a93e0af4a5c1f66e646eb8c26",
+    "semantic_hash": ""
+  },
+  "services/customer/adapters/src/main/resources/db/migration/V6__outbox_trace_parent.sql": {
+    "mtime": 1796050492.3232777,
+    "seen": 1796050510.781039,
+    "ast_hash": "f8608c2a93e0af4a5c1f66e646eb8c26",
+    "semantic_hash": ""
+  },
+  "services/notification/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/notification/bootstrap/messaging/SqsTraceContinuationIntegrationTest.kt": {
+    "mtime": 1796050492.3251853,
+    "seen": 1796050510.7874691,
+    "ast_hash": "07994f1c41bd644b77b4dace0800e843",
+    "semantic_hash": ""
+  },
+  "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/metrics/MicrometerTransferOutcomeMetrics.kt": {
+    "mtime": 1796050492.7764003,
+    "seen": 1796050510.795458,
+    "ast_hash": "341186677be2b8ecb53c1189c6b66c0c",
+    "semantic_hash": ""
+  },
+  "services/transfers/adapters/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/tracing/MicrometerSagaTracing.kt": {
+    "mtime": 1796055594.4509401,
+    "seen": 1796055612.828979,
+    "ast_hash": "fcaefdfd6f9c0b54b1e79db7255ee6d3",
+    "semantic_hash": ""
+  },
+  "services/transfers/adapters/src/main/resources/db/migration/V10__outbox_trace_parent.sql": {
+    "mtime": 1796050492.3266265,
+    "seen": 1796050510.797259,
+    "ast_hash": "f8608c2a93e0af4a5c1f66e646eb8c26",
+    "semantic_hash": ""
+  },
+  "services/transfers/adapters/src/main/resources/db/migration/V11__transfer_trace_parent.sql": {
+    "mtime": 1796050492.7789826,
+    "seen": 1796050510.7972622,
+    "ast_hash": "60a7213a8221b0cd1ab475a6c7538505",
+    "semantic_hash": ""
+  },
+  "services/transfers/adapters/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/metrics/MicrometerTransferOutcomeMetricsTest.kt": {
+    "mtime": 1796050492.7794237,
+    "seen": 1796050510.7979488,
+    "ast_hash": "1530aacbf54c44b86a0cdd70e78ce1fc",
+    "semantic_hash": ""
+  },
+  "services/transfers/adapters/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/adapters/tracing/MicrometerSagaTracingTest.kt": {
+    "mtime": 1796050492.7800066,
+    "seen": 1796050510.797951,
+    "ast_hash": "8f6ea2fafdf32736e83de1b04f7aef4a",
+    "semantic_hash": ""
+  },
+  "services/transfers/application/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/application/port/SagaTracing.kt": {
+    "mtime": 1796050492.7809198,
+    "seen": 1796050510.79861,
+    "ast_hash": "5a7423eeb9074de3bafa28945cfb7731",
+    "semantic_hash": ""
+  },
+  "services/transfers/application/src/main/kotlin/io/github/capozziv/digitalbanking/transfers/application/port/TransferOutcomeMetrics.kt": {
+    "mtime": 1796050492.781247,
+    "seen": 1796050510.79875,
+    "ast_hash": "c7101e71dc917f1a9a4b79646f4c9dcd",
+    "semantic_hash": ""
+  },
+  "services/transfers/application/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/application/fake/InMemorySagaTracing.kt": {
+    "mtime": 1796050492.7861996,
+    "seen": 1796050510.79986,
+    "ast_hash": "11e2f75644807552f84fb894cb8f3e76",
+    "semantic_hash": ""
+  },
+  "services/transfers/application/src/test/kotlin/io/github/capozziv/digitalbanking/transfers/application/fake/InMemoryTransferOutcomeMetrics.kt": {
+    "mtime": 1796050492.7863784,
+    "seen": 1796050510.799862,
+    "ast_hash": "55bd59e78fc4fcd8145c7ab9e69e35f6",
+    "semantic_hash": ""
+  },
+  "services/transfers/bootstrap/src/integrationTest/kotlin/io/github/capozziv/digitalbanking/transfers/bootstrap/saga/SagaTraceIntegrationTest.kt": {
+    "mtime": 1796055594.454087,
+    "seen": 1796055612.8366332,
+    "ast_hash": "a3ef83523250d6cafa6e7e73768e181b",
+    "semantic_hash": ""
+  },
+  "docs/adr/0028-tracing-distribuido-com-opentelemetry.md": {
+    "mtime": 1796050908.2343805,
+    "seen": 1796050947.640905,
+    "ast_hash": "dd76b9a7bed1c7f25ed74352f9ea03f0",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/main/kotlin/io/github/capozziv/digitalbanking/observability/SpringSecurityObservationPredicate.kt": {
+    "mtime": 1796055594.4473484,
+    "seen": 1796055612.792647,
+    "ast_hash": "820239438634aa7aa2781df91d500a6f",
+    "semantic_hash": ""
+  },
+  "libs/observabilidade/src/test/kotlin/io/github/capozziv/digitalbanking/observability/SpringSecurityObservationPredicateTest.kt": {
+    "mtime": 1796055594.4490776,
+    "seen": 1796055612.79326,
+    "ast_hash": "a6c9771140f6ad9ddd5a91fcbb3cd350",
     "semantic_hash": ""
   }
 }
