@@ -8,6 +8,7 @@ import io.github.capozziv.digitalbanking.transfers.bootstrap.saga.AccountsStubs.
 import io.github.capozziv.digitalbanking.transfers.bootstrap.web.ApiClient
 import io.opentelemetry.api.common.AttributeKey
 import io.opentelemetry.api.trace.SpanId
+import io.opentelemetry.api.trace.SpanKind
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.data.SpanData
 import org.assertj.core.api.Assertions.assertThat
@@ -105,6 +106,28 @@ class SagaTraceIntegrationTest : TransfersIntegrationTest() {
     }
 
     @Test
+    fun `an authenticated request exports its server span and no Spring Security span`() {
+        accountsServer.stubFor(post(urlEqualTo("/accounts/$destination/credits")).willReturn(entryCreated()))
+
+        val response =
+            api.post(
+                "/transfers",
+                """{"sourceAccountId":"$source","destinationAccountId":"$destination","amount":100}""",
+                mapOf("Idempotency-Key" to UUID.randomUUID().toString()),
+            )
+
+        assertThat(response.status).describedAs(response.rawBody).isEqualTo(201)
+        val id = UUID.fromString(response.body!!.get("id").asString())
+        ownerJdbc.awaitStatus(id, "COMPLETED")
+        awaitStepSpans(id, "ReserveLimit", "Debit", "Credit")
+        await().atMost(Duration.ofSeconds(10)).until { spans.finishedSpanItems.any { it.kind == SpanKind.SERVER } }
+
+        val names = spans.finishedSpanItems.map { it.name }
+        assertThat(names).describedAs("exported spans").doesNotContainAnyElementsOf(SECURITY_SPANS)
+        assertThat(spans.finishedSpanItems.filter { it.kind == SpanKind.SERVER }.map { it.name }).anyMatch { it.contains("/transfers") }
+    }
+
+    @Test
     fun `transfer without trace_parent resumes in a new trace`() {
         accountsServer.stubFor(post(urlEqualTo("/accounts/$destination/credits")).willReturn(entryCreated()))
         val id = insertPendingWithoutTraceParent()
@@ -186,6 +209,14 @@ class SagaTraceIntegrationTest : TransfersIntegrationTest() {
     private companion object {
         const val REQUEST_TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736"
         const val REQUEST_SPAN_ID = "00f067aa0ba902b7"
+        val SECURITY_SPANS =
+            listOf(
+                "authenticate bearertoken",
+                "authorize request",
+                "security filterchain before",
+                "security filterchain after",
+                "secured request",
+            )
         val TRANSFER_ID: AttributeKey<String> = AttributeKey.stringKey("transfer.id")
         val STEP: AttributeKey<String> = AttributeKey.stringKey("transfer.step")
     }

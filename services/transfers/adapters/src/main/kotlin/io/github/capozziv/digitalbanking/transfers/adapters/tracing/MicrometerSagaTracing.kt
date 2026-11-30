@@ -80,7 +80,7 @@ class MicrometerSagaTracing(
     /**
      * The builder of the saga span: a child of [traceParent], or the root of a new trace when it is null or malformed.
      * Extraction runs with no current span, so a malformed value never falls back to the span of the caller (the
-     * scheduler tick).
+     * current span of the thread, such as the HTTP request of an admin's retry).
      */
     private fun childOf(traceParent: String?): Span.Builder =
         tracer.withSpan(null).use {
