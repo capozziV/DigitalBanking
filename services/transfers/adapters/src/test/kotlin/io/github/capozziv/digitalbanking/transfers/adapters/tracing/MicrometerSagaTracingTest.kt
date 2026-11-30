@@ -2,6 +2,7 @@ package io.github.capozziv.digitalbanking.transfers.adapters.tracing
 
 import io.github.capozziv.digitalbanking.observability.CorrelationId
 import io.github.capozziv.digitalbanking.transfers.application.port.StepSpanOutcome
+import io.github.capozziv.digitalbanking.transfers.domain.TransferStatus
 import io.github.capozziv.digitalbanking.transfers.domain.TransferStep
 import io.micrometer.tracing.otel.bridge.OtelCurrentTraceContext
 import io.micrometer.tracing.otel.bridge.OtelPropagator
@@ -25,6 +26,7 @@ import java.util.UUID
 
 class MicrometerSagaTracingTest {
     private val transferId = UUID.fromString("00000000-0000-7000-8000-000000000001")
+    private val accountId = UUID.fromString("00000000-0000-7000-8000-0000000000a1")
     private val exporter = InMemorySpanExporter.create()
     private val openTelemetry =
         OpenTelemetrySdk
@@ -111,7 +113,7 @@ class MicrometerSagaTracingTest {
         MDC.put(CorrelationId.MDC_KEY, "corr-1")
 
         tracing.resume(null, transferId) {
-            tracing.step(TransferStep.Debit, transferId, { "debited" }) { StepSpanOutcome.Ok }
+            tracing.step(TransferStep.Debit, transferId, accountId, { "debited" }) { StepSpanOutcome.Ok(TransferStatus.PENDING) }
         }
 
         val saga = span(MicrometerSagaTracing.SAGA_SPAN)
@@ -122,12 +124,64 @@ class MicrometerSagaTracingTest {
         assertThat(debit.attributes.get(AttributeKey.stringKey("transfer.id"))).isEqualTo(transferId.toString())
         assertThat(debit.attributes.get(AttributeKey.stringKey("correlation.id"))).isEqualTo("corr-1")
         assertThat(saga.attributes.get(AttributeKey.stringKey("correlation.id"))).isEqualTo("corr-1")
+        assertThat(debit.attributes.get(AttributeKey.stringKey("account.id"))).isEqualTo(accountId.toString())
+        assertThat(debit.attributes.get(AttributeKey.stringKey("transfer.status"))).isEqualTo("PENDING")
+    }
+
+    @Test
+    fun `the step span carries the status the transfer has after the step`() {
+        tracing.step(TransferStep.Credit, transferId, accountId, { "credited" }) {
+            StepSpanOutcome.Ok(TransferStatus.COMPLETED)
+        }
+
+        assertThat(span("Credit").attributes.get(AttributeKey.stringKey("transfer.status"))).isEqualTo("COMPLETED")
+    }
+
+    @Test
+    fun `a step that did not finish has no transfer status`() {
+        tracing.step(TransferStep.Credit, transferId, accountId, { "stopped" }) { StepSpanOutcome.Error("lease-too-short") }
+
+        assertThat(span("Credit").attributes.get(AttributeKey.stringKey("transfer.status"))).isNull()
+    }
+
+    @Test
+    fun `the saga span carries the status the run ends with`() {
+        tracing.resume(null, transferId, { it }) { TransferStatus.COMPENSATED }
+
+        assertThat(span(MicrometerSagaTracing.SAGA_SPAN).attributes.get(AttributeKey.stringKey("transfer.status")))
+            .isEqualTo("COMPENSATED")
+    }
+
+    @Test
+    fun `an error outcome records no exception event on the span`() {
+        tracing.step(TransferStep.Debit, transferId, accountId, { "refused" }) {
+            StepSpanOutcome.Error("insufficient-available-balance", TransferStatus.FAILED)
+        }
+
+        val debit = span("Debit")
+        assertThat(debit.status.statusCode).isEqualTo(StatusCode.ERROR)
+        assertThat(debit.events).isEmpty()
+        assertThat(debit.attributes.get(AttributeKey.stringKey("transfer.status"))).isEqualTo("FAILED")
+    }
+
+    @Test
+    fun `the id of the transfer goes on the current span`() {
+        underSpan("POST /transfers") { tracing.tagCurrentSpan(transferId) }
+
+        assertThat(span("POST /transfers").attributes.get(AttributeKey.stringKey("transfer.id"))).isEqualTo(transferId.toString())
+    }
+
+    @Test
+    fun `tagging with no current span does nothing`() {
+        tracing.tagCurrentSpan(transferId)
+
+        assertThat(exporter.finishedSpanItems).isEmpty()
     }
 
     @Test
     fun `a step in the request is a child of the request span`() {
         underSpan("POST /transfers") {
-            tracing.step(TransferStep.ReserveLimit, transferId, { Unit }) { StepSpanOutcome.Ok }
+            tracing.step(TransferStep.ReserveLimit, transferId, accountId, { Unit }) { StepSpanOutcome.Ok(TransferStatus.PENDING) }
         }
 
         assertThat(span("ReserveLimit").parentSpanId).isEqualTo(span("POST /transfers").spanId)
@@ -136,7 +190,7 @@ class MicrometerSagaTracingTest {
     @Test
     fun `an error outcome marks the step span as error with the reason`() {
         val result =
-            tracing.step(TransferStep.Debit, transferId, { "refused" }) {
+            tracing.step(TransferStep.Debit, transferId, accountId, { "refused" }) {
                 StepSpanOutcome.Error("insufficient-available-balance")
             }
 
@@ -149,7 +203,7 @@ class MicrometerSagaTracingTest {
     @Test
     fun `an exception in the step ends its span as error and goes on`() {
         assertThatThrownBy {
-            tracing.step(TransferStep.Credit, transferId, { error("boom") }) { StepSpanOutcome.Ok }
+            tracing.step(TransferStep.Credit, transferId, accountId, { error("boom") }) { StepSpanOutcome.Ok(TransferStatus.PENDING) }
         }.hasMessage("boom")
 
         assertThat(span("Credit").status.statusCode).isEqualTo(StatusCode.ERROR)

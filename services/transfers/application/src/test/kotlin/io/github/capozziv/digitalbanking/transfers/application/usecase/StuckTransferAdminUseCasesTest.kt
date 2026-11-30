@@ -54,6 +54,7 @@ class StuckTransferAdminUseCasesTest {
     private val settings = SagaSettings()
     private var owners = 0
     private val newOwner = { "admin-${++owners}" }
+    private val tracing = InMemorySagaTracing()
     private val runSaga =
         RunTransferSagaUseCase(
             repository,
@@ -65,10 +66,10 @@ class StuckTransferAdminUseCasesTest {
             RetryBackoff(Duration.ofSeconds(1), Duration.ofSeconds(15)),
             settings,
             clock,
-            InMemorySagaTracing(),
+            tracing,
             InMemoryTransferOutcomeMetrics(),
         )
-    private val retry = RetryTransferUseCase(repository, runSaga, correlation, newOwner)
+    private val retry = RetryTransferUseCase(repository, runSaga, correlation, tracing, newOwner)
     private val compensate =
         CompensateTransferManuallyUseCase(
             repository,
@@ -87,6 +88,7 @@ class StuckTransferAdminUseCasesTest {
         step: TransferStep = TransferStep.Compensate,
         limitReserved: Boolean = true,
         failureReason: String? = null,
+        traceParent: String? = null,
     ): Transfer {
         val transfer =
             Transfer
@@ -101,7 +103,13 @@ class StuckTransferAdminUseCasesTest {
                     correlationId = "corr-1",
                     now = start,
                     deadlineAfter = Duration.ofMinutes(2),
-                ).copy(step = step, attempts = 4, limitReserved = limitReserved, failureReason = failureReason)
+                ).copy(
+                    step = step,
+                    attempts = 4,
+                    limitReserved = limitReserved,
+                    failureReason = failureReason,
+                    traceParent = traceParent,
+                )
         repository.insert(transfer)
         accounts.entries[source to creditKey] = RecordedEntry(source, EntryKind.CREDIT, Money(500))
         if (limitReserved) dailyLimits.reserve(id, source, transfer.limitDay, transfer.amount)
@@ -132,6 +140,18 @@ class StuckTransferAdminUseCasesTest {
     // --- retry now ---
 
     @Test
+    fun `retrying runs the saga under the trace parent stored with the transfer`() {
+        val traceParent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+        givenTransfer(traceParent = traceParent)
+        accounts.reply(created)
+
+        retry.execute(id)
+
+        assertThat(tracing.resumes).containsExactly(InMemorySagaTracing.Resume(traceParent, id, TransferStatus.COMPENSATED))
+        assertThat(tracing.steps.map { it.resumedFrom }).containsOnly(traceParent)
+    }
+
+    @Test
     fun `retrying runs the compensation now under the transfer's correlation id and ends compensated when accepted`() {
         givenTransfer()
         var correlationOfCall: String? = null
@@ -148,7 +168,7 @@ class StuckTransferAdminUseCasesTest {
                     }
             }
 
-        val outcome = RetryTransferUseCase(repository, runSaga, tracking, newOwner).execute(id)
+        val outcome = RetryTransferUseCase(repository, runSaga, tracking, tracing, newOwner).execute(id)
 
         assertThat(outcome).isInstanceOf(RetryTransferOutcome.Ran::class.java)
         assertThat((outcome as RetryTransferOutcome.Ran).transfer.status).isEqualTo(TransferStatus.COMPENSATED)

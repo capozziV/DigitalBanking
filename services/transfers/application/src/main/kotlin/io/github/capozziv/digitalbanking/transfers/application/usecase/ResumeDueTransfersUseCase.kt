@@ -52,7 +52,7 @@ class ResumeDueTransfersUseCase(
             correlationId = transfer?.correlationId
             val ran =
                 correlation.withCorrelationId(correlationId) {
-                    tracing.resume(transfer?.traceParent, transferId) { runSaga.execute(transferId, newOwner()) }
+                    tracing.resume(transfer?.traceParent, transferId, { it?.status }) { runSaga.execute(transferId, newOwner()) }
                 }
             if (ran != null) Outcome.TAKEN else Outcome.SKIPPED
         } catch (error: Exception) {

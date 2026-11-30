@@ -175,8 +175,8 @@ class ResumeDueTransfersUseCaseTest {
 
         assertThat(tracing.resumes)
             .containsExactly(
-                InMemorySagaTracing.Resume(traced.traceParent, traced.id),
-                InMemorySagaTracing.Resume(null, untraced.id),
+                InMemorySagaTracing.Resume(traced.traceParent, traced.id, TransferStatus.COMPLETED),
+                InMemorySagaTracing.Resume(null, untraced.id, TransferStatus.COMPLETED),
             )
         // ReserveLimit, Debit and Credit of each transfer, under the resume of that transfer.
         assertThat(tracing.steps.map { it.transferId to it.resumedFrom })

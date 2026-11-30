@@ -189,15 +189,19 @@ class TransferSagaSchedulerTest {
                 object : SagaTracing {
                     override fun currentTraceParent(): String? = null
 
+                    override fun tagCurrentSpan(transferId: UUID) = Unit
+
                     override fun <T> resume(
                         traceParent: String?,
                         transferId: UUID,
+                        statusOf: (T) -> TransferStatus?,
                         block: () -> T,
                     ): T = block()
 
                     override fun <T> step(
                         step: TransferStep,
                         transferId: UUID,
+                        accountId: UUID,
                         block: () -> T,
                         outcome: (T) -> StepSpanOutcome,
                     ): T = block()

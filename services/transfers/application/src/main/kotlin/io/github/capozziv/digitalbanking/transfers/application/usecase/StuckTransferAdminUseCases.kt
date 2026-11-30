@@ -7,6 +7,7 @@ import io.github.capozziv.digitalbanking.transfers.application.port.EntryLookup
 import io.github.capozziv.digitalbanking.transfers.application.port.EventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.port.ManualResolution
 import io.github.capozziv.digitalbanking.transfers.application.port.ManualResolutionLog
+import io.github.capozziv.digitalbanking.transfers.application.port.SagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransfer
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransferFinder
 import io.github.capozziv.digitalbanking.transfers.application.port.TransactionRunner
@@ -48,12 +49,16 @@ class RetryTransferUseCase(
     private val transfers: TransferRepository,
     private val runSaga: RunTransferSagaUseCase,
     private val correlation: CorrelationContext,
+    private val tracing: SagaTracing,
     private val newOwner: () -> String,
 ) {
     fun execute(id: UUID): RetryTransferOutcome {
         val transfer = transfers.findById(id) ?: return RetryTransferOutcome.NotFound
         if (transfer.step is TransferStep.Terminal) return RetryTransferOutcome.NotPending(transfer)
-        val ran = correlation.withCorrelationId(transfer.correlationId) { runSaga.execute(id, newOwner()) }
+        val ran =
+            correlation.withCorrelationId(transfer.correlationId) {
+                tracing.resume(transfer.traceParent, id, { it?.status }) { runSaga.execute(id, newOwner()) }
+            }
         return if (ran != null) RetryTransferOutcome.Ran(ran) else RetryTransferOutcome.Busy
     }
 }

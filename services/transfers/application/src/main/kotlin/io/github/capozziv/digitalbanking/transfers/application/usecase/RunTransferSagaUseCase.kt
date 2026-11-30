@@ -98,12 +98,17 @@ class RunTransferSagaUseCase(
             while (true) {
                 val call = transfer.step.call(transfer) ?: return transfer
                 val pending = mutableListOf<StepRecord>()
-                val result =
-                    tracing.step(transfer.step, transfer.id, { callStep(transfer, call, pending) }, ::spanOutcome)
-                        ?: return transfer
-
-                val at = clock.instant()
-                val next = transfer.advance(result.outcome, at)
+                val run =
+                    tracing.step(
+                        transfer.step,
+                        transfer.id,
+                        call.accountId,
+                        { callAndAdvance(transfer, call, pending) },
+                        ::spanOutcome,
+                    )
+                val result = run.result ?: return transfer
+                val at = run.at
+                val next = run.next
                 val terminal = next.step is TransferStep.Terminal
                 val retryLater = !terminal && (result.outcome is StepOutcome.TransientFailure || next.step == transfer.step)
                 // A step that goes on right away is saved as due now, so the scheduler resumes it if this process dies.
@@ -145,6 +150,17 @@ class RunTransferSagaUseCase(
                 transfer = next
                 if (terminal || retryLater) return transfer
             }
+        }
+
+        /** The call and the transfer after it, together, so the step span can end with the status the transfer has then. */
+        private fun callAndAdvance(
+            transfer: Transfer,
+            call: StepCall,
+            pending: MutableList<StepRecord>,
+        ): StepRun {
+            val result = callStep(transfer, call, pending) ?: return StepRun(null, transfer, clock.instant())
+            val at = clock.instant()
+            return StepRun(result, transfer.advance(result.outcome, at), at)
         }
 
         /**
@@ -190,13 +206,22 @@ class RunTransferSagaUseCase(
         }
     }
 
-    private fun spanOutcome(result: CallResult?): StepSpanOutcome =
-        when (val outcome = result?.outcome) {
-            null -> StepSpanOutcome.Error(LEASE_TOO_SHORT)
-            StepOutcome.Success -> StepSpanOutcome.Ok
-            is StepOutcome.Refused -> StepSpanOutcome.Error(outcome.reason)
-            StepOutcome.TransientFailure -> StepSpanOutcome.Error(result.detail ?: TRANSIENT_FAILURE)
+    /** [result] is null when the lease was too short for the call: nothing happened, [next] is the transfer as it was. */
+    private class StepRun(
+        val result: CallResult?,
+        val next: Transfer,
+        val at: Instant,
+    )
+
+    private fun spanOutcome(run: StepRun): StepSpanOutcome {
+        val result = run.result ?: return StepSpanOutcome.Error(LEASE_TOO_SHORT)
+        // A transient failure ends with a fixed reason, never the detail of the call: it can carry text from the HTTP client.
+        return when (val outcome = result.outcome) {
+            StepOutcome.Success -> StepSpanOutcome.Ok(run.next.status)
+            is StepOutcome.Refused -> StepSpanOutcome.Error(outcome.reason, run.next.status)
+            StepOutcome.TransientFailure -> StepSpanOutcome.Error(TRANSIENT_FAILURE, run.next.status)
         }
+    }
 
     /** Best effort, like the release of the limit: a metric that cannot be recorded never undoes a saved final status. */
     private fun recordFinished(transfer: Transfer) {

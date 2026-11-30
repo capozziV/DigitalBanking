@@ -104,6 +104,7 @@ class RequestTransferUseCase(
             return repeat(winner, command)
         }
 
+        tracing.tagCurrentSpan(transfer.id)
         val afterSaga = runSaga.execute(transfer.id, "request-${ids.newId()}", settings.busyAttempts)
         // null: another run holds the lease; answer with what is persisted.
         val current = afterSaga ?: checkNotNull(transfers.findById(transfer.id)) { "transfer ${transfer.id} vanished" }

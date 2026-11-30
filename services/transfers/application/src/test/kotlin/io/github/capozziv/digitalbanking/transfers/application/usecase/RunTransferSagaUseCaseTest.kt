@@ -615,10 +615,16 @@ class RunTransferSagaUseCaseTest {
 
         assertThat(tracing.steps.map { it.step })
             .containsExactly(TransferStep.ReserveLimit, TransferStep.Debit, TransferStep.Credit)
-        assertThat(tracing.steps).allSatisfy {
-            assertThat(it.transferId).isEqualTo(id)
-            assertThat(it.outcome).isEqualTo(StepSpanOutcome.Ok)
-        }
+        assertThat(tracing.steps).allSatisfy { assertThat(it.transferId).isEqualTo(id) }
+        // The status is the one after the step: the credit that finishes the transfer ends its span as COMPLETED.
+        assertThat(tracing.steps.map { it.outcome })
+            .containsExactly(
+                StepSpanOutcome.Ok(TransferStatus.PENDING),
+                StepSpanOutcome.Ok(TransferStatus.PENDING),
+                StepSpanOutcome.Ok(TransferStatus.COMPLETED),
+            )
+        assertThat(tracing.steps.map { it.accountId })
+            .containsExactly(source, source, destination)
     }
 
     @Test
@@ -629,17 +635,19 @@ class RunTransferSagaUseCaseTest {
         useCase.execute(id, "owner-a")
 
         assertThat(tracing.steps.single().step).isEqualTo(TransferStep.Debit)
-        assertThat(tracing.steps.single().outcome).isEqualTo(StepSpanOutcome.Error(StepOutcome.INSUFFICIENT_AVAILABLE_BALANCE))
+        assertThat(tracing.steps.single().outcome)
+            .isEqualTo(StepSpanOutcome.Error(StepOutcome.INSUFFICIENT_AVAILABLE_BALANCE, TransferStatus.FAILED))
     }
 
     @Test
-    fun `transient failure marks its span as error`() {
+    fun `transient failure marks its span as error with a fixed reason, never the detail of the call`() {
         givenTransfer()
         accounts.reply(timeout)
 
         useCase.execute(id, "owner-a")
 
-        assertThat(tracing.steps.single().outcome).isEqualTo(StepSpanOutcome.Error("read timed out"))
+        assertThat(tracing.steps.single().outcome)
+            .isEqualTo(StepSpanOutcome.Error("transient-failure", TransferStatus.PENDING))
     }
 
     @Test

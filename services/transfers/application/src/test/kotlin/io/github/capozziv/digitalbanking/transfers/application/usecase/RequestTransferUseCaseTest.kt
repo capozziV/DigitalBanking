@@ -111,6 +111,22 @@ class RequestTransferUseCaseTest {
     }
 
     @Test
+    fun `the request span gets the id of the transfer it created`() {
+        accounts.reply(created, created)
+
+        useCase.execute(command())
+
+        assertThat(tracing.tagged).containsExactly(newId)
+    }
+
+    @Test
+    fun `a request refused before creating the transfer tags no span`() {
+        useCase.execute(command(destinationId = source))
+
+        assertThat(tracing.tagged).isEmpty()
+    }
+
+    @Test
     fun `same source and destination is rejected without calling accounts`() {
         val outcome = useCase.execute(command(destinationId = source))
 

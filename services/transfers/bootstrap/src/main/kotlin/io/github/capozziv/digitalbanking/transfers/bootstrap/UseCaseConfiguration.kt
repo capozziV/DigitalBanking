@@ -113,7 +113,8 @@ class UseCaseConfiguration {
         transfers: TransferRepository,
         runSaga: RunTransferSagaUseCase,
         correlation: CorrelationContext,
-    ) = RetryTransferUseCase(transfers, runSaga, correlation) { "admin-retry-${UUID.randomUUID()}" }
+        tracing: SagaTracing,
+    ) = RetryTransferUseCase(transfers, runSaga, correlation, tracing) { "admin-retry-${UUID.randomUUID()}" }
 
     @Bean
     fun compensateTransferManuallyUseCase(

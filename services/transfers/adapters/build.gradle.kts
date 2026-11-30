@@ -20,6 +20,8 @@ dependencies {
     // Daily limit counter (Lua scripts) and its metrics.
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("io.micrometer:micrometer-core")
+    // A refusal ends its span as an error with no exception event, which the Micrometer Span cannot do (see MicrometerSagaTracing).
+    implementation("io.opentelemetry:opentelemetry-api")
     runtimeOnly(libs.postgresql)
 
     // MicrometerSagaTracingTest runs the saga spans on a real OpenTelemetry SDK, with an in-memory exporter.
