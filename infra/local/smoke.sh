@@ -20,7 +20,8 @@
 #    sao recusados (422). A recusa por transferencia pendente (422 pending-transfers) fica nos testes do accounts e do
 #    transfers: a saga conclui rapido demais para o smoke prender uma transferencia em PENDING.
 #    No --remote o admin e um usuario do grupo admin criado no Cognito (cognito-user.sh token <email> admin).
-# 6. observabilidade (so local; exige o compose com --profile observability): um cliente novo se cadastra, abre a conta
+# 6. observabilidade (so local; exige o compose com --profile apps --profile observability; sem Tempo ou BFF imprime
+#    AVISO e sai com 0, salvo SMOKE_REQUIRE_OBSERVABILITY=1, que o CI define): um cliente novo se cadastra, abre a conta
 #    e transfere 100 ao destinatario do passo 2 pelo BFF (/bff/auth, /bff/customers, /bff/accounts, /bff/transfers), para
 #    o trace ter a raiz no bff; espera COMPLETED e roda observability-check.sh com o id: o Tempo tem um trace com spans
 #    de bff, transfers, accounts, notification e statement, e o Prometheus tem transfers_finished_total.
@@ -338,9 +339,21 @@ echo "OK: conta $status_id encerrada com saldo zero (CLOSED); debito e credito r
 # Na AWS o trace vai para o X-Ray, sem Tempo nem Prometheus: o passo 6 e so local.
 [ "$remote" = false ] || exit 0
 tempo_url="${TEMPO_URL:-http://127.0.0.1:3200}"
-if ! curl -fsS -o /dev/null "$tempo_url/ready"; then
-  echo "FALHA: Tempo fora em $tempo_url; suba o compose tambem com --profile observability" >&2
-  exit 1
+# Sem Tempo ou sem BFF (servicos em bootRun, compose sem --profile apps --profile observability) o passo 6 nao tem
+# o que conferir: avisa e sai com 0. SMOKE_REQUIRE_OBSERVABILITY=1 (CI) torna a ausencia uma falha.
+bff_probe=$(curl -sS -o /dev/null -w '%{http_code}' "$base/bff/" 2> /dev/null) || bff_probe="000"
+missing=""
+curl -fsS -o /dev/null "$tempo_url/ready" 2> /dev/null || missing="Tempo fora em $tempo_url"
+case "$bff_probe" in
+  000|502|503|504) missing="${missing:+$missing; }BFF fora em $base/bff/ (HTTP $bff_probe)" ;;
+esac
+if [ -n "$missing" ]; then
+  if [ "${SMOKE_REQUIRE_OBSERVABILITY:-0}" = "1" ]; then
+    echo "FALHA: $missing; suba o compose com --profile apps --profile observability" >&2
+    exit 1
+  fi
+  echo "AVISO: passo 6 (observabilidade) pulado: $missing. Para conferi-lo, suba o compose com --profile apps --profile observability (ou use SMOKE_REQUIRE_OBSERVABILITY=1 para exigir)." >&2
+  exit 0
 fi
 
 # Requisicao ao BFF com a sessao em cookies (curl -b/-c), o cabecalho CSRF (double submit, lido do cookie bank_csrf)
