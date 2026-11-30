@@ -397,6 +397,43 @@ A coleção `api/bruno/customer/` usa um cliente novo, ainda sem cadastro: `01` 
   ```
   Esperado: `Requests 14 (14 Passed)`.
 
+## Observabilidade
+Traces, métricas e logs dos cinco serviços e do BFF vão por OTLP a um coletor OpenTelemetry, que os repassa ao Tempo, ao Prometheus e ao Loki; o Grafana lê os três ([ADR 0028](adr/0028-tracing-distribuido-com-opentelemetry.md)). Esses contêineres ficam no profile `observability`, separado do `apps`: dá para subir sem eles, e aí a exportação descarta sem atrasar nada. Com o perfil `apps`, suba os dois juntos:
+```bash
+export MOCK_OAUTH2_HOST=mock-oauth2-server:8080
+docker compose --env-file infra/local/.env -f infra/local/docker-compose.yml --profile apps --profile observability up --wait
+```
+Com os serviços em `bootRun`, suba só o `--profile observability`: o endpoint padrão dos serviços (`OTEL_EXPORTER_OTLP_ENDPOINT`, padrão `http://127.0.0.1:4318`) é a porta que o coletor publica no host. Para ligar a observabilidade numa stack com dados, sem recriar o resto, cite os contêineres: `... --profile observability up -d --wait otel-collector tempo prometheus loki grafana`.
+
+Portas, todas presas a `127.0.0.1`:
+
+| Contêiner | Porta | Uso |
+|---|---|---|
+| `grafana` | 3000 | painéis e Explore |
+| `tempo` | 3200 | API de traces |
+| `prometheus` | 9090 | API e console de métricas |
+| `loki` | 3100 | API de logs |
+| `otel-collector` | 4317 (gRPC), 4318 (HTTP), 13133 (saúde) | recebe OTLP; sem healthcheck do Docker, confira em `http://127.0.0.1:13133` |
+
+Os dados ficam nos volumes `tempo-data`, `prometheus-data`, `loki-data` e `grafana-data`, separados dos do banco: apagá-los não perde ledger nem extrato. O Prometheus guarda 7 dias.
+
+**Painel "Transferências".** Abra `http://127.0.0.1:3000/d/transfers`. O acesso anônimo é só leitura; o login `admin` usa `GRAFANA_ADMIN_PASSWORD` (padrão `admin`). O painel mostra:
+- **Por minuto:** transferências que chegaram ao status final, por `status` (`COMPLETED`, `FAILED`, `COMPENSATED`);
+- **Duração da saga:** p50 e p95, do pedido ao status final;
+- **Recusas por motivo:** `FAILED` e `COMPENSATED` pelo rótulo `reason` (por exemplo `daily-limit-exceeded`, `insufficient-available-balance`, `manual-compensation` para a compensação manual do admin, `other` para motivo fora da lista);
+- **DLQs** do `notification` e do `statement`, e **Outbox pendente**;
+- **Últimas transferências:** os traces do `transfers` com `transfer.id`, cada um com o link "ver saga".
+
+As métricas e os traces chegam em lote: uma transferência leva alguns segundos para aparecer.
+
+**Achar uma transferência pelo ID.** Cole o ID no campo "ID da transferência", no topo do painel. A tabela "Saga da transferência" mostra o trace; "ver saga" o abre no Explore. No Explore do Tempo, a busca direta é `{ span.transfer.id = "<id>" }`. O trace é um só, do span de servidor do BFF para a transferência ao consumo no `notification` e no `statement`: um span `transfer saga` por execução da saga (inclusive a retomada pelo agendador), um span por passo (`ReserveLimit`, `Debit`, `ResolveDebit`, `Credit`, `ResolveCredit`, `Compensate`) com `transfer.step`, `transfer.status` e `account.id`, os spans `outbox publish <eventType>` do relay e os `<queue> process` dos consumidores. Cada span mostra horário e duração; o passo recusado aparece como erro, com o motivo no status.
+
+**Do span aos logs.** No trace aberto, o botão de logs do span abre no Loki as linhas daquele `traceId`. No caminho inverso, a linha de log do Loki tem o link "ver trace". No stdout dos contêineres, os logs são JSON com `traceId`, `spanId` e `correlationId`.
+
+A transferência que passa por falha transitória e é concluída depois pelo agendador continua no mesmo trace. Transferências criadas antes da etapa 10 e mensagens sem `traceparent` aparecem em traces novos, sem erro.
+
+O script `infra/local/observability-check.sh <transfer-id>` confere a mesma cadeia: sai com 0 quando o Tempo tem o trace com spans de `bff`, `transfers`, `accounts`, `notification` e `statement` e o Prometheus tem `transfers_finished_total`.
+
 ## Identidade local (mock-oauth2-server)
 O compose sobe o `mock-oauth2-server` (`ghcr.io/navikt/mock-oauth2-server`) na porta 8090 (`MOCK_OAUTH2_PORT`), no lugar do Cognito. O emissor é `http://localhost:8090/default`; os serviços o recebem em `*_JWT_ISSUER_URI` (`ACCOUNTS_`, `TRANSFERS_`, `NOTIFICATION_`, `STATEMENT_` e `CUSTOMER_`, veja o `.env.example`). Os serviços que chamam outros serviços usam um cliente de máquina (client credentials, escopo `digitalbanking/internal`): `ACCOUNTS_OAUTH_CLIENT_ID`/`_SECRET` e `TRANSFERS_OAUTH_CLIENT_ID`/`_SECRET`. O mock aceita qualquer segredo, então `local-secret` serve; são valores só de desenvolvimento local.
 
@@ -416,7 +453,7 @@ curl -H "Authorization: Bearer $(infra/local/auth/token.sh user <uuid>)" http://
 O usuário de teste do dono tem `sub` `00000000-0000-7000-8000-000000000001`, nome `Owner Test`, e-mail `owner@example.test` e o grupo `admin`; o nome e o e-mail entram no cadastro do `customer` pelo seed local. Os tokens duram 1 hora.
 
 ## 8. Derrubar tudo
-Pare os cinco `bootRun` com Ctrl+C nos terminais deles. Depois derrube os contêineres (com o perfil `apps`, acrescente `--profile apps` para derrubar também os serviços). Sem `-v`, o ledger e o extrato ficam nos volumes `postgres-data` e `dynamodb-data`, e o próximo `up` os encontra; as filas do LocalStack se perdem:
+Pare os cinco `bootRun` com Ctrl+C nos terminais deles. Depois derrube os contêineres (com o perfil `apps`, acrescente `--profile apps` para derrubar também os serviços; com o `observability`, `--profile observability`). Sem `-v`, o ledger e o extrato ficam nos volumes `postgres-data` e `dynamodb-data`, e o próximo `up` os encontra; as filas do LocalStack se perdem:
 ```bash
 docker compose --env-file infra/local/.env -f infra/local/docker-compose.yml down
 ```

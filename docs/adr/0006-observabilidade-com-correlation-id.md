@@ -1,6 +1,6 @@
 # 0006 — Observabilidade só com correlation ID
 
-- **Status:** aceito
+- **Status:** substituído em parte por [0028](0028-tracing-distribuido-com-opentelemetry.md) (o tracing distribuído entrou; o correlation ID continua como aqui)
 - **Data:** 2026-10-21
 
 ## Contexto
