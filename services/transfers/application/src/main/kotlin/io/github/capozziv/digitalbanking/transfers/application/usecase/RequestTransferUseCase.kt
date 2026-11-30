@@ -127,6 +127,7 @@ class RequestTransferUseCase(
                 existing.destinationAccountId == command.destinationAccountId &&
                 existing.amount == command.amount
         if (!same) throw IdempotencyKeyReusedException(command.idempotencyKey)
+        tracing.tagCurrentSpan(existing.id)
         return RequestTransferOutcome.Existing(existing)
     }
 }

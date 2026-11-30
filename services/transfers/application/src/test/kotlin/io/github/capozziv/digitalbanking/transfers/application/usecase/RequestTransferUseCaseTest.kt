@@ -264,6 +264,35 @@ class RequestTransferUseCaseTest {
     }
 
     @Test
+    fun `a repeated request tags the span with the id of the existing transfer`() {
+        val existing = existingTransfer()
+        repository.insert(existing)
+
+        useCase.execute(command())
+
+        assertThat(tracing.tagged).containsExactly(existing.id)
+    }
+
+    @Test
+    fun `the loser of an insert race tags the span with the id of the winner`() {
+        val winner = existingTransfer(id = UUID.fromString("00000000-0000-7000-8000-0000000000ff"))
+        val racing = RequestTransferUseCase(racingRepository(winner), accounts, customers, runSaga, ids, settings, clock, tracing)
+
+        racing.execute(command())
+
+        assertThat(tracing.tagged).containsExactly(winner.id)
+    }
+
+    @Test
+    fun `a repeat refused as not found tags no span`() {
+        repository.insert(existingTransfer())
+
+        useCase.execute(command(caller = Caller.Customer(otherCustomer)))
+
+        assertThat(tracing.tagged).isEmpty()
+    }
+
+    @Test
     fun `repeat of another customer's transfer is answered as not found`() {
         repository.insert(existingTransfer())
 

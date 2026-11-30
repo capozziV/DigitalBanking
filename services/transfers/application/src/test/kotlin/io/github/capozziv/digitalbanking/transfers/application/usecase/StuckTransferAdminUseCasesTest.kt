@@ -20,6 +20,7 @@ import io.github.capozziv.digitalbanking.transfers.application.port.ManualResolu
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransfer
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransferFinder
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferOutcomeMetrics
+import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import io.github.capozziv.digitalbanking.transfers.domain.EntryKind
 import io.github.capozziv.digitalbanking.transfers.domain.Money
 import io.github.capozziv.digitalbanking.transfers.domain.RecordedEntry
@@ -452,6 +453,87 @@ class StuckTransferAdminUseCasesTest {
 
         compensate.execute(id, admin, "second", creditKey)
 
+        assertThat(outcomeMetrics.finished).hasSize(1)
+    }
+
+    @Test
+    fun `a manual compensation is counted after the commit, with no transaction open`() {
+        givenTransfer()
+        val openAtCall = mutableListOf<Boolean>()
+        val watching =
+            object : TransferOutcomeMetrics {
+                override fun finished(
+                    status: TransferStatus,
+                    reason: String?,
+                    sagaDuration: Duration,
+                ) {
+                    openAtCall += tx.open
+                }
+            }
+        val useCase =
+            CompensateTransferManuallyUseCase(
+                repository,
+                resolutions,
+                accounts,
+                outbox,
+                dailyLimits,
+                tx,
+                settings,
+                correlation,
+                clock,
+                watching,
+                newOwner,
+            )
+
+        useCase.execute(id, admin, "why", creditKey)
+
+        assertThat(openAtCall).containsExactly(false)
+    }
+
+    @Test
+    fun `a transfer compensated by another admin between the first read and the lease is counted once, by the first`() {
+        givenTransfer()
+        val racing =
+            object : TransferRepository by repository {
+                private var raced = false
+
+                override fun tryAcquireLease(
+                    id: UUID,
+                    owner: String,
+                    until: Instant,
+                    now: Instant,
+                ): Boolean {
+                    if (!raced) {
+                        raced = true
+                        val credit = RecordedEntry(source, EntryKind.CREDIT, Money(500))
+                        val other = "other-admin"
+                        repository.tryAcquireLease(id, other, until, now)
+                        repository.saveIfOwner(repository.findById(id)!!.compensateManually(credit, now), other, null, until, now)
+                        resolutions.append(ManualResolution(id, UUID.randomUUID(), "first", creditKey, now))
+                        outcomeMetrics.finished(TransferStatus.COMPENSATED, TransferOutcomeMetrics.MANUAL_COMPENSATION, Duration.ZERO)
+                        repository.releaseLease(id, other)
+                    }
+                    return repository.tryAcquireLease(id, owner, until, now)
+                }
+            }
+        val useCase =
+            CompensateTransferManuallyUseCase(
+                racing,
+                resolutions,
+                accounts,
+                outbox,
+                dailyLimits,
+                tx,
+                settings,
+                correlation,
+                clock,
+                outcomeMetrics,
+                newOwner,
+            )
+
+        val outcome = useCase.execute(id, admin, "second", creditKey)
+
+        assertThat(outcome).isInstanceOfSatisfying(CompensateManuallyOutcome.Compensated::class.java) { assertThat(it.repeated).isTrue() }
         assertThat(outcomeMetrics.finished).hasSize(1)
     }
 

@@ -19,6 +19,10 @@ import java.util.UUID
  * Spans carry only `transfer.id`, `account.id` (steps), `transfer.step`, `transfer.status` and `correlation.id` (from the MDC, where the request filter or the
  * scheduler puts it). A span that cannot be opened is logged and the block runs without it: tracing never stops the
  * saga. The export itself is asynchronous and in batches (Spring Boot), so a collector that is down never slows it.
+ *
+ * Marking a refused step as an error ([markAsError]) goes through `Span.current()` of the OpenTelemetry API, so it works
+ * only with the OpenTelemetry bridge of Micrometer Tracing. With another bridge the current span is invalid and a
+ * refusal silently stops marking the span as an error.
  */
 class MicrometerSagaTracing(
     private val tracer: Tracer,

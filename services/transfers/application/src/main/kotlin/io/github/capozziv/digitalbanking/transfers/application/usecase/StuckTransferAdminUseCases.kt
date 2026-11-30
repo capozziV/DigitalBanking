@@ -181,10 +181,8 @@ class CompensateTransferManuallyUseCase(
                 runCatching { tx.inTransaction { transfers.releaseLease(id, owner) } }
                     .onFailure { LOG.log(System.Logger.Level.WARNING, "could not release the lease of transfer $id", it) }
             }
-        if (outcome is CompensateManuallyOutcome.Compensated && !outcome.repeated) {
-            recordFinished(outcome.transfer)
-            releaseLimitIfReserved(outcome.transfer)
-        } else if (outcome is CompensateManuallyOutcome.Compensated) {
+        if (outcome is CompensateManuallyOutcome.Compensated) {
+            if (!outcome.repeated) recordFinished(outcome.transfer)
             releaseLimitIfReserved(outcome.transfer)
         }
         return outcome
