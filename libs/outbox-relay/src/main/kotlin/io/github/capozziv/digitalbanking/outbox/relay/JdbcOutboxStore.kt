@@ -183,6 +183,7 @@ class JdbcOutboxStore(
             correlationId = getString("correlation_id"),
             occurredAt = getObject("occurred_at", OffsetDateTime::class.java).toInstant(),
             attempts = getInt("attempts"),
+            traceParent = getString("trace_parent"),
         )
 
     companion object {
@@ -220,7 +221,7 @@ class JdbcOutboxStore(
          */
         const val FETCH_PENDING_SQL =
             "select o.position, o.event_id, o.aggregate_id, o.event_type, o.event_version, o.payload, " +
-                "o.correlation_id, o.occurred_at, o.attempts " +
+                "o.correlation_id, o.trace_parent, o.occurred_at, o.attempts " +
                 "from outbox o " +
                 "where o.published_at is null and o.attempts >= 0 " +
                 "and not exists (" +

@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Configuration
  * bounded queue) and the HTTP server spans come from Spring Boot (`spring-boot-starter-opentelemetry`, configured in
  * each `application.yml`); this adds what is ours:
  * - [CorrelationIdSpanAttribute], the correlation ID as the `correlation.id` span attribute;
+ * - [ScheduledTaskObservationPredicate], which keeps the `@Scheduled` executions out of the traces;
  * - [OtlpLogAppender], so the log lines also go out by OTLP, besides the JSON on stdout.
  *
  * The `RestClient` of each call between services is traced where it is built (see [traced]).
@@ -19,6 +20,9 @@ import org.springframework.context.annotation.Configuration
 @AutoConfiguration(afterName = [OPEN_TELEMETRY_SDK_AUTO_CONFIGURATION])
 @ConditionalOnClass(name = ["io.micrometer.observation.ObservationFilter"])
 class TracingAutoConfiguration {
+    @Bean
+    fun scheduledTaskObservationPredicate(): ScheduledTaskObservationPredicate = ScheduledTaskObservationPredicate()
+
     @Bean
     fun correlationIdSpanAttribute(): CorrelationIdSpanAttribute = CorrelationIdSpanAttribute()
 
