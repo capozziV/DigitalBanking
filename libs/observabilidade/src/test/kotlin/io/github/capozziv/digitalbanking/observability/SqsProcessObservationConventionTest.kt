@@ -2,6 +2,7 @@ package io.github.capozziv.digitalbanking.observability
 
 import io.awspring.cloud.sqs.listener.SqsHeaders
 import io.awspring.cloud.sqs.support.observation.SqsListenerObservation
+import io.github.capozziv.digitalbanking.outbox.OutboxEventEnvelope
 import io.micrometer.observation.ObservationRegistry
 import io.micrometer.tracing.Tracer
 import io.opentelemetry.api.trace.SpanKind
@@ -11,6 +12,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.slf4j.MDC
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.SpringBootConfiguration
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
@@ -66,6 +68,7 @@ class SqsProcessObservationConventionTest {
         assertThat(currentTraceId).`as`("the listener runs inside the consumer span").isEqualTo(PRODUCER_TRACE_ID)
         val attributes = span.attributes.asMap().mapKeys { it.key.key }
         assertThat(attributes).containsEntry("event.id", EVENT_ID).containsEntry("event.type", "TransferCompleted")
+        assertThat(attributes.keys.filter { it.startsWith("messaging.message.") }).isEmpty()
     }
 
     @Test
@@ -98,6 +101,29 @@ class SqsProcessObservationConventionTest {
         assertThat(attributes).doesNotContainKeys("event.id", "event.type")
     }
 
+    @Test
+    fun `consumer span carries the correlation ID of the message even when the MDC is already clean`() {
+        MDC.clear()
+
+        process(message(traceParent = null, correlationId = "corr-77"))
+
+        val attributes = awaitConsumerSpan().attributes.asMap().mapKeys { it.key.key }
+        assertThat(attributes).containsEntry("correlation.id", "corr-77")
+    }
+
+    @Test
+    fun `message correlation ID wins over a stale one left in the MDC`() {
+        MDC.put(CorrelationId.MDC_KEY, "stale")
+        try {
+            process(message(traceParent = null, correlationId = "corr-77"))
+        } finally {
+            MDC.clear()
+        }
+
+        val attributes = awaitConsumerSpan().attributes.asMap().mapKeys { it.key.key }
+        assertThat(attributes).containsEntry("correlation.id", "corr-77")
+    }
+
     /** Starts, scopes and stops the observation as the container's pipeline does; answers the trace ID seen inside. */
     private fun process(message: Message<*>): String? {
         val specifics = SqsListenerObservation.SqsSpecifics()
@@ -115,7 +141,10 @@ class SqsProcessObservationConventionTest {
         }
     }
 
-    private fun message(traceParent: String?): Message<String> {
+    private fun message(
+        traceParent: String?,
+        correlationId: String? = null,
+    ): Message<String> {
         val builder =
             MessageBuilder
                 .withPayload("{}")
@@ -123,7 +152,8 @@ class SqsProcessObservationConventionTest {
                 .setHeader(SqsHeaders.MessageSystemAttributes.SQS_MESSAGE_DEDUPLICATION_ID_HEADER, EVENT_ID)
                 .setHeader(SqsHeaders.MessageSystemAttributes.SQS_MESSAGE_GROUP_ID_HEADER, "transfer-1")
                 .setHeader(SqsProcessObservationConvention.EVENT_TYPE_HEADER, "TransferCompleted")
-        traceParent?.let { builder.setHeader(SqsProcessObservationConvention.TRACE_PARENT_HEADER, it) }
+        traceParent?.let { builder.setHeader(OutboxEventEnvelope.TRACE_PARENT_KEY, it) }
+        correlationId?.let { builder.setHeader(CorrelationIdSqsMessageInterceptor.MESSAGE_ATTRIBUTE, it) }
         return builder.build()
     }
 

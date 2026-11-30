@@ -90,6 +90,10 @@ class OutboxRelay(
                 retryNotBefore.remove(event.position)
                 return true
             }
+        } catch (e: Exception) {
+            span.recordException(e)
+            span.setStatus(StatusCode.ERROR)
+            throw e
         } finally {
             span.end()
         }
@@ -119,18 +123,20 @@ class OutboxRelay(
     /** The `traceparent` of [span], or null when it has no valid context. */
     private fun traceParentOf(span: Span): String? {
         var traceParent: String? = null
-        propagator.inject(Context.root().with(span), null) { _, key, value -> if (key == TRACE_PARENT) traceParent = value }
+        propagator.inject(Context.root().with(span), null) { _, key, value ->
+            if (key == OutboxEventEnvelope.TRACE_PARENT_KEY) traceParent = value
+        }
         return traceParent
     }
 
     /** Reads a single `traceparent` value as the whole carrier. */
     private object TraceParentGetter : TextMapGetter<String> {
-        override fun keys(carrier: String): Iterable<String> = listOf(TRACE_PARENT)
+        override fun keys(carrier: String): Iterable<String> = listOf(OutboxEventEnvelope.TRACE_PARENT_KEY)
 
         override fun get(
             carrier: String?,
             key: String,
-        ): String? = if (key == TRACE_PARENT) carrier else null
+        ): String? = if (key == OutboxEventEnvelope.TRACE_PARENT_KEY) carrier else null
     }
 
     private fun isInBackoff(event: PendingEvent): Boolean {
@@ -188,7 +194,6 @@ class OutboxRelay(
 
         /** Instrumentation scope of the publish spans. */
         const val INSTRUMENTATION_SCOPE = "io.github.capozziv.digitalbanking.outbox-relay"
-        private const val TRACE_PARENT = "traceparent"
         private const val EVENT_ID_ATTRIBUTE = "event.id"
         private const val EVENT_TYPE_ATTRIBUTE = "event.type"
         private const val CORRELATION_ID_ATTRIBUTE = "correlation.id"

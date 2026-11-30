@@ -13,8 +13,9 @@ import io.micrometer.common.KeyValues
  * without an exception, and the message is processed all the same.
  *
  * This convention only adds what is ours: the name `<queue> process` and the `event.id` (the deduplication ID of the
- * FIFO message, which the relay sets to the event ID) and `event.type` (the `eventType` message attribute) span
- * attributes. Both are high cardinality, so they go on the span and never on the `spring.aws.sqs` metrics.
+ * FIFO message, which the relay sets to the event ID), `event.type` (the `eventType` message attribute) and
+ * `correlation.id` (the `correlationId` message attribute) span attributes. All are high cardinality, so they go on
+ * the span and never on the `spring.aws.sqs` metrics.
  */
 class SqsProcessObservationConvention : SqsListenerObservation.DefaultConvention() {
     override fun getContextualName(context: SqsListenerObservation.Context): String = "${context.sourceName} process"
@@ -25,18 +26,29 @@ class SqsProcessObservationConvention : SqsListenerObservation.DefaultConvention
             context.message.headers[EVENT_TYPE_HEADER]
                 ?.toString()
                 ?.takeUnless { it.isBlank() }
+        // The MDC is no source here: the container stops this observation after the correlation ID interceptor
+        // has cleaned it, so the ID is read from the message, as the interceptor does.
+        val correlationId =
+            context.message.headers[CorrelationIdSqsMessageInterceptor.MESSAGE_ATTRIBUTE]
+                ?.toString()
+                ?.takeUnless { it.isBlank() }
         return KeyValues.of(
             listOfNotNull(
                 eventId?.let { KeyValue.of(EVENT_ID_ATTRIBUTE, it) },
                 eventType?.let { KeyValue.of(EVENT_TYPE_ATTRIBUTE, it) },
+                correlationId?.let { KeyValue.of(CorrelationIdSpanAttribute.ATTRIBUTE, it) },
             ),
         )
     }
 
-    companion object {
-        /** SQS message attribute (raw message delivery) where the outbox relay puts the W3C Trace Context. */
-        const val TRACE_PARENT_HEADER = "traceparent"
+    /**
+     * Only our span attributes: drops the `messaging.message.*` ones of Spring Cloud AWS (the message, group and
+     * deduplication IDs), which repeat `event.id` or add nothing.
+     */
+    override fun getHighCardinalityKeyValues(context: SqsListenerObservation.Context): KeyValues =
+        getCustomHighCardinalityKeyValues(context)
 
+    companion object {
         /** SQS message attribute (raw message delivery) where the outbox relay puts the event type. */
         const val EVENT_TYPE_HEADER = "eventType"
 

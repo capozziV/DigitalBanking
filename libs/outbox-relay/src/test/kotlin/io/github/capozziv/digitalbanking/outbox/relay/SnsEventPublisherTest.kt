@@ -32,8 +32,7 @@ class SnsEventPublisherTest {
 
         SnsEventPublisher(sns, TOPIC_ARN, Duration.ofSeconds(1)).publish(event(traceParent = traceParent))
 
-        val attribute = sns.requests.single().messageAttributes()[SnsEventPublisher.TRACE_PARENT_ATTRIBUTE]
-        assertThat(SnsEventPublisher.TRACE_PARENT_ATTRIBUTE).isEqualTo("traceparent")
+        val attribute = sns.requests.single().messageAttributes()["traceparent"]
         assertThat(attribute?.dataType()).isEqualTo("String")
         assertThat(attribute?.stringValue()).isEqualTo(traceParent)
     }

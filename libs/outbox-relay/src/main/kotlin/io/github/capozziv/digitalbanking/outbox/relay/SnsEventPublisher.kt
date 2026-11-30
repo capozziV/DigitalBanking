@@ -22,7 +22,7 @@ class SnsEventPublisher(
             buildMap {
                 put(EVENT_TYPE_ATTRIBUTE, stringAttribute(event.eventType))
                 event.correlationId?.let { put(CORRELATION_ID_ATTRIBUTE, stringAttribute(it)) }
-                event.traceParent?.let { put(TRACE_PARENT_ATTRIBUTE, stringAttribute(it)) }
+                event.traceParent?.let { put(OutboxEventEnvelope.TRACE_PARENT_KEY, stringAttribute(it)) }
             }
         snsClient.publish {
             it
@@ -45,8 +45,5 @@ class SnsEventPublisher(
     companion object {
         const val EVENT_TYPE_ATTRIBUTE = "eventType"
         const val CORRELATION_ID_ATTRIBUTE = "correlationId"
-
-        /** W3C Trace Context, read by the consumer's SQS observation (raw message delivery: attributes become headers). */
-        const val TRACE_PARENT_ATTRIBUTE = "traceparent"
     }
 }

@@ -336,6 +336,45 @@ class OutboxRelayTest {
     }
 
     @Test
+    fun `publish span is never a child of the span running the cycle`() {
+        val spans = InMemorySpanExporter.create()
+        val tracerProvider = SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(spans)).build()
+        val relay = OutboxRelay(store, publisher, settings, clock, OutboxMetrics(registry), tracerProvider.get("test"))
+        val scheduler = tracerProvider.get("test").spanBuilder("scheduler").startSpan()
+        store.add(
+            event(1, "A", traceParent = null),
+            event(2, "B", traceParent = "garbage"),
+            event(3, "C", traceParent = "00-$REQUEST_TRACE_ID-$REQUEST_SPAN_ID-01"),
+        )
+
+        try {
+            scheduler.makeCurrent().use { relay.runCycle() }
+        } finally {
+            scheduler.end()
+        }
+
+        val published = spans.finishedSpanItems.filter { it.name.startsWith("outbox publish") }
+        assertThat(published).hasSize(3)
+        assertThat(published.map { it.traceId }).doesNotContain(scheduler.spanContext.traceId)
+        assertThat(published.map { it.parentSpanId }).doesNotContain(scheduler.spanContext.spanId)
+        assertThat(published.filter { it.traceId == REQUEST_TRACE_ID }.map { it.parentSpanId }).containsExactly(REQUEST_SPAN_ID)
+    }
+
+    @Test
+    fun `a failure of the database after publishing ends the span with an error status`() {
+        val spans = InMemorySpanExporter.create()
+        val relay = tracedRelay(spans)
+        store.add(event(1, "A", traceParent = "00-$REQUEST_TRACE_ID-$REQUEST_SPAN_ID-01"))
+        store.failMarkPublished = true
+
+        assertThatThrownBy { relay.runCycle() }.isInstanceOf(IllegalStateException::class.java)
+
+        val span = spans.finishedSpanItems.single()
+        assertThat(span.status.statusCode).isEqualTo(StatusCode.ERROR)
+        assertThat(span.events.map { it.name }).contains("exception")
+    }
+
+    @Test
     fun `a failed publish ends its span with an error status`() {
         val spans = InMemorySpanExporter.create()
         val relay = tracedRelay(spans)

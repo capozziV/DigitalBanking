@@ -67,7 +67,9 @@ class SqsTraceContinuationIntegrationTest {
         assertThat(span.name).isEqualTo("$CUSTOMER_QUEUE process")
         assertThat(span.traceId).isEqualTo(PRODUCER_TRACE_ID)
         assertThat(span.parentSpanId).isEqualTo(PRODUCER_SPAN_ID)
-        assertThat(span.attributes.asMap().mapKeys { it.key.key }).containsEntry("event.type", "CustomerRegistered")
+        val attributes = span.attributes.asMap().mapKeys { it.key.key }
+        assertThat(attributes).containsEntry("event.type", "CustomerRegistered").containsEntry("correlation.id", CORRELATION_ID)
+        assertThat(attributes.keys.filter { it.startsWith("messaging.message.") }).isEmpty()
     }
 
     private fun awaitConsumerSpan(eventId: UUID): SpanData =
@@ -101,6 +103,7 @@ class SqsTraceContinuationIntegrationTest {
                     mapOf(
                         "eventType" to stringAttribute("CustomerRegistered"),
                         "traceparent" to stringAttribute("00-$PRODUCER_TRACE_ID-$PRODUCER_SPAN_ID-01"),
+                        "correlationId" to stringAttribute(CORRELATION_ID),
                     ),
                 )
         }
@@ -130,6 +133,7 @@ class SqsTraceContinuationIntegrationTest {
         private const val ACCOUNTS_QUEUE = "trace-notification-accounts.fifo"
         private const val TRANSFERS_QUEUE = "trace-notification-transfers.fifo"
         private const val CUSTOMER_QUEUE = "trace-notification-customer.fifo"
+        private const val CORRELATION_ID = "corr-trace-1"
         private const val PRODUCER_TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736"
         private const val PRODUCER_SPAN_ID = "00f067aa0ba902b7"
 

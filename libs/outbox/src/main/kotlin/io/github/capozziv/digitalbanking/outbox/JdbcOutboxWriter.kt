@@ -44,10 +44,6 @@ class JdbcOutboxWriter(
     private fun currentTraceParent(): String? {
         val carrier = mutableMapOf<String, String>()
         W3CTraceContextPropagator.getInstance().inject(Context.current(), carrier) { map, key, value -> map?.put(key, value) }
-        return carrier[TRACE_PARENT]
-    }
-
-    private companion object {
-        const val TRACE_PARENT = "traceparent"
+        return carrier[OutboxEventEnvelope.TRACE_PARENT_KEY]
     }
 }
