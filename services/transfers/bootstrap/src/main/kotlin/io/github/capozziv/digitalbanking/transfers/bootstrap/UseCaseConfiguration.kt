@@ -127,7 +127,19 @@ class UseCaseConfiguration {
         settings: SagaSettings,
         correlation: CorrelationContext,
         clock: Clock,
-    ) = CompensateTransferManuallyUseCase(transfers, resolutions, accounts, outbox, dailyLimits, tx, settings, correlation, clock) {
+        metrics: TransferOutcomeMetrics,
+    ) = CompensateTransferManuallyUseCase(
+        transfers,
+        resolutions,
+        accounts,
+        outbox,
+        dailyLimits,
+        tx,
+        settings,
+        correlation,
+        clock,
+        metrics,
+    ) {
         "admin-compensation-${UUID.randomUUID()}"
     }
 

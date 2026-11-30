@@ -62,6 +62,13 @@ class MicrometerTransferOutcomeMetricsTest {
     }
 
     @Test
+    fun `compensated by an admin counts its own reason, not other`() {
+        metrics.finished(TransferStatus.COMPENSATED, "manual-compensation", Duration.ofSeconds(1))
+
+        assertThat(finishedCount("COMPENSATED", "manual-compensation")).isEqualTo(1.0)
+    }
+
+    @Test
     fun `unknown reason becomes other`() {
         metrics.finished(TransferStatus.FAILED, "http-418", Duration.ofSeconds(1))
         metrics.finished(TransferStatus.COMPENSATED, "some-new-problem", Duration.ofSeconds(1))

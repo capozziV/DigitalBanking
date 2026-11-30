@@ -58,7 +58,8 @@ class MicrometerTransferOutcomeMetrics(
 
         /**
          * Every failure reason the saga gives on purpose: the reasons of [StepOutcome] (with the public ones the
-         * transfer keeps instead of `entry-not-found`) and the refusals `accounts` answers for a debit or a credit.
+         * transfer keeps instead of `entry-not-found`), the refusals `accounts` answers for a debit or a credit and the
+         * admin's compensation by hand.
          */
         val KNOWN_REASONS: Set<String> =
             setOf(
@@ -71,6 +72,7 @@ class MicrometerTransferOutcomeMetrics(
                 "account-blocked",
                 "account-closed",
                 "account-not-found",
+                TransferOutcomeMetrics.MANUAL_COMPENSATION,
             )
     }
 }
