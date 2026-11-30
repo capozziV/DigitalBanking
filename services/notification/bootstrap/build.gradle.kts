@@ -22,4 +22,7 @@ dependencies {
     integrationTestImplementation("org.flywaydb:flyway-core")
     integrationTestImplementation(libs.testcontainers.postgresql)
     integrationTestImplementation(libs.testcontainers.junit.jupiter)
+    // SqsTraceContinuationIntegrationTest: tracing on in the test context and the spans read from memory.
+    integrationTestImplementation("org.springframework.boot:spring-boot-starter-opentelemetry-test")
+    integrationTestImplementation("io.opentelemetry:opentelemetry-sdk-testing")
 }

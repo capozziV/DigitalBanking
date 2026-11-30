@@ -30,6 +30,9 @@ spring:
         static: ${NOTIFICATION_AWS_REGION:us-east-1}
       sqs:
         endpoint: ${NOTIFICATION_AWS_ENDPOINT:}
+        # Each message is consumed in a span that continues the trace of its traceparent attribute (set by the outbox
+        # relay); off by default in Spring Cloud AWS. Name and attributes: SqsProcessObservationConvention.
+        observation-enabled: true
 
 digitalbanking:
   observability:

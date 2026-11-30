@@ -8,6 +8,8 @@ create table outbox (
     event_version  int         not null,
     payload        jsonb       not null,
     correlation_id text,
+    -- W3C traceparent of the span that wrote the event; null for rows written before tracing or without a span.
+    trace_parent   text,
     occurred_at    timestamptz not null,
     published_at   timestamptz null,
     -- Failed publication attempts; -1 marks an event discarded by hand (POST /admin/outbox/events/{eventId}/discard).

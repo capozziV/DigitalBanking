@@ -14,4 +14,6 @@ data class PendingEvent(
     val correlationId: String?,
     val occurredAt: Instant,
     val attempts: Int,
+    /** W3C `traceparent` of the span that wrote the event; null for rows written without a span or before tracing. */
+    val traceParent: String? = null,
 )
