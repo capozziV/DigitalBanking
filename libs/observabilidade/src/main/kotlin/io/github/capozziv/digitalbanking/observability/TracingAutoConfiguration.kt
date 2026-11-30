@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration
  * each `application.yml`); this adds what is ours:
  * - [CorrelationIdSpanAttribute], the correlation ID as the `correlation.id` span attribute;
  * - [ScheduledTaskObservationPredicate], which keeps the `@Scheduled` executions out of the traces;
+ * - [SpringSecurityObservationPredicate], which keeps the Spring Security spans (about ten per request) out of the traces;
  * - [OtlpLogAppender], so the log lines also go out by OTLP, besides the JSON on stdout.
  *
  * The `RestClient` of each call between services is traced where it is built (see [traced]).
@@ -22,6 +23,9 @@ import org.springframework.context.annotation.Configuration
 class TracingAutoConfiguration {
     @Bean
     fun scheduledTaskObservationPredicate(): ScheduledTaskObservationPredicate = ScheduledTaskObservationPredicate()
+
+    @Bean
+    fun springSecurityObservationPredicate(): SpringSecurityObservationPredicate = SpringSecurityObservationPredicate()
 
     @Bean
     fun correlationIdSpanAttribute(): CorrelationIdSpanAttribute = CorrelationIdSpanAttribute()

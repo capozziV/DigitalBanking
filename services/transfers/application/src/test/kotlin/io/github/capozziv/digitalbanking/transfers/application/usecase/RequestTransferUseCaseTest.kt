@@ -315,6 +315,7 @@ class RequestTransferUseCaseTest {
 
         assertThatThrownBy { useCase.execute(command(amount = 999)) }
             .isInstanceOf(IdempotencyKeyReusedException::class.java)
+        assertThat(tracing.tagged).isEmpty()
     }
 
     @Test
@@ -323,6 +324,7 @@ class RequestTransferUseCaseTest {
 
         assertThatThrownBy { useCase.execute(command(destinationId = UUID.randomUUID())) }
             .isInstanceOf(IdempotencyKeyReusedException::class.java)
+        assertThat(tracing.tagged).isEmpty()
     }
 
     @Test
@@ -343,6 +345,7 @@ class RequestTransferUseCaseTest {
         assertThatThrownBy { racing.execute(command(amount = 500)) }
             .isInstanceOf(IdempotencyKeyReusedException::class.java)
         assertThat(accounts.calls).isEmpty()
+        assertThat(tracing.tagged).isEmpty()
     }
 
     @Test
