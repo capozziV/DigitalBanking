@@ -428,7 +428,7 @@ jobs:
           name: images
       - name: Carregar as imagens
         run: gunzip -c images.tar.gz | docker load
-      - name: Subir a infra local e os cinco servicos pelas imagens (perfil apps)
+      - name: Subir a infra local e os cinco servicos pelas imagens (perfis apps e observability)
         env:
           LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
         run: |
@@ -436,7 +436,7 @@ jobs:
             echo "segredo LOCALSTACK_AUTH_TOKEN ausente" >&2
             exit 1
           fi
-          docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps \
+          docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps --profile observability \
             up --wait --no-build --wait-timeout 600
       - name: Health dos cinco servicos via nginx
         run: |
@@ -447,7 +447,7 @@ jobs:
           done
       - name: Seed do usuario de teste do dono (duas vezes, comparadas, para provar a idempotencia)
         run: bash infra/local/seed-check.sh http://127.0.0.1 1010000
-      - name: Operacoes via nginx com tokens e eventos na fila de inspecao do LocalStack
+      - name: Operacoes via nginx e BFF com tokens, eventos na fila de inspecao, traces e metricas
         run: bash infra/local/smoke.sh http://127.0.0.1
       # Por ultimo: derruba (sem -v) e sobe a stack. Sem o volume do DynamoDB Local, o extrato some e falha (#234).
       - name: O extrato sobrevive a derrubar e subir a stack
@@ -457,7 +457,7 @@ jobs:
       - name: Diagnostico em caso de falha (saude e logs dos conteineres, servicos inclusos)
         if: failure()
         run: |
-          compose=(docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps)
+          compose=(docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps --profile observability)
           echo "::group::conteineres e State.Health"
           "${compose[@]}" ps -a || true
           for container in $("${compose[@]}" ps -aq); do
@@ -469,7 +469,7 @@ jobs:
           echo "::endgroup::"
       - name: Derrubar a infra local
         if: always()
-        run: docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps down -v
+        run: docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps --profile observability down -v
 
   # App do cliente (etapa 9): lint, testes de unidade e build do Angular e do BFF, workspaces npm em frontend/.
   frontend:
@@ -516,7 +516,7 @@ jobs:
           name: images
       - name: Carregar as imagens
         run: gunzip -c images.tar.gz | docker load
-      - name: Subir a infra local, os cinco servicos, o web e o BFF (perfil apps)
+      - name: Subir a infra local, os cinco servicos, o web e o BFF (perfis apps e observability)
         env:
           LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
         run: |
@@ -524,7 +524,7 @@ jobs:
             echo "segredo LOCALSTACK_AUTH_TOKEN ausente" >&2
             exit 1
           fi
-          docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps \
+          docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps --profile observability \
             up --wait --no-build --wait-timeout 600
       - name: Seed (dono, usuario de demonstracao e parceiro)
         run: bash infra/local/seed.sh http://127.0.0.1
@@ -556,12 +556,12 @@ jobs:
       - name: Diagnostico em caso de falha (saude e logs dos conteineres)
         if: failure()
         run: |
-          compose=(docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps)
+          compose=(docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps --profile observability)
           "${compose[@]}" ps -a || true
           "${compose[@]}" logs --no-color --timestamps || true
       - name: Derrubar a infra local
         if: always()
-        run: docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps down -v
+        run: docker compose --env-file infra/local/.env.example -f infra/local/docker-compose.yml --profile apps --profile observability down -v
 
   # Lint do proprio CI e dos scripts: actionlint (com shellcheck nos blocos run), shellcheck nos scripts de
   # infra/local e a copia do script das colecoes Bruno. Binarios oficiais com versao e sha256 fixos.
@@ -629,8 +629,8 @@ jobs:
       needs.changes.outputs.shared == 'true' ||
       needs.changes.outputs.e2e == 'true' }}
     runs-on: ubuntu-latest
-    # Acima do timeout de 20 min do integrationTest do e2e mais a compilacao dos cinco jars.
-    timeout-minutes: 30
+    # Acima do timeout de 30 min do integrationTest do e2e (tests/e2e/build.gradle.kts) mais a compilacao dos cinco jars.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0

@@ -335,6 +335,7 @@ class EndToEndEnvironment(
         private const val MOCK_OAUTH2_CONFIG = "/config/mock-oauth2-config.json"
         private const val TRANSFERS_INSPECTION_QUEUE = "transfers-events-inspection.fifo"
         private const val EXECUTABLE = 0b111_101_101
+
         // The end-to-end LocalStack runs 8 init scripts (2-3 s each under load) and, in a full build, starts next to
         // four or five other LocalStacks that saturate the CPU: boot alone takes ~80 s, so the 3 min default is too tight.
         private val LOCALSTACK_STARTUP_TIMEOUT: Duration = Duration.ofMinutes(5)
