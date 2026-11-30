@@ -9,6 +9,8 @@ import io.github.capozziv.digitalbanking.transfers.application.fake.FakeCustomer
 import io.github.capozziv.digitalbanking.transfers.application.fake.FakeEventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.fake.ImmediateTransactionRunner
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryDailyLimitGateway
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemorySagaTracing
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferStepLog
 import io.github.capozziv.digitalbanking.transfers.application.fake.MutableClock
@@ -44,6 +46,7 @@ class RequestTransferUseCaseTest {
         object : IdGenerator {
             override fun newId(): UUID = newId
         }
+    private val tracing = InMemorySagaTracing(traceParent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01")
     private val runSaga =
         RunTransferSagaUseCase(
             transfers = repository,
@@ -55,8 +58,10 @@ class RequestTransferUseCaseTest {
             backoff = RetryBackoff(Duration.ofSeconds(1), Duration.ofSeconds(15)),
             settings = settings,
             clock = clock,
+            tracing = tracing,
+            metrics = InMemoryTransferOutcomeMetrics(),
         )
-    private val useCase = RequestTransferUseCase(repository, accounts, customers, runSaga, ids, settings, clock)
+    private val useCase = RequestTransferUseCase(repository, accounts, customers, runSaga, ids, settings, clock, tracing)
 
     private fun command(
         sourceId: UUID = source,
@@ -94,6 +99,31 @@ class RequestTransferUseCaseTest {
         useCase.execute(command())
 
         assertThat(repository.findById(newId)!!.sourceCustomerId).isEqualTo(owner)
+    }
+
+    @Test
+    fun `the transfer keeps the trace parent of the request`() {
+        accounts.reply(created, created)
+
+        useCase.execute(command())
+
+        assertThat(repository.findById(newId)!!.traceParent).isEqualTo(tracing.traceParent)
+    }
+
+    @Test
+    fun `the request span gets the id of the transfer it created`() {
+        accounts.reply(created, created)
+
+        useCase.execute(command())
+
+        assertThat(tracing.tagged).containsExactly(newId)
+    }
+
+    @Test
+    fun `a request refused before creating the transfer tags no span`() {
+        useCase.execute(command(destinationId = source))
+
+        assertThat(tracing.tagged).isEmpty()
     }
 
     @Test
@@ -234,6 +264,35 @@ class RequestTransferUseCaseTest {
     }
 
     @Test
+    fun `a repeated request tags the span with the id of the existing transfer`() {
+        val existing = existingTransfer()
+        repository.insert(existing)
+
+        useCase.execute(command())
+
+        assertThat(tracing.tagged).containsExactly(existing.id)
+    }
+
+    @Test
+    fun `the loser of an insert race tags the span with the id of the winner`() {
+        val winner = existingTransfer(id = UUID.fromString("00000000-0000-7000-8000-0000000000ff"))
+        val racing = RequestTransferUseCase(racingRepository(winner), accounts, customers, runSaga, ids, settings, clock, tracing)
+
+        racing.execute(command())
+
+        assertThat(tracing.tagged).containsExactly(winner.id)
+    }
+
+    @Test
+    fun `a repeat refused as not found tags no span`() {
+        repository.insert(existingTransfer())
+
+        useCase.execute(command(caller = Caller.Customer(otherCustomer)))
+
+        assertThat(tracing.tagged).isEmpty()
+    }
+
+    @Test
     fun `repeat of another customer's transfer is answered as not found`() {
         repository.insert(existingTransfer())
 
@@ -269,7 +328,7 @@ class RequestTransferUseCaseTest {
     @Test
     fun `insert race is treated as a repeat and returns Existing`() {
         val winner = existingTransfer(id = UUID.fromString("00000000-0000-7000-8000-0000000000ff"))
-        val racing = RequestTransferUseCase(racingRepository(winner), accounts, customers, runSaga, ids, settings, clock)
+        val racing = RequestTransferUseCase(racingRepository(winner), accounts, customers, runSaga, ids, settings, clock, tracing)
 
         val outcome = racing.execute(command())
 
@@ -279,7 +338,7 @@ class RequestTransferUseCaseTest {
     @Test
     fun `insert race with a different request throws IdempotencyKeyReusedException`() {
         val winner = existingTransfer(id = UUID.fromString("00000000-0000-7000-8000-0000000000ff"), amount = 999)
-        val racing = RequestTransferUseCase(racingRepository(winner), accounts, customers, runSaga, ids, settings, clock)
+        val racing = RequestTransferUseCase(racingRepository(winner), accounts, customers, runSaga, ids, settings, clock, tracing)
 
         assertThatThrownBy { racing.execute(command(amount = 500)) }
             .isInstanceOf(IdempotencyKeyReusedException::class.java)
@@ -289,7 +348,7 @@ class RequestTransferUseCaseTest {
     @Test
     fun `busyAttempts from the settings reaches the saga`() {
         val twoAttempts = SagaSettings(busyAttempts = 2)
-        val configured = RequestTransferUseCase(repository, accounts, customers, runSaga, ids, twoAttempts, clock)
+        val configured = RequestTransferUseCase(repository, accounts, customers, runSaga, ids, twoAttempts, clock, tracing)
         accounts.reply(FakeAccountsGateway.busy, FakeAccountsGateway.busy)
 
         val outcome = configured.execute(command())

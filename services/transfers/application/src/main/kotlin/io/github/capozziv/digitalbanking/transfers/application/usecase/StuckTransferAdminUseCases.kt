@@ -7,14 +7,17 @@ import io.github.capozziv.digitalbanking.transfers.application.port.EntryLookup
 import io.github.capozziv.digitalbanking.transfers.application.port.EventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.port.ManualResolution
 import io.github.capozziv.digitalbanking.transfers.application.port.ManualResolutionLog
+import io.github.capozziv.digitalbanking.transfers.application.port.SagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransfer
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransferFinder
 import io.github.capozziv.digitalbanking.transfers.application.port.TransactionRunner
+import io.github.capozziv.digitalbanking.transfers.application.port.TransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import io.github.capozziv.digitalbanking.transfers.domain.RecordedEntry
 import io.github.capozziv.digitalbanking.transfers.domain.Transfer
 import io.github.capozziv.digitalbanking.transfers.domain.TransferStep
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -48,12 +51,16 @@ class RetryTransferUseCase(
     private val transfers: TransferRepository,
     private val runSaga: RunTransferSagaUseCase,
     private val correlation: CorrelationContext,
+    private val tracing: SagaTracing,
     private val newOwner: () -> String,
 ) {
     fun execute(id: UUID): RetryTransferOutcome {
         val transfer = transfers.findById(id) ?: return RetryTransferOutcome.NotFound
         if (transfer.step is TransferStep.Terminal) return RetryTransferOutcome.NotPending(transfer)
-        val ran = correlation.withCorrelationId(transfer.correlationId) { runSaga.execute(id, newOwner()) }
+        val ran =
+            correlation.withCorrelationId(transfer.correlationId) {
+                tracing.resume(transfer.traceParent, id, { it?.status }) { runSaga.execute(id, newOwner()) }
+            }
         return if (ran != null) RetryTransferOutcome.Ran(ran) else RetryTransferOutcome.Busy
     }
 }
@@ -114,6 +121,7 @@ class CompensateTransferManuallyUseCase(
     private val settings: SagaSettings,
     private val correlation: CorrelationContext,
     private val clock: Clock,
+    private val metrics: TransferOutcomeMetrics,
     private val newOwner: () -> String,
 ) {
     fun execute(
@@ -173,8 +181,28 @@ class CompensateTransferManuallyUseCase(
                 runCatching { tx.inTransaction { transfers.releaseLease(id, owner) } }
                     .onFailure { LOG.log(System.Logger.Level.WARNING, "could not release the lease of transfer $id", it) }
             }
-        if (outcome is CompensateManuallyOutcome.Compensated) releaseLimitIfReserved(outcome.transfer)
+        if (outcome is CompensateManuallyOutcome.Compensated) {
+            if (!outcome.repeated) recordFinished(outcome.transfer)
+            releaseLimitIfReserved(outcome.transfer)
+        }
         return outcome
+    }
+
+    /** After the commit, so a rolled back resolution never counts; best effort, like the release of the limit. */
+    private fun recordFinished(transfer: Transfer) {
+        runCatching {
+            metrics.finished(
+                transfer.status,
+                TransferOutcomeMetrics.MANUAL_COMPENSATION,
+                Duration.between(transfer.createdAt, transfer.updatedAt),
+            )
+        }.onFailure {
+            LOG.log(
+                System.Logger.Level.WARNING,
+                "could not record the outcome of transfer ${transfer.id} (correlation ${transfer.correlationId})",
+                it,
+            )
+        }
     }
 
     /**

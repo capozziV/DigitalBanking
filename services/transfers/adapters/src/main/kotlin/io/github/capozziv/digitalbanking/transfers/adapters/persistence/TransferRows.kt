@@ -12,7 +12,8 @@ import java.util.UUID
 internal object TransferRows {
     const val COLUMNS =
         "id, source_account_id, destination_account_id, amount, description, idempotency_key, step, failure_reason, " +
-            "deadline_at, attempts, correlation_id, created_at, updated_at, limit_day, limit_reserved, source_customer_id"
+            "deadline_at, attempts, correlation_id, created_at, updated_at, limit_day, limit_reserved, source_customer_id, " +
+            "trace_parent"
 
     val ROW_MAPPER: RowMapper<Transfer> =
         RowMapper { rs, _ ->
@@ -33,6 +34,7 @@ internal object TransferRows {
                 limitDay = rs.getObject("limit_day", LocalDate::class.java),
                 limitReserved = rs.getBoolean("limit_reserved"),
                 sourceCustomerId = rs.getObject("source_customer_id", UUID::class.java),
+                traceParent = rs.getString("trace_parent"),
             )
         }
 }

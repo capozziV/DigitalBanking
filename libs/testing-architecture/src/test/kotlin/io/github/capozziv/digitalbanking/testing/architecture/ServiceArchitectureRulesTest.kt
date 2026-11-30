@@ -51,7 +51,7 @@ class ServiceArchitectureRulesTest {
     fun `application rule passes for a clean application`() = assertPasses(ServiceArchitectureRules::applicationIsIndependent)
 
     @Test
-    fun `application rule rejects spring, sql, aws, tracing and adapters`() =
+    fun `application rule rejects spring, sql, aws, tracing, metrics and adapters`() =
         assertViolatedBy(
             ServiceArchitectureRules::applicationIsIndependent,
             "ApplicationWithSpring",
@@ -59,6 +59,7 @@ class ServiceArchitectureRulesTest {
             "ApplicationWithAws",
             "ApplicationWithOpenTelemetry",
             "ApplicationWithMicrometerTracing",
+            "ApplicationWithMicrometerMetrics",
             "ApplicationUsesAdapters",
         )
 
