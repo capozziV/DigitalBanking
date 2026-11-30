@@ -404,7 +404,8 @@ jobs:
           retention-days: 1
           compression-level: 0
 
-  # Smoke contra o perfil apps do compose: os cinco servicos pelas imagens do job images, mais a infra local.
+  # Smoke contra os perfis apps e observability do compose: os cinco servicos e o BFF pelas imagens do job images, mais a infra
+  # local, o Tempo e o Prometheus. SMOKE_REQUIRE_OBSERVABILITY=1 faz o passo 6 falhar, e nao avisar, se faltar Tempo ou BFF.
   smoke:
     needs: [changes, images, libs]
     # Pulado (nao falho) conta como sucesso nos `needs`; `!failure()` deixa o smoke rodar quando o libs foi pulado.
@@ -420,6 +421,7 @@ jobs:
       MOCK_OAUTH2_HOST: mock-oauth2-server:8080
       # Nome explicito: a prova do extrato derruba e sobe este projeto.
       COMPOSE_PROJECT_NAME: capzzpay-ci
+      SMOKE_REQUIRE_OBSERVABILITY: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Baixar as imagens do job images
