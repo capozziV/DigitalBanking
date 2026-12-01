@@ -2,10 +2,10 @@
 
 > Resumo do projeto, atualizado pela coordenadora ao fim de cada tarefa. Tasks, débito técnico, decisões pendentes e tarefas do usuário ficam no board.
 
-**Última atualização:** 2026-11-23
+**Última atualização:** 2026-12-01
 **Board:** [Digital Banking no GitHub Projects](https://github.com/users/capozziV/projects/2)
-**Fase atual:** etapas 0 a 9 na `main`. Em 2026-11-23 entraram: DynamoDB Local com volume (#234, PR #248, ADR 0027), com o extrato da stack local `capzzpay` recuperado pelo outbox; retentativa de ~1 hora antes da DLQ do extrato (#239, PR #251); débitos #222/#238 (PR #243), #223 (PR #245) e #152 (PR #249). Minor novos em Ready: #244, #246, #247, #250.
-**Próximo passo:** escolher com o usuário entre os débitos em Ready (#225, #230, #236 e os Minor #244, #246, #247, #250), a etapa 10 de observabilidade (#202, proposta) e a subida real na AWS (#182), que depende das tarefas do usuário #219 e #224.
+**Fase atual:** etapas 0 a 10 na `main`. A etapa 10 (observabilidade, #202) entrou em 2026-12-01 pelo PR #276 (`07c0b10`), com o CI completo verde (17 jobs) e a aprovação da Beatriz; o `transfer.id` ficou fora dos spans de consumo por decisão do usuário (desvio 6 da spec, ADR 0028). Débito novo em Ready: #277 (teste negativo do `check-config.sh` trava se a configuração inválida for aceita).
+**Próximo passo:** migrar a stack local `capzzpay` para a etapa 10, com backup, e fazer a sessão de teste com o usuário (plano da etapa 10, seção "Depois do merge"). A etapa 11 (#261, no Backlog) começa só quando o usuário mandar. Seguem os débitos em Ready (#244, #246, #247, #250, #275, #277) e a subida real na AWS (#182, depende de #219 e #224).
 
 ## Handoff da etapa 9 (2026-11-22)
 O checkout principal está na `main` 132 commits atrás e com um `docs/status.md` antigo: vale este arquivo, no worktree da etapa. Há mudanças não commitadas no checkout principal (memória de agentes, grafo) e em cerca de 35 worktrees: não descarte sem olhar.
@@ -63,6 +63,7 @@ Detalhes de cada etapa na spec, no plano e nos PRs.
 - **Débitos técnicos de 2026-11-16 a 19:** PRs #188 (#170, #56), #190 (#23), #191 (#33, #40, #44), #193 (#159, #160), #199 (#189), #200 (#196, `TransferCompensated` v2 com `reason`).
 - **Etapa 8, acabamento** ([spec](superpowers/specs/2026-11-16-etapa-8-acabamento-design.md), [plano](superpowers/plans/2026-11-16-etapa-8-acabamento.md), ADRs 0021 e 0022): imagens Docker em camadas; chart Helm comum e `db-init`; Terraform `bootstrap` (estado, OIDC, ECR, Budget) e `envs/aws` (VPC, EKS 1.36 com nós EC2, ALB interno, borda, RDS, ElastiCache, DynamoDB, SNS/SQS, Pod Identity), tudo validado sem aplicar; workflows `aws-up`, `aws-down` e `aws-reaper` (8 h, falha segura); contratos HTTP e de mensagem com o Stubborn Contract 0.2.2; README com diagrama. Revisão final: 1504 testes verdes, validações de infra e mutantes vermelhos.
 - **Etapa 9, frontend do capzzPay** ([spec](superpowers/specs/2026-11-19-etapa-9-frontend-design.md), [plano](superpowers/plans/2026-11-19-etapa-9-frontend.md), ADRs 0024–0026; PR #240): web Angular e BFF NestJS com login e cadastro no Cognito, telefone do cliente, bônus de boas-vindas, nome da contraparte nas notificações, Playwright no CI. Mergeado em 2026-11-23.
+- **Etapa 10, observabilidade** ([spec](superpowers/specs/2026-11-23-etapa-10-observabilidade-design.md), [ADR 0028](adr/0028-tracing-distribuido-com-opentelemetry.md); PR #276): tracing distribuído com OpenTelemetry nos serviços Kotlin e no BFF, `traceparent` no outbox, SNS e SQS, spans por passo da saga, métricas de transferência, logs JSON com trace; local com coletor, Tempo, Prometheus, Loki e Grafana; na AWS, ADOT com X-Ray e CloudWatch (validado, sem aplicar); smoke e CI conferem traces e métricas. Revisão final: 1721 testes verdes. Mergeado em 2026-12-01.
 - **Memória dos agentes** das etapas 8 e 9 versionada (PR #242).
 - **DynamoDB Local e retentativa do extrato (2026-11-23):** PR #248 (#234, [ADR 0027](adr/0027-dynamodb-local-com-volume.md); extrato local fora do LocalStack, com volume, migração e prova de persistência no smoke) e PR #251 (#239, `statement-accounts.fifo` com 120 recebimentos de 30 s). Extrato da stack `capzzpay` recuperado republicando o outbox.
 - **Débitos técnicos de 2026-11-23:** PR #249 (#152, lacunas de teste do cache do extrato), PR #243 (#222 padrão de 500 ms do timeout do `transfers`; #238 índice em `account(customer_id)`, V10) e PR #245 (#223 troca concorrente de telefone no `customer`).
@@ -74,7 +75,7 @@ Guia completo, para macOS (zsh) e Linux: [`docs/rodando-localmente.md`](rodando-
 ## Convenções que já custaram caro
 - Agentes em worktree (`.claude/worktrees/`, fora do git) não regeneram nem commitam `graphify-out/`; a coordenadora regenera o grafo depois de juntar as branches.
 - Teste que "passa de primeira" não prova nada: a revisão roda o mutante (desliga a regra) e o teste tem de ficar vermelho. Na etapa 3, o teste de 20 entregas passava sem a deduplicação.
-- LocalStack iniciado logo depois de outros pode passar de 60 s para ficar pronto; o apoio de testes usa 3 min de prazo e imprime os logs do contêiner.
+- LocalStack iniciado logo depois de outros pode passar de 60 s para ficar pronto; o apoio de testes usa 3 min de prazo (o e2e, com 8 scripts de init, usa 5 min mais 2 min para os scripts) e imprime os logs do contêiner.
 - Healthchecks e curls dentro de contêineres usam `127.0.0.1`, nunca `localhost`: no runner do GitHub, `localhost` resolve para IPv6 e o nginx escuta só em IPv4 (sem `listen [::]:80`, que derruba o nginx em máquinas sem IPv6).
 - Script novo em `infra/local/localstack/ready.d` quebra os testes de integração de outros serviços que montam a pasta inteira (na etapa 4, o `04-statement.sh` exigiu DynamoDB no LocalStack do `accounts` e do `transfers`): rode o `./gradlew build` completo ao mexer ali.
 - Toda tabela nova do `accounts` precisa de `grant` próprio para o `accounts_app` (sem `ALTER DEFAULT PRIVILEGES`).

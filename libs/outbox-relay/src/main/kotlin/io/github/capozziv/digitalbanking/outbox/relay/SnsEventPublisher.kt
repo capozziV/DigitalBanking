@@ -9,7 +9,7 @@ import java.time.Duration
 /**
  * Publishes to an SNS FIFO topic: the body is the [OutboxEventEnvelope], the message group is the aggregate
  * (order per aggregate) and the deduplication id is the event id. `eventType` and `correlationId` also
- * go as message attributes, so subscriptions with raw message delivery can read them without the body.
+ * go as message attributes, as does the W3C `traceparent` of the publish span, so subscriptions with raw message delivery can read them without the body.
  * Each call is limited to [publishTimeout] (use [OutboxRelaySettings.publishTimeout]).
  */
 class SnsEventPublisher(
@@ -22,6 +22,7 @@ class SnsEventPublisher(
             buildMap {
                 put(EVENT_TYPE_ATTRIBUTE, stringAttribute(event.eventType))
                 event.correlationId?.let { put(CORRELATION_ID_ATTRIBUTE, stringAttribute(it)) }
+                event.traceParent?.let { put(OutboxEventEnvelope.TRACE_PARENT_KEY, stringAttribute(it)) }
             }
         snsClient.publish {
             it

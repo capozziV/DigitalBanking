@@ -14,6 +14,8 @@ dependencies {
     implementation(project(":libs:outbox-relay"))
     // SagaTimeoutsValidator adds the worst case of the machine token to the call budget.
     implementation(project(":libs:security"))
+    // The Tracer and the W3C Propagator the saga spans are wired with (UseCaseConfiguration).
+    implementation(project(":libs:observabilidade"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
@@ -26,6 +28,8 @@ dependencies {
     integrationTestImplementation(project(":libs:testing-redis"))
     integrationTestImplementation(project(":libs:testing-security"))
     integrationTestImplementation("org.awaitility:awaitility") // version managed by the Spring Boot BOM
+    // SagaTraceIntegrationTest reads the spans of the saga from an in-memory exporter.
+    integrationTestImplementation("io.opentelemetry:opentelemetry-sdk-testing")
     integrationTestImplementation("org.springframework.boot:spring-boot-starter-webmvc")
     integrationTestImplementation("org.springframework.boot:spring-boot-starter-jdbc")
     // V6BackfillIntegrationTest migrates a database of its own step by step.

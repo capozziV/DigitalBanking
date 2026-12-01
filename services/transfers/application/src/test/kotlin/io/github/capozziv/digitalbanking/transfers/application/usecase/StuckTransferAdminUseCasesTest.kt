@@ -8,6 +8,8 @@ import io.github.capozziv.digitalbanking.transfers.application.fake.FakeEventOut
 import io.github.capozziv.digitalbanking.transfers.application.fake.ImmediateTransactionRunner
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryDailyLimitGateway
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryManualResolutionLog
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemorySagaTracing
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferStepLog
 import io.github.capozziv.digitalbanking.transfers.application.fake.MutableClock
@@ -17,6 +19,8 @@ import io.github.capozziv.digitalbanking.transfers.application.port.EventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.port.ManualResolution
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransfer
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransferFinder
+import io.github.capozziv.digitalbanking.transfers.application.port.TransferOutcomeMetrics
+import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import io.github.capozziv.digitalbanking.transfers.domain.EntryKind
 import io.github.capozziv.digitalbanking.transfers.domain.Money
 import io.github.capozziv.digitalbanking.transfers.domain.RecordedEntry
@@ -26,6 +30,7 @@ import io.github.capozziv.digitalbanking.transfers.domain.TransferEvent
 import io.github.capozziv.digitalbanking.transfers.domain.TransferStatus
 import io.github.capozziv.digitalbanking.transfers.domain.TransferStep
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.time.Duration
 import java.time.Instant
@@ -52,6 +57,8 @@ class StuckTransferAdminUseCasesTest {
     private val settings = SagaSettings()
     private var owners = 0
     private val newOwner = { "admin-${++owners}" }
+    private val tracing = InMemorySagaTracing()
+    private val outcomeMetrics = InMemoryTransferOutcomeMetrics()
     private val runSaga =
         RunTransferSagaUseCase(
             repository,
@@ -63,8 +70,10 @@ class StuckTransferAdminUseCasesTest {
             RetryBackoff(Duration.ofSeconds(1), Duration.ofSeconds(15)),
             settings,
             clock,
+            tracing,
+            outcomeMetrics,
         )
-    private val retry = RetryTransferUseCase(repository, runSaga, correlation, newOwner)
+    private val retry = RetryTransferUseCase(repository, runSaga, correlation, tracing, newOwner)
     private val compensate =
         CompensateTransferManuallyUseCase(
             repository,
@@ -76,6 +85,7 @@ class StuckTransferAdminUseCasesTest {
             settings,
             correlation,
             clock,
+            outcomeMetrics,
             newOwner,
         )
 
@@ -83,6 +93,7 @@ class StuckTransferAdminUseCasesTest {
         step: TransferStep = TransferStep.Compensate,
         limitReserved: Boolean = true,
         failureReason: String? = null,
+        traceParent: String? = null,
     ): Transfer {
         val transfer =
             Transfer
@@ -97,7 +108,13 @@ class StuckTransferAdminUseCasesTest {
                     correlationId = "corr-1",
                     now = start,
                     deadlineAfter = Duration.ofMinutes(2),
-                ).copy(step = step, attempts = 4, limitReserved = limitReserved, failureReason = failureReason)
+                ).copy(
+                    step = step,
+                    attempts = 4,
+                    limitReserved = limitReserved,
+                    failureReason = failureReason,
+                    traceParent = traceParent,
+                )
         repository.insert(transfer)
         accounts.entries[source to creditKey] = RecordedEntry(source, EntryKind.CREDIT, Money(500))
         if (limitReserved) dailyLimits.reserve(id, source, transfer.limitDay, transfer.amount)
@@ -128,6 +145,18 @@ class StuckTransferAdminUseCasesTest {
     // --- retry now ---
 
     @Test
+    fun `retrying runs the saga under the trace parent stored with the transfer`() {
+        val traceParent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+        givenTransfer(traceParent = traceParent)
+        accounts.reply(created)
+
+        retry.execute(id)
+
+        assertThat(tracing.resumes).containsExactly(InMemorySagaTracing.Resume(traceParent, id, TransferStatus.COMPENSATED))
+        assertThat(tracing.steps.map { it.resumedFrom }).containsOnly(traceParent)
+    }
+
+    @Test
     fun `retrying runs the compensation now under the transfer's correlation id and ends compensated when accepted`() {
         givenTransfer()
         var correlationOfCall: String? = null
@@ -144,7 +173,7 @@ class StuckTransferAdminUseCasesTest {
                     }
             }
 
-        val outcome = RetryTransferUseCase(repository, runSaga, tracking, newOwner).execute(id)
+        val outcome = RetryTransferUseCase(repository, runSaga, tracking, tracing, newOwner).execute(id)
 
         assertThat(outcome).isInstanceOf(RetryTransferOutcome.Ran::class.java)
         assertThat((outcome as RetryTransferOutcome.Ran).transfer.status).isEqualTo(TransferStatus.COMPENSATED)
@@ -237,6 +266,7 @@ class StuckTransferAdminUseCasesTest {
                 settings,
                 correlation,
                 clock,
+                outcomeMetrics,
                 newOwner,
             )
 
@@ -401,5 +431,176 @@ class StuckTransferAdminUseCasesTest {
 
         assertThat(outcome).isInstanceOf(CompensateManuallyOutcome.Compensated::class.java)
         assertThat(repository.findById(id)!!.status).isEqualTo(TransferStatus.COMPENSATED)
+    }
+
+    @Test
+    fun `compensating by hand counts one compensated transfer with the manual-compensation reason and its duration`() {
+        givenTransfer(failureReason = "account-closed")
+        clock.advance(Duration.ofHours(1))
+
+        compensate.execute(id, admin, "why", creditKey)
+
+        assertThat(outcomeMetrics.finished)
+            .containsExactly(
+                InMemoryTransferOutcomeMetrics.Finished(TransferStatus.COMPENSATED, "manual-compensation", Duration.ofHours(1)),
+            )
+    }
+
+    @Test
+    fun `repeating a manual compensation does not count it again`() {
+        givenTransfer()
+        compensate.execute(id, admin, "first", creditKey)
+
+        compensate.execute(id, admin, "second", creditKey)
+
+        assertThat(outcomeMetrics.finished).hasSize(1)
+    }
+
+    @Test
+    fun `a manual compensation is counted after the commit, with no transaction open`() {
+        givenTransfer()
+        val openAtCall = mutableListOf<Boolean>()
+        val watching =
+            object : TransferOutcomeMetrics {
+                override fun finished(
+                    status: TransferStatus,
+                    reason: String?,
+                    sagaDuration: Duration,
+                ) {
+                    openAtCall += tx.open
+                }
+            }
+        val useCase =
+            CompensateTransferManuallyUseCase(
+                repository,
+                resolutions,
+                accounts,
+                outbox,
+                dailyLimits,
+                tx,
+                settings,
+                correlation,
+                clock,
+                watching,
+                newOwner,
+            )
+
+        useCase.execute(id, admin, "why", creditKey)
+
+        assertThat(openAtCall).containsExactly(false)
+    }
+
+    @Test
+    fun `a transfer compensated by another admin between the first read and the lease is counted once, by the first`() {
+        givenTransfer()
+        val racing =
+            object : TransferRepository by repository {
+                private var raced = false
+
+                override fun tryAcquireLease(
+                    id: UUID,
+                    owner: String,
+                    until: Instant,
+                    now: Instant,
+                ): Boolean {
+                    if (!raced) {
+                        raced = true
+                        val credit = RecordedEntry(source, EntryKind.CREDIT, Money(500))
+                        val other = "other-admin"
+                        repository.tryAcquireLease(id, other, until, now)
+                        repository.saveIfOwner(repository.findById(id)!!.compensateManually(credit, now), other, null, until, now)
+                        resolutions.append(ManualResolution(id, UUID.randomUUID(), "first", creditKey, now))
+                        outcomeMetrics.finished(TransferStatus.COMPENSATED, TransferOutcomeMetrics.MANUAL_COMPENSATION, Duration.ZERO)
+                        repository.releaseLease(id, other)
+                    }
+                    return repository.tryAcquireLease(id, owner, until, now)
+                }
+            }
+        val useCase =
+            CompensateTransferManuallyUseCase(
+                racing,
+                resolutions,
+                accounts,
+                outbox,
+                dailyLimits,
+                tx,
+                settings,
+                correlation,
+                clock,
+                outcomeMetrics,
+                newOwner,
+            )
+
+        val outcome = useCase.execute(id, admin, "second", creditKey)
+
+        assertThat(outcome).isInstanceOfSatisfying(CompensateManuallyOutcome.Compensated::class.java) { assertThat(it.repeated).isTrue() }
+        assertThat(outcomeMetrics.finished).hasSize(1)
+    }
+
+    @Test
+    fun `a refused manual compensation counts nothing`() {
+        givenTransfer(TransferStep.Credit)
+        compensate.execute(id, admin, "not compensating", creditKey)
+        compensate.execute(id, admin, "unknown credit", "unknown-credit")
+        repository.holdLease(id, "scheduler-run", start.plusSeconds(30))
+        compensate.execute(id, admin, "busy", creditKey)
+
+        assertThat(outcomeMetrics.finished).isEmpty()
+    }
+
+    @Test
+    fun `a manual compensation whose transaction fails counts nothing`() {
+        givenTransfer()
+        val failingOutbox =
+            object : EventOutbox {
+                override fun append(event: TransferEvent) = error("outbox down")
+            }
+        val useCase =
+            CompensateTransferManuallyUseCase(
+                repository,
+                resolutions,
+                accounts,
+                failingOutbox,
+                dailyLimits,
+                tx,
+                settings,
+                correlation,
+                clock,
+                outcomeMetrics,
+                newOwner,
+            )
+
+        assertThatThrownBy { useCase.execute(id, admin, "why", creditKey) }.hasMessage("outbox down")
+
+        assertThat(outcomeMetrics.finished).isEmpty()
+    }
+
+    @Test
+    fun `a metric that cannot be recorded does not undo the manual compensation`() {
+        givenTransfer()
+        val brokenMetrics =
+            object : TransferOutcomeMetrics {
+                override fun finished(
+                    status: TransferStatus,
+                    reason: String?,
+                    sagaDuration: Duration,
+                ) = error("registry down")
+            }
+        val useCase =
+            CompensateTransferManuallyUseCase(
+                repository,
+                resolutions,
+                accounts,
+                outbox,
+                dailyLimits,
+                tx,
+                settings,
+                correlation,
+                clock,
+                brokenMetrics,
+                newOwner,
+            )
+
+        assertThat(useCase.execute(id, admin, "why", creditKey)).isInstanceOf(CompensateManuallyOutcome.Compensated::class.java)
     }
 }

@@ -24,7 +24,8 @@ class SnsEventPublisherIntegrationTest {
     @Test
     fun `publishes the envelope as body with group, deduplication id and attributes`() {
         val (topicArn, queueUrl) = topicWithQueue("full")
-        val event = event(aggregateId = "acc-1", correlationId = "corr-1")
+        val traceParent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+        val event = event(aggregateId = "acc-1", correlationId = "corr-1").copy(traceParent = traceParent)
 
         SnsEventPublisher(sns, topicArn, PUBLISH_TIMEOUT).publish(event)
 
@@ -34,7 +35,9 @@ class SnsEventPublisherIntegrationTest {
             .containsEntry(MessageSystemAttributeName.MESSAGE_GROUP_ID, "acc-1")
             .containsEntry(MessageSystemAttributeName.MESSAGE_DEDUPLICATION_ID, event.eventId.toString())
         assertThat(message.messageAttributes().mapValues { it.value.stringValue() })
-            .containsExactlyInAnyOrderEntriesOf(mapOf("eventType" to "LedgerEntryRecorded", "correlationId" to "corr-1"))
+            .containsExactlyInAnyOrderEntriesOf(
+                mapOf("eventType" to "LedgerEntryRecorded", "correlationId" to "corr-1", "traceparent" to traceParent),
+            )
     }
 
     @Test

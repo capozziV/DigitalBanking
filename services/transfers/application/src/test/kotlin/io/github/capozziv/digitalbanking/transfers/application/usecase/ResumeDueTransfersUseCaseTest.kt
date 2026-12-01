@@ -6,6 +6,8 @@ import io.github.capozziv.digitalbanking.transfers.application.fake.FakeAccounts
 import io.github.capozziv.digitalbanking.transfers.application.fake.FakeEventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.fake.ImmediateTransactionRunner
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryDailyLimitGateway
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemorySagaTracing
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferStepLog
 import io.github.capozziv.digitalbanking.transfers.application.fake.MutableClock
@@ -29,6 +31,7 @@ class ResumeDueTransfersUseCaseTest {
     private val settings = SagaSettings(dueBatchSize = 2)
     private val correlation = RecordingCorrelationContext()
     private var ownersCreated = 0
+    private val tracing = InMemorySagaTracing()
     private val runSaga =
         RunTransferSagaUseCase(
             transfers = repository,
@@ -40,13 +43,16 @@ class ResumeDueTransfersUseCaseTest {
             backoff = RetryBackoff(Duration.ofSeconds(1), Duration.ofSeconds(15)),
             settings = settings,
             clock = clock,
+            tracing = tracing,
+            metrics = InMemoryTransferOutcomeMetrics(),
         )
     private val useCase =
-        ResumeDueTransfersUseCase(repository, runSaga, settings, clock, correlation) { "scheduler-${++ownersCreated}" }
+        ResumeDueTransfersUseCase(repository, runSaga, settings, clock, correlation, tracing) { "scheduler-${++ownersCreated}" }
 
     private fun pending(
         n: Int,
         correlationId: String? = null,
+        traceParent: String? = null,
     ): Transfer =
         Transfer
             .request(
@@ -60,6 +66,7 @@ class ResumeDueTransfersUseCaseTest {
                 correlationId,
                 start,
                 Duration.ofMinutes(2),
+                traceParent,
             ).also { repository.insert(it) }
 
     @Test
@@ -156,6 +163,27 @@ class ResumeDueTransfersUseCaseTest {
 
         assertThat(seen).containsExactly("corr-a", "corr-a", null, null)
         assertThat(correlation.current).isNull()
+    }
+
+    @Test
+    fun `the saga of each transfer resumes under the trace parent stored with it`() {
+        val traced = pending(1, traceParent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01")
+        val untraced = pending(2)
+        accounts.reply(created, created, created, created)
+
+        useCase.execute()
+
+        assertThat(tracing.resumes)
+            .containsExactly(
+                InMemorySagaTracing.Resume(traced.traceParent, traced.id, TransferStatus.COMPLETED),
+                InMemorySagaTracing.Resume(null, untraced.id, TransferStatus.COMPLETED),
+            )
+        // ReserveLimit, Debit and Credit of each transfer, under the resume of that transfer.
+        assertThat(tracing.steps.map { it.transferId to it.resumedFrom })
+            .containsExactly(
+                *Array(3) { traced.id to traced.traceParent },
+                *Array(3) { untraced.id to null },
+            )
     }
 
     @Test

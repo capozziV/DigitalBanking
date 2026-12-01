@@ -8,31 +8,34 @@ import java.util.UUID
  * [ReserveLimit] goes to the daily limit, inside `transfers`.
  */
 sealed interface StepCall {
+    /** The account the call acts on. */
+    val accountId: UUID
+
     /** A call answered by the `accounts` service. */
     sealed interface Accounts : StepCall
 
     data class Debit(
-        val accountId: UUID,
+        override val accountId: UUID,
         val amount: Money,
         val idempotencyKey: String,
         val description: String,
     ) : Accounts
 
     data class Credit(
-        val accountId: UUID,
+        override val accountId: UUID,
         val amount: Money,
         val idempotencyKey: String,
         val description: String,
     ) : Accounts
 
     data class FindEntry(
-        val accountId: UUID,
+        override val accountId: UUID,
         val idempotencyKey: String,
     ) : Accounts
 
     /** Reserves [amount] of the source account's daily limit on [day] for the transfer; idempotent by [transferId]. */
     data class ReserveLimit(
-        val accountId: UUID,
+        override val accountId: UUID,
         val day: LocalDate,
         val transferId: UUID,
         val amount: Money,
