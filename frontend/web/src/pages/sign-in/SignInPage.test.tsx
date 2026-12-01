@@ -42,11 +42,15 @@ describe('SignInPage', () => {
     expect(fakeSession.actions.signIn).not.toHaveBeenCalled();
   });
 
-  it('puts the form before the brand aside in the DOM', async () => {
+  it('puts the card above the form on a phone and on the left of it on a computer', async () => {
     renderRoutes('/entrar');
     const email = await screen.findByLabelText('E-mail');
     const card = screen.getByRole('img', { name: 'Cartão Black' });
-    expect(email.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A phone stacks the DOM order; a computer lays the same order out side by side.
+    expect(card.compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('flex-col', 'lg:flex-row');
+    expect(main).not.toHaveClass('lg:flex-row-reverse');
   });
 
   it('shows the Black card on phones too, without a hidden class in its ancestors', async () => {
@@ -55,7 +59,7 @@ describe('SignInPage', () => {
     expect(card.closest('.hidden')).toBeNull();
   });
 
-  it('uses a compact card on phones, so the form stays above the fold', async () => {
+  it('uses a compact card on phones, so the form under it stays close to the top', async () => {
     renderRoutes('/entrar');
     const card = await screen.findByRole('img', { name: 'Cartão Black' });
     expect(card).toHaveAttribute('data-compact-phone', 'true');

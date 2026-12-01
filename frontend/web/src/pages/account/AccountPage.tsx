@@ -1,4 +1,6 @@
+import { BackButton } from '@/components/BackButton';
 import { useState, type FormEvent } from 'react';
+import { BalanceSummary } from '@/components/BalanceSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -85,7 +87,8 @@ export function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 font-heading text-3xl font-bold tracking-[-0.03em]">Minha conta</h1>
+      <BackButton />
+      <h1 className="mt-2 mb-6 font-heading text-3xl font-bold tracking-[-0.03em]">Minha conta</h1>
 
       {account ? (
         <Reveal className="mb-6 flex justify-center">
@@ -158,9 +161,11 @@ export function AccountPage() {
           <h2 className="mb-2 font-heading text-base font-semibold">Conta</h2>
           {account ? (
             <>
+              <div className="mb-3">
+                <BalanceSummary account={account} />
+              </div>
               <dl className="m-0">
                 <Row label="Tipo">{accountTypeLabel(account.type)}</Row>
-                <Row label="Saldo">{formatCents(account.balance)}</Row>
                 <Row label="Cheque especial">{formatCents(account.overdraftLimit)}</Row>
                 <Row label="Limite diário">{dailyLimit ? formatCents(dailyLimit.limit) : '—'}</Row>
               </dl>

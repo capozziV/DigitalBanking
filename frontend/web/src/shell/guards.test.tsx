@@ -38,6 +38,22 @@ describe('guards', () => {
     await waitFor(() => expect(pathname(router)).toBe('/inicio'));
   });
 
+  it('redirects again on a second guest address that arrives before the first redirect renders', async () => {
+    fakeSession.customer();
+    const { router } = renderRoutes('/entrar');
+    // The router reaches Início, but React has not rendered it yet: Entrar's redirect is still mounted.
+    await new Promise<void>((resolve) => {
+      const stop = router.subscribe((state) => {
+        if (state.location.pathname === '/inicio' && state.navigation.state === 'idle') {
+          stop();
+          resolve();
+        }
+      });
+    });
+    await act(() => router.navigate('/criar-conta'));
+    await waitFor(() => expect(pathname(router)).toBe('/inicio'));
+  });
+
   it('lets a visitor see Entrar and Criar conta', async () => {
     fakeSession.visitor();
     const { router } = renderRoutes('/criar-conta');

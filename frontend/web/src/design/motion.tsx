@@ -73,7 +73,8 @@ export function Reveal({
 
 /**
  * Counts an amount of cents up to its value. Every frame shows a whole number of cents and the
- * last frame is always the exact value; with reduced motion the value shows at once.
+ * last frame is always the exact value; with reduced motion the value shows at once. It is
+ * `aria-busy` while it counts.
  */
 export function CountUp({ cents, className }: { cents: number; className?: string }) {
   const reduced = usePrefersReducedMotion();
@@ -99,5 +100,11 @@ export function CountUp({ cents, className }: { cents: number; className?: strin
     return () => cancelAnimationFrame(frame);
   }, [cents, reduced]);
 
-  return <span className={className}>{formatCents(reduced ? cents : shown)}</span>;
+  const value = reduced ? cents : shown;
+  // Busy until the last frame: assistive technology and the e2e tests wait for the final amount.
+  return (
+    <span className={className} aria-busy={value !== cents}>
+      {formatCents(value)}
+    </span>
+  );
 }

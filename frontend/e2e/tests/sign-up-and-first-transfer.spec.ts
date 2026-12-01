@@ -21,7 +21,7 @@ test('a new customer signs up, opens the account, sees the bonus and sends the f
 
   // Waits for the balance to count up, with the welcome bonus as the only entry.
   await openAccount(page);
-  await expect(page.getByText(/· saldo R\$\s100,00 ·/)).toBeVisible();
+  await expectSettledBalance(page, '100,00');
   // The statement is projected from events: it may take a moment to show the bonus.
   await page.getByRole('link', { name: 'Extrato', exact: true }).first().click();
   await eventually(page, () =>
@@ -43,8 +43,7 @@ test('a new customer signs up, opens the account, sees the bonus and sends the f
   await page.getByRole('link', { name: 'Início', exact: true }).first().click();
   await expect(page.getByText('Saldo disponível')).toBeVisible();
   // R$ 100,00 of the bonus minus the R$ 10,00 sent, once the count-up settles.
-  await expect(page.getByText(/· saldo R\$\s90,00 ·/)).toBeVisible();
-  await expectSettledBalance(page);
+  await expectSettledBalance(page, '90,00');
   await expectNoRawIds(page);
   await page.getByRole('link', { name: 'Extrato', exact: true }).first().click();
   await page

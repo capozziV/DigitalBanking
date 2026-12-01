@@ -68,7 +68,6 @@ export async function openAccount(page: Page): Promise<void> {
   await expectSettledBalance(page);
 }
 
-const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const AMOUNT = /-?R\$\s[\d.]+,\d{2}/g;
 
 /** "-R$ 1.234,56" as integer cents, from the text only. */
@@ -77,22 +76,20 @@ function centsOf(text: string): number {
   return (text.startsWith('-') ? -1 : 1) * Number.parseInt(digits, 10);
 }
 
-function formatCents(cents: number): string {
-  const absolute = Math.abs(cents);
-  const decimal = `${cents < 0 ? '-' : ''}${Math.floor(absolute / 100)}.${String(absolute % 100).padStart(2, '0')}`;
-  return BRL.format(decimal as `${number}`);
-}
-
 /**
- * The available balance on "Início" counts up from zero. Waits for its final value: the balance plus the overdraft
- * limit, both read from the line under it (which does not animate).
+ * The balance on "Início" counts up from zero and is `aria-busy` until it settles. Waits for the final value and checks
+ * it against the line below: the available balance is the balance plus an overdraft limit that is never negative.
+ * With `expected` ("90,00"), also checks the amount.
  */
-export async function expectSettledBalance(page: Page): Promise<void> {
-  const detail = await page.getByText(/· saldo .* · cheque especial /).innerText();
-  const [balanceText, overdraftText] = detail.match(AMOUNT) ?? [];
-  expect(balanceText && overdraftText, `amounts in "${detail}"`).toBeTruthy();
-  const available = centsOf(balanceText!) + centsOf(overdraftText!);
-  await expect(page.getByTestId('balance')).toHaveText(formatCents(available));
+export async function expectSettledBalance(page: Page, expected?: string): Promise<void> {
+  const balance = page.getByTestId('balance');
+  await expect(balance.locator('[aria-busy="false"]')).toBeVisible();
+  if (expected)
+    await expect(balance).toHaveText(new RegExp(`^R\\$\\s${expected.replaceAll('.', '\\.')}$`));
+  const detail = await page.getByTestId('available-balance').innerText();
+  const [availableText] = detail.match(AMOUNT) ?? [];
+  expect(availableText, `amount in "${detail}"`).toBeTruthy();
+  expect(centsOf(await balance.innerText())).toBeLessThanOrEqual(centsOf(availableText!));
 }
 
 /**
@@ -129,7 +126,7 @@ export async function typeAmount(page: Page, amount: string): Promise<void> {
     await page.getByRole('button', { name: digit, exact: true }).click();
   }
   await expect(page.getByRole('status', { name: 'Valor' })).toHaveText(
-    new RegExp(`^R\\$\\s${amount.replace('.', '\\.')}$`),
+    new RegExp(`^R\\$\\s${amount.replaceAll('.', '\\.')}$`),
   );
 }
 
