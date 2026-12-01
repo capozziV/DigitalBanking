@@ -6,7 +6,7 @@ interface AccountCardProps {
   last4?: string;
   size?: 'sm' | 'md' | 'lg';
   still?: boolean;
-  /** Below 1024 px the card shrinks to a compact width, so a form around it fits the screen. */
+  /** Below 1024 px the card shrinks to a compact width, so a form under it stays close to the top. */
   compactOnPhone?: boolean;
 }
 
