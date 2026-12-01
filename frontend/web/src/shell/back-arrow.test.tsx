@@ -50,4 +50,12 @@ describe('back arrow', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Voltar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/inicio'));
   });
+
+  it('goes to Início when the first screen came from a redirect', async () => {
+    const { router } = renderRoutes('/avisos');
+    await screen.findByRole('heading', { level: 1, name: 'Notificações' });
+    expect(router.state.location.pathname).toBe('/notificacoes');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/inicio'));
+  });
 });

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useMatches } from 'react-router';
+import { AppHistoryContext, useAppHistory } from '@/shell/app-history';
 
 export interface RouteHandle {
   title?: string;
@@ -13,6 +14,7 @@ const APP_NAME = 'capzzPay';
  * the BFF during a screen stay on that screen.
  */
 export function RootLayout() {
+  const canGoBack = useAppHistory();
   const title = [...useMatches()]
     .reverse()
     .map((match) => (match.handle as RouteHandle | undefined)?.title)
@@ -22,5 +24,9 @@ export function RootLayout() {
     document.title = title ? `${title} · ${APP_NAME}` : APP_NAME;
   }, [title]);
 
-  return <Outlet />;
+  return (
+    <AppHistoryContext.Provider value={canGoBack}>
+      <Outlet />
+    </AppHistoryContext.Provider>
+  );
 }

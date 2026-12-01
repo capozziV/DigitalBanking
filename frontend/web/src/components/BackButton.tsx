@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { useCanGoBack } from '@/shell/app-history';
 
 /**
  * The ← at the top left of every customer screen but Início. By default it goes back in the
@@ -17,12 +18,12 @@ export function BackButton({
   disabled?: boolean;
 }) {
   const navigate = useNavigate();
-  const { key } = useLocation();
+  const canGoBack = useCanGoBack();
   const back = () => {
     if (onBack) onBack();
-    // The first entry of the app's history has the key "default": there is nothing to go back to.
-    else if (key === 'default') void navigate('/inicio');
-    else void navigate(-1);
+    // Nothing of the app's own to go back to (first address, even after a redirect): Início.
+    else if (canGoBack()) void navigate(-1);
+    else void navigate('/inicio');
   };
   return (
     <Button
