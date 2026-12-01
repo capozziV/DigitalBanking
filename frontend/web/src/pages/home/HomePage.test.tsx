@@ -77,14 +77,30 @@ describe('HomePage', () => {
     });
     expect(await screen.findByTestId('balance')).toBeInTheDocument();
     expect(screen.getByText('Olá, Vitor')).toBeInTheDocument();
-    expect(screen.getByTestId('balance')).toHaveTextContent(/^R\$\s6\.820,15$/);
-    expect(screen.getByText(/Conta Gold/)).toBeInTheDocument();
-    expect(screen.getByText(/cheque especial R\$\s2\.000,00/)).toBeInTheDocument();
+    // The balance is the highlight; the available balance (with the overdraft) is a line below.
+    expect(screen.getByText('Saldo', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByTestId('balance')).toHaveTextContent(/^R\$\s4\.820,15$/);
+    expect(screen.getByTestId('available-balance')).toHaveTextContent(
+      /^Conta Gold · Saldo disponível R\$\s6\.820,15$/,
+    );
     expect(screen.getByRole('img', { name: 'Cartão Gold' })).toBeInTheDocument();
     expect(screen.getByText(/R\$\s1\.200,00 de R\$\s5\.000,00/)).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Transferir' })).toHaveAttribute('href', '/transferir');
     expect(screen.getByRole('link', { name: 'Extrato' })).toHaveAttribute('href', '/extrato');
+  });
+
+  it('highlights a negative balance as it is, with the available balance below', async () => {
+    await open();
+    bff.only('/bff/home').respond(200, {
+      account: { ...account, balance: -50000, availableBalance: 150000 },
+      dailyLimit: null,
+      latestEntries: [],
+    });
+    expect(await screen.findByTestId('balance')).toHaveTextContent(/^-R\$\s500,00$/);
+    expect(screen.getByTestId('available-balance')).toHaveTextContent(
+      /Saldo disponível R\$\s1\.500,00$/,
+    );
   });
 
   it('keeps the phone grid inside the screen width (one shrinkable column below desktop)', async () => {

@@ -79,6 +79,22 @@ describe('motion', () => {
     expect(screen.getByText('R$ 12.480,91')).toBeInTheDocument();
   });
 
+  it('is busy while it counts and settles on the amount', () => {
+    vi.useFakeTimers();
+    emulateReducedMotion(false);
+    const { container } = render(<CountUp cents={1_248_091} />);
+    const amount = container.firstElementChild!;
+    expect(amount).toHaveAttribute('aria-busy', 'true');
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(amount).toHaveAttribute('aria-busy', 'false');
+  });
+
+  it('is never busy when motion is reduced', () => {
+    emulateReducedMotion(true);
+    const { container } = render(<CountUp cents={1_248_091} />);
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'false');
+  });
+
   it.each([1_248_091, 1, 29, -8_990, Number.MAX_SAFE_INTEGER])(
     'ends on exactly formatCents(%i)',
     (cents) => {

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { BalanceSummary } from '@/components/BalanceSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -158,9 +159,11 @@ export function AccountPage() {
           <h2 className="mb-2 font-heading text-base font-semibold">Conta</h2>
           {account ? (
             <>
+              <div className="mb-3">
+                <BalanceSummary account={account} />
+              </div>
               <dl className="m-0">
                 <Row label="Tipo">{accountTypeLabel(account.type)}</Row>
-                <Row label="Saldo">{formatCents(account.balance)}</Row>
                 <Row label="Cheque especial">{formatCents(account.overdraftLimit)}</Row>
                 <Row label="Limite diário">{dailyLimit ? formatCents(dailyLimit.limit) : '—'}</Row>
               </dl>

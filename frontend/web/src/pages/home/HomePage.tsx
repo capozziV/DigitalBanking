@@ -4,12 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AccountCard } from '@/design/AccountCard';
 import { GlassPanel } from '@/design/GlassPanel';
-import { CountUp, Reveal } from '@/design/motion';
-import { accountTypeLabel, type AccountType, type DailyLimit } from '@/lib/api-types';
+import { Reveal } from '@/design/motion';
+import { type AccountType, type DailyLimit } from '@/lib/api-types';
 import { bff } from '@/lib/bff-client';
 import { formatCents } from '@/lib/money';
 import { problemMessage } from '@/lib/problem';
 import { loadMe, useSession } from '@/lib/session';
+import { BalanceSummary } from '@/components/BalanceSummary';
 import { EntryList } from '@/components/entries/EntryList';
 import { LoadError } from '@/components/LoadError';
 import { NO_ACCOUNT, useHome } from './use-home';
@@ -74,19 +75,9 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Reveal>
                 <GlassPanel className="flex h-full flex-col p-5">
-                  <span className="text-xs tracking-wide text-muted-foreground uppercase">
-                    Saldo disponível
-                  </span>
-                  <strong
-                    data-testid="balance"
-                    className="mt-1 mb-1 block font-heading text-4xl font-bold tracking-[-0.04em] tabular-nums"
-                  >
-                    <CountUp cents={account.availableBalance} />
-                  </strong>
-                  <span className="mb-5 text-sm text-muted-foreground">
-                    Conta {accountTypeLabel(account.type)} · saldo {formatCents(account.balance)} ·
-                    cheque especial {formatCents(account.overdraftLimit)}
-                  </span>
+                  <div className="mb-5">
+                    <BalanceSummary account={account} />
+                  </div>
                   <div className="mt-auto flex gap-2">
                     <Button asChild className="flex-1">
                       <Link to="/transferir">Transferir</Link>

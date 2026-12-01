@@ -48,8 +48,21 @@ describe('AccountPage', () => {
     expect(screen.getByText('ana@example.com')).toBeInTheDocument();
     expect(screen.getByText('(11) 98765-4321')).toBeInTheDocument();
     expect(screen.getByText('Tipo').closest('div')).toHaveTextContent('Gold');
-    expect(screen.getByText(/^R\$\s2\.000,00$/)).toBeInTheDocument();
+    expect(screen.getByText('Cheque especial').closest('div')).toHaveTextContent(/R\$\s2\.000,00$/);
     expect(screen.getByRole('img', { name: 'Cartão Gold' })).toBeInTheDocument();
+  });
+
+  it('highlights the balance, with the available balance below, as on Início', () => {
+    fakeSession.customer({
+      customer: { name: 'Ana Souza', email: 'ana@example.com', phone: '+5511987654321' },
+      account: { ...goldAccount, balance: -50000, availableBalance: 150000 },
+    });
+    render();
+    expect(screen.getByText('Saldo', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByTestId('balance')).toHaveTextContent(/^-R\$\s500,00$/);
+    expect(screen.getByTestId('available-balance')).toHaveTextContent(
+      /^Conta Gold · Saldo disponível R\$\s1\.500,00$/,
+    );
   });
 
   it('shows the daily limit from /bff/home, in one request', async () => {
