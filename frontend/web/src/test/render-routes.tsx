@@ -21,13 +21,14 @@ await Promise.all([
 /** Renders the app's real route table at `path` and returns the router to inspect navigation. */
 export function renderRoutes(path: string, onNavigate?: (pathname: string) => void) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  // Lazy routes publish more than one state per address (loading, then loaded): report changes only.
-  let last = router.state.location.pathname;
+  // Lazy routes publish more than one state per navigation (loading, then loaded) with the same
+  // location object: report each new location, even one to the same address.
+  let last = router.state.location;
   if (onNavigate) {
     router.subscribe((state) => {
-      if (state.location.pathname === last) return;
-      last = state.location.pathname;
-      onNavigate(last);
+      if (state.location === last) return;
+      last = state.location;
+      onNavigate(last.pathname);
     });
   }
   const client = new QueryClient({
