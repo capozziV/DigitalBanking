@@ -14,6 +14,8 @@ command -v docker >/dev/null || { echo "ERRO: docker ausente (OTEL_CONFIG_CHECK=
 
 image="$(awk '/^  repository:/{r=$2} /^  tag:/{t=$2} END{print r ":" t}' "$here/values.yaml")"
 tmp="$(mktemp -d)"
+# A imagem roda com usuario nao-root (aoc): o diretorio montado precisa de leitura para todos (mktemp -d nasce 700).
+chmod 755 "$tmp"
 name="otel-check-$$"
 port=$((20000 + $$ % 20000))
 fake_pid=""
@@ -41,6 +43,7 @@ for exp in ("  awsemf:\n", "  awscloudwatchlogs:\n"):
     t = t.replace(exp, exp + f"    endpoint: {fake}\n")
 open(dst, "w").write(t)
 PY
+chmod 644 "$tmp/config.yaml"
 
 cat > "$tmp/fake.py" <<'PY'
 import gzip, http.server, sys
@@ -119,10 +122,16 @@ if grep -qF 'jvm.memory.used' "$tmp/fake.log"; then fail "metrica fora do painel
 echo "ok: trace assinado para o xray, EMF com namespace e dimensoes, log em /capzzpay/transfers, filtro derrubou jvm.memory.used"
 
 # Mutante: uma chave invalida na config tem de derrubar o coletor (o teste nao pode passar de primeira por acaso).
+# Tem de falhar pela configuracao, nao por permissao de leitura do volume.
 sed 's/check_interval: 1s/check_interval_invalida: 1s/' "$tmp/config.yaml" > "$tmp/bad.yaml"
 mkdir "$tmp/bad" && mv "$tmp/bad.yaml" "$tmp/bad/config.yaml"
-if docker run --rm -v "$tmp/bad:/c:ro" -e AWS_ACCESS_KEY_ID=t -e AWS_SECRET_ACCESS_KEY=t "$image" --config=file:/c/config.yaml >/dev/null 2>&1; then
+chmod 755 "$tmp/bad"; chmod 644 "$tmp/bad/config.yaml"
+if bad_out="$(docker run --rm -v "$tmp/bad:/c:ro" -e AWS_ACCESS_KEY_ID=t -e AWS_SECRET_ACCESS_KEY=t "$image" --config=file:/c/config.yaml 2>&1)"; then
   fail "configuracao invalida foi aceita"
 fi
+if grep -qi 'permission denied' <<<"$bad_out"; then
+  fail "config invalida falhou por permissao de leitura, nao pela configuracao"
+fi
+grep -q 'check_interval_invalida' <<<"$bad_out" || fail "config invalida falhou por outro motivo: $(grep -v attn <<<"$bad_out" | tail -3)"
 echo "ok: configuracao invalida recusada"
 echo "check-config do coletor: ok"
