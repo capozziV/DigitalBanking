@@ -11,6 +11,8 @@ dependencies {
     api(platform(libs.aws.sdk.bom))
     api(libs.aws.sdk.sns)
     implementation("org.slf4j:slf4j-api")
+    // The publish span of each event, child of the traceparent the outbox writer recorded.
+    api("io.opentelemetry:opentelemetry-api")
     implementation("org.springframework.boot:spring-boot-starter")
     // The admin endpoint of the relay (OutboxAdminController): services already run Spring MVC and springdoc.
     implementation("org.springframework:spring-web")
@@ -20,6 +22,7 @@ dependencies {
 
     testImplementation("tools.jackson.core:jackson-databind")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("io.opentelemetry:opentelemetry-sdk-testing")
 
     integrationTestImplementation(libs.testcontainers.postgresql)
     integrationTestImplementation(libs.testcontainers.junit.jupiter)

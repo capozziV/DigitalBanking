@@ -149,6 +149,7 @@ class JdbcOutboxStoreIntegrationTest {
         } finally {
             MDC.clear()
         }
+        jdbcClient.sql("update outbox set trace_parent = :traceParent").param("traceParent", TRACE_PARENT).update()
         val row = jdbcClient.sql("select position, event_id from outbox").query().singleRow()
 
         val event = store.asLeader(LOCK_KEY) { store.fetchPending(10) }!!.single()
@@ -162,6 +163,14 @@ class JdbcOutboxStoreIntegrationTest {
         assertThat(event.correlationId).isEqualTo("corr-9")
         assertThat(event.occurredAt).isEqualTo(now)
         assertThat(event.attempts).isZero()
+        assertThat(event.traceParent).isEqualTo(TRACE_PARENT)
+    }
+
+    @Test
+    fun `fetchPending reads a null trace_parent as null`() {
+        write("acc-1")
+
+        assertThat(store.asLeader(LOCK_KEY) { store.fetchPending(10) }!!.single().traceParent).isNull()
     }
 
     @Test
@@ -502,6 +511,7 @@ class JdbcOutboxStoreIntegrationTest {
     companion object {
         private const val LOCK_KEY = 4_242L
         private const val STUCK_AFTER = 3
+        private const val TRACE_PARENT = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
         private val LOCK_TIMEOUT: Duration = Duration.ofSeconds(10)
 
         @Container

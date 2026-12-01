@@ -9,6 +9,8 @@ import io.github.capozziv.digitalbanking.outbox.relay.OutboxStore
 import io.github.capozziv.digitalbanking.outbox.relay.SnsEventPublisher
 import io.github.capozziv.digitalbanking.outbox.relay.web.OutboxAdminController
 import io.micrometer.core.instrument.MeterRegistry
+import io.opentelemetry.api.OpenTelemetry
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
 import org.springframework.boot.context.properties.bind.Bindable
 import org.springframework.boot.context.properties.bind.Binder
@@ -122,6 +124,7 @@ abstract class OutboxRelayConfigurationSupport(
     @Bean
     fun outboxMetrics(registry: MeterRegistry) = OutboxMetrics(registry)
 
+    /** The publish spans go through the service's OpenTelemetry SDK (Spring Boot's), or nowhere without one. */
     @Bean
     fun outboxRelay(
         store: OutboxStore,
@@ -129,7 +132,15 @@ abstract class OutboxRelayConfigurationSupport(
         settings: OutboxRelaySettings,
         clock: Clock,
         metrics: OutboxMetrics,
-    ) = OutboxRelay(store, publisher, settings, clock, metrics)
+        openTelemetry: ObjectProvider<OpenTelemetry>,
+    ) = OutboxRelay(
+        store,
+        publisher,
+        settings,
+        clock,
+        metrics,
+        openTelemetry.getIfAvailable { OpenTelemetry.noop() }.getTracer(OutboxRelay.INSTRUMENTATION_SCOPE),
+    )
 
     /** In a servlet web application, routes under `/admin/outbox/`: lists the stuck events and discards one by hand (see [OutboxAdminController]). */
     @Bean

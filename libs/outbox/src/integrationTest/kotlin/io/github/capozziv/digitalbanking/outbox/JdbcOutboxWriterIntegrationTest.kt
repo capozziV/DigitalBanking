@@ -1,5 +1,6 @@
 package io.github.capozziv.digitalbanking.outbox
 
+import io.opentelemetry.sdk.trace.SdkTracerProvider
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -74,6 +75,28 @@ class JdbcOutboxWriterIntegrationTest {
         assertThat(
             jdbcClient.sql("select correlation_id from outbox").query().singleRow()["correlation_id"],
         ).isNull()
+    }
+
+    @Test
+    fun `write stores the traceparent of the current span`() {
+        val tracer = SdkTracerProvider.builder().build().get("test")
+        val span = tracer.spanBuilder("request").startSpan()
+
+        span.makeCurrent().use {
+            writer.write(OutboxMessage("AccountOpened", 1, "acc-1", """{"accountId":"acc-1"}"""))
+        }
+        span.end()
+
+        val context = span.spanContext
+        assertThat(jdbcClient.sql("select trace_parent from outbox").query(String::class.java).single())
+            .isEqualTo("00-${context.traceId}-${context.spanId}-${context.traceFlags.asHex()}")
+    }
+
+    @Test
+    fun `write stores null trace_parent without a current span`() {
+        writer.write(OutboxMessage("AccountOpened", 1, "acc-1", """{"accountId":"acc-1"}"""))
+
+        assertThat(jdbcClient.sql("select trace_parent from outbox").query().singleRow()["trace_parent"]).isNull()
     }
 
     @Test

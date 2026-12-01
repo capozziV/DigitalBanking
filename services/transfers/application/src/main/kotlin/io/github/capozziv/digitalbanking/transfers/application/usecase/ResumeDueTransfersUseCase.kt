@@ -1,6 +1,7 @@
 package io.github.capozziv.digitalbanking.transfers.application.usecase
 
 import io.github.capozziv.digitalbanking.transfers.application.port.CorrelationContext
+import io.github.capozziv.digitalbanking.transfers.application.port.SagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import java.time.Clock
 import java.util.UUID
@@ -11,7 +12,8 @@ import java.util.UUID
  * Each run takes the lease under a fresh owner from [newOwner]: `tryAcquireLease` is reentrant for the same owner, so
  * a fixed owner would let a tick take over a lease that an earlier, still running run of the same process holds.
  * Each saga runs under the transfer's own correlation ID, so its logs, its calls to `accounts` and its events carry
- * the ID of the request that created it. An exception in one transfer is logged and the batch goes on.
+ * the ID of the request that created it, and in the trace of that request ([SagaTracing.resume] with the stored
+ * `traceParent`; a new trace when there is none). An exception in one transfer is logged and the batch goes on.
  */
 class ResumeDueTransfersUseCase(
     private val transfers: TransferRepository,
@@ -19,6 +21,7 @@ class ResumeDueTransfersUseCase(
     private val settings: SagaSettings,
     private val clock: Clock,
     private val correlation: CorrelationContext,
+    private val tracing: SagaTracing,
     private val newOwner: () -> String,
 ) {
     /**
@@ -45,8 +48,12 @@ class ResumeDueTransfersUseCase(
     private fun resume(transferId: UUID): Outcome {
         var correlationId: String? = null
         return try {
-            correlationId = transfers.findById(transferId)?.correlationId
-            val ran = correlation.withCorrelationId(correlationId) { runSaga.execute(transferId, newOwner()) }
+            val transfer = transfers.findById(transferId)
+            correlationId = transfer?.correlationId
+            val ran =
+                correlation.withCorrelationId(correlationId) {
+                    tracing.resume(transfer?.traceParent, transferId, { it?.status }) { runSaga.execute(transferId, newOwner()) }
+                }
             if (ran != null) Outcome.TAKEN else Outcome.SKIPPED
         } catch (error: Exception) {
             if (error.causedByInterruption()) {

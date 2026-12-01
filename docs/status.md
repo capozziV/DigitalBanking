@@ -2,10 +2,10 @@
 
 > Resumo do projeto, atualizado pela coordenadora ao fim de cada tarefa. Tasks, débito técnico, decisões pendentes e tarefas do usuário ficam no board.
 
-**Última atualização:** 2026-11-23
+**Última atualização:** 2026-12-01
 **Board:** [Digital Banking no GitHub Projects](https://github.com/users/capozziV/projects/2)
 **Fase atual:** etapas 0 a 9 na `main`. Em 2026-11-23 entraram: DynamoDB Local com volume (#234, PR #248, ADR 0027), com o extrato da stack local `capzzpay` recuperado pelo outbox; retentativa de ~1 hora antes da DLQ do extrato (#239, PR #251); débitos #222/#238 (PR #243), #223 (PR #245) e #152 (PR #249). Minor novos em Ready: #244, #246, #247, #250.
-**Próximo passo:** escolher com o usuário entre os débitos em Ready (#225, #230, #236 e os Minor #244, #246, #247, #250), a etapa 10 de observabilidade (#202, proposta) e a subida real na AWS (#182), que depende das tarefas do usuário #219 e #224.
+**Próximo passo:** etapa 10 de observabilidade (#202) completa na branch `etapa-10` (Tasks 1–8 e correções da revisão final juntadas; build completo de 1721 testes verde na revisão final), no PR #276 para a `main`. Em 2026-12-01 o usuário decidiu não pôr `transfer.id` nos spans de consumo (desvio 6 da §11 da spec e ADR 0028); o CI do PR estava vermelho em `lint` (shellcheck) e `helm` (permissão do `check-config.sh` do coletor), com correção do Rafael em `etapa-10-ci`. Falta: juntar a correção, CI verde, revisão da Beatriz e merge. Depois do merge: migrar a stack `capzzpay` com backup e sessão de teste com o usuário (plano, seção "Depois do merge"). A etapa 11 (#261, no Backlog) começa só quando o usuário mandar. Seguem os débitos em Ready, o #275 novo e a subida real na AWS (#182, depende de #219 e #224).
 
 ## Handoff da etapa 9 (2026-11-22)
 O checkout principal está na `main` 132 commits atrás e com um `docs/status.md` antigo: vale este arquivo, no worktree da etapa. Há mudanças não commitadas no checkout principal (memória de agentes, grafo) e em cerca de 35 worktrees: não descarte sem olhar.
@@ -74,7 +74,7 @@ Guia completo, para macOS (zsh) e Linux: [`docs/rodando-localmente.md`](rodando-
 ## Convenções que já custaram caro
 - Agentes em worktree (`.claude/worktrees/`, fora do git) não regeneram nem commitam `graphify-out/`; a coordenadora regenera o grafo depois de juntar as branches.
 - Teste que "passa de primeira" não prova nada: a revisão roda o mutante (desliga a regra) e o teste tem de ficar vermelho. Na etapa 3, o teste de 20 entregas passava sem a deduplicação.
-- LocalStack iniciado logo depois de outros pode passar de 60 s para ficar pronto; o apoio de testes usa 3 min de prazo e imprime os logs do contêiner.
+- LocalStack iniciado logo depois de outros pode passar de 60 s para ficar pronto; o apoio de testes usa 3 min de prazo (o e2e, com 8 scripts de init, usa 5 min mais 2 min para os scripts) e imprime os logs do contêiner.
 - Healthchecks e curls dentro de contêineres usam `127.0.0.1`, nunca `localhost`: no runner do GitHub, `localhost` resolve para IPv6 e o nginx escuta só em IPv4 (sem `listen [::]:80`, que derruba o nginx em máquinas sem IPv6).
 - Script novo em `infra/local/localstack/ready.d` quebra os testes de integração de outros serviços que montam a pasta inteira (na etapa 4, o `04-statement.sh` exigiu DynamoDB no LocalStack do `accounts` e do `transfers`): rode o `./gradlew build` completo ao mexer ali.
 - Toda tabela nova do `accounts` precisa de `grant` próprio para o `accounts_app` (sem `ALTER DEFAULT PRIVILEGES`).

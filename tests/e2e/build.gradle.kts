@@ -15,6 +15,8 @@ dependencies {
     integrationTestImplementation(libs.testcontainers.junit.jupiter)
     integrationTestImplementation(libs.postgresql)
     integrationTestImplementation("tools.jackson.core:jackson-databind")
+    // Backend for the SLF4J output of Testcontainers, so a container that does not start leaves its log in the report.
+    integrationTestRuntimeOnly("ch.qos.logback:logback-classic")
 }
 
 // The jars and the init scripts reach the tests as system properties. The jars come from the output of each service's
@@ -89,9 +91,11 @@ val statementBootJar = project(":services:statement:bootstrap").tasks.named<Boot
 val customerBootJar = project(":services:customer:bootstrap").tasks.named<BootJar>("bootJar")
 
 tasks.named<Test>("integrationTest") {
-    // Five service processes, the token mock and their restarts: the suite takes ~14 min in a full build, so 20 min
-    // leaves room on a loaded machine, and a stuck process still never hangs the build (the CI job allows 30 min).
-    timeout = Duration.ofMinutes(20)
+    // Each class starts its own environment (LocalStack, PostgreSQL, Redis, DynamoDB Local, the token mock and five
+    // service processes): measured 14 min on an idle Mac (2026-11-30; the saga class alone 4 min 13 s) and over 20 min
+    // when other builds share the machine. 30 min is about twice the idle time, so a stuck process still never hangs
+    // the build (the CI job allows 45 min, with the five jars).
+    timeout = Duration.ofMinutes(30)
     jvmArgumentProviders.add(
         objects.newInstance<EndToEndInputs>().apply {
             val root = rootProject.layout.projectDirectory

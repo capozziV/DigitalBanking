@@ -2,6 +2,14 @@ package io.github.capozziv.digitalbanking.outbox.relay
 
 import io.github.capozziv.digitalbanking.outbox.OutboxEventEnvelope
 import io.github.capozziv.digitalbanking.outbox.PendingEvent
+import io.opentelemetry.api.OpenTelemetry
+import io.opentelemetry.api.trace.Span
+import io.opentelemetry.api.trace.SpanKind
+import io.opentelemetry.api.trace.StatusCode
+import io.opentelemetry.api.trace.Tracer
+import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator
+import io.opentelemetry.context.Context
+import io.opentelemetry.context.propagation.TextMapGetter
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
 import java.time.Clock
@@ -13,6 +21,11 @@ import java.time.Instant
  * event blocks the later events of its aggregate until the next cycle, while other aggregates go on.
  * A failed event is retried after an exponential backoff (see [OutboxRelaySettings.retryBackoff]), so a broker
  * outage does not turn every cycle into a retry and a log line. A cycle stops publishing after [OutboxRelaySettings.maxCycleDuration]; the rest waits for the next one.
+ *
+ * Each publication is a producer span `outbox publish <eventType>`, child of the `traceparent` the writer recorded
+ * with the event, so the event joins the trace of the request that wrote it. The message carries the `traceparent` of
+ * that span. An event without a valid `traceparent` (written before tracing, or malformed) is published all the same,
+ * in a new trace. The default [tracer] is a no-op: the message then carries the recorded `traceparent` unchanged.
  */
 class OutboxRelay(
     private val store: OutboxStore,
@@ -20,6 +33,7 @@ class OutboxRelay(
     private val settings: OutboxRelaySettings,
     private val clock: Clock,
     private val metrics: OutboxMetrics,
+    private val tracer: Tracer = OpenTelemetry.noop().getTracer(INSTRUMENTATION_SCOPE),
 ) {
     /** Instant before which a failed event (by position) is not retried. */
     private val retryNotBefore = mutableMapOf<Long, Instant>()
@@ -58,18 +72,71 @@ class OutboxRelay(
 
     /** A broker failure is recorded on the event; a database failure propagates and rolls the cycle back. */
     private fun publish(event: PendingEvent): Boolean {
+        val span = startPublishSpan(event)
         try {
-            publisher.publish(event)
+            span.makeCurrent().use {
+                try {
+                    publisher.publish(event.copy(traceParent = traceParentOf(span) ?: event.traceParent))
+                } catch (e: Exception) {
+                    span.recordException(e)
+                    span.setStatus(StatusCode.ERROR)
+                    store.markFailed(event.position, describe(e))
+                    metrics.recordPublishFailure()
+                    logFailure(event, e)
+                    retryNotBefore[event.position] = clock.instant().plus(backoff(event.attempts + 1))
+                    return false
+                }
+                store.markPublished(event.position, clock.instant())
+                retryNotBefore.remove(event.position)
+                return true
+            }
         } catch (e: Exception) {
-            store.markFailed(event.position, describe(e))
-            metrics.recordPublishFailure()
-            logFailure(event, e)
-            retryNotBefore[event.position] = clock.instant().plus(backoff(event.attempts + 1))
-            return false
+            span.recordException(e)
+            span.setStatus(StatusCode.ERROR)
+            throw e
+        } finally {
+            span.end()
         }
-        store.markPublished(event.position, clock.instant())
-        retryNotBefore.remove(event.position)
-        return true
+    }
+
+    private fun startPublishSpan(event: PendingEvent): Span {
+        val builder =
+            tracer
+                .spanBuilder("outbox publish ${event.eventType}")
+                .setParent(parentContextOf(event.traceParent))
+                .setSpanKind(SpanKind.PRODUCER)
+                .setAttribute(EVENT_ID_ATTRIBUTE, event.eventId.toString())
+                .setAttribute(EVENT_TYPE_ATTRIBUTE, event.eventType)
+        event.correlationId?.let { builder.setAttribute(CORRELATION_ID_ATTRIBUTE, it) }
+        return builder.startSpan()
+    }
+
+    /**
+     * The context of the recorded `traceparent`, or the root context (a new trace) when it is missing or malformed.
+     * Never the current context: a scheduler span around the cycle is not the event's trace.
+     */
+    private fun parentContextOf(traceParent: String?): Context {
+        if (traceParent.isNullOrBlank()) return Context.root()
+        return runCatching { propagator.extract(Context.root(), traceParent, TraceParentGetter) }.getOrElse { Context.root() }
+    }
+
+    /** The `traceparent` of [span], or null when it has no valid context. */
+    private fun traceParentOf(span: Span): String? {
+        var traceParent: String? = null
+        propagator.inject(Context.root().with(span), null) { _, key, value ->
+            if (key == OutboxEventEnvelope.TRACE_PARENT_KEY) traceParent = value
+        }
+        return traceParent
+    }
+
+    /** Reads a single `traceparent` value as the whole carrier. */
+    private object TraceParentGetter : TextMapGetter<String> {
+        override fun keys(carrier: String): Iterable<String> = listOf(OutboxEventEnvelope.TRACE_PARENT_KEY)
+
+        override fun get(
+            carrier: String?,
+            key: String,
+        ): String? = if (key == OutboxEventEnvelope.TRACE_PARENT_KEY) carrier else null
     }
 
     private fun isInBackoff(event: PendingEvent): Boolean {
@@ -121,9 +188,16 @@ class OutboxRelay(
         }
     }
 
-    private companion object {
-        val log = LoggerFactory.getLogger(OutboxRelay::class.java)
-        const val MAX_ERROR_LENGTH = 2000
-        const val MAX_DOUBLINGS = 20
+    companion object {
+        private val log = LoggerFactory.getLogger(OutboxRelay::class.java)
+        private val propagator: W3CTraceContextPropagator = W3CTraceContextPropagator.getInstance()
+
+        /** Instrumentation scope of the publish spans. */
+        const val INSTRUMENTATION_SCOPE = "io.github.capozziv.digitalbanking.outbox-relay"
+        private const val EVENT_ID_ATTRIBUTE = "event.id"
+        private const val EVENT_TYPE_ATTRIBUTE = "event.type"
+        private const val CORRELATION_ID_ATTRIBUTE = "correlation.id"
+        private const val MAX_ERROR_LENGTH = 2000
+        private const val MAX_DOUBLINGS = 20
     }
 }

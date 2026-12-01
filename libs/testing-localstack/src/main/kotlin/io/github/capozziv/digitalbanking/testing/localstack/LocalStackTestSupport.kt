@@ -56,12 +56,13 @@ object LocalStackTestSupport {
     fun container(
         services: List<String>,
         environment: Map<String, String> = System.getenv(),
+        startupTimeout: Duration = STARTUP_TIMEOUT,
     ): LocalStackContainer {
         val container =
             LocalStackContainer(DockerImageName.parse(IMAGE))
                 .withServices(*services.toTypedArray())
                 .withEnv(AUTH_TOKEN_VARIABLE, authToken(environment))
-                .withStartupTimeout(STARTUP_TIMEOUT)
+                .withStartupTimeout(startupTimeout)
                 // Container output goes to the test log, so a startup timeout leaves evidence in the report.
                 .withLogConsumer(Slf4jLogConsumer(containerLog).withPrefix("localstack"))
         val proxy = environment[HTTPS_PROXY_VARIABLE]?.takeIf { it.isNotBlank() } ?: return container

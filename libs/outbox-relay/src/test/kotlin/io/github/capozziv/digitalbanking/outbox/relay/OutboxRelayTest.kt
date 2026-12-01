@@ -7,6 +7,12 @@ import ch.qos.logback.core.read.ListAppender
 import io.github.capozziv.digitalbanking.outbox.OutboxEventEnvelope
 import io.github.capozziv.digitalbanking.outbox.PendingEvent
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import io.opentelemetry.api.common.AttributeKey
+import io.opentelemetry.api.trace.SpanKind
+import io.opentelemetry.api.trace.StatusCode
+import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
+import io.opentelemetry.sdk.trace.SdkTracerProvider
+import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
@@ -274,6 +280,119 @@ class OutboxRelayTest {
         assertThat(registry.get("outbox.relay.cycles").counter().count()).isEqualTo(2.0)
     }
 
+    @Test
+    fun `publish span is a child of the event trace parent`() {
+        val spans = InMemorySpanExporter.create()
+        val relay = tracedRelay(spans)
+        store.add(event(1, "A", correlationId = "corr-1", traceParent = "00-$REQUEST_TRACE_ID-$REQUEST_SPAN_ID-01"))
+
+        relay.runCycle()
+
+        val span = spans.finishedSpanItems.single()
+        assertThat(span.name).isEqualTo("outbox publish LedgerEntryRecorded")
+        assertThat(span.kind).isEqualTo(SpanKind.PRODUCER)
+        assertThat(span.traceId).isEqualTo(REQUEST_TRACE_ID)
+        assertThat(span.parentSpanId).isEqualTo(REQUEST_SPAN_ID)
+        assertThat(span.attributes.get(AttributeKey.stringKey("event.id"))).isEqualTo(eventId(1).toString())
+        assertThat(span.attributes.get(AttributeKey.stringKey("event.type"))).isEqualTo("LedgerEntryRecorded")
+        assertThat(span.attributes.get(AttributeKey.stringKey("correlation.id"))).isEqualTo("corr-1")
+        assertThat(publisher.published.single().traceParent)
+            .`as`("the message carries the publish span, so the consumer span is its child")
+            .isEqualTo("00-$REQUEST_TRACE_ID-${span.spanId}-01")
+        assertThat(store.publishedAt.keys).containsExactly(1L)
+    }
+
+    @Test
+    fun `malformed trace parent starts a new trace and still publishes`() {
+        val spans = InMemorySpanExporter.create()
+        val relay = tracedRelay(spans)
+        store.add(event(1, "A", traceParent = "00-not-a-trace-context"), event(2, "B", traceParent = "garbage"))
+
+        relay.runCycle()
+
+        assertThat(store.publishedAt.keys).containsExactly(1L, 2L)
+        val finished = spans.finishedSpanItems
+        assertThat(finished).hasSize(2)
+        assertThat(finished).allSatisfy {
+            assertThat(it.parentSpanContext.isValid).isFalse()
+            assertThat(it.spanContext.isValid).isTrue()
+        }
+        assertThat(finished.map { it.traceId }).doesNotHaveDuplicates()
+        assertThat(publisher.published.map { it.traceParent })
+            .containsExactlyElementsOf(finished.map { "00-${it.traceId}-${it.spanId}-${it.spanContext.traceFlags.asHex()}" })
+    }
+
+    @Test
+    fun `event without trace parent is published in a new trace`() {
+        val spans = InMemorySpanExporter.create()
+        val relay = tracedRelay(spans)
+        store.add(event(1, "A", traceParent = null))
+
+        relay.runCycle()
+
+        val span = spans.finishedSpanItems.single()
+        assertThat(span.parentSpanContext.isValid).isFalse()
+        assertThat(publisher.published.single().traceParent).startsWith("00-${span.traceId}-${span.spanId}-")
+    }
+
+    @Test
+    fun `publish span is never a child of the span running the cycle`() {
+        val spans = InMemorySpanExporter.create()
+        val tracerProvider = SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(spans)).build()
+        val relay = OutboxRelay(store, publisher, settings, clock, OutboxMetrics(registry), tracerProvider.get("test"))
+        val scheduler = tracerProvider.get("test").spanBuilder("scheduler").startSpan()
+        store.add(
+            event(1, "A", traceParent = null),
+            event(2, "B", traceParent = "garbage"),
+            event(3, "C", traceParent = "00-$REQUEST_TRACE_ID-$REQUEST_SPAN_ID-01"),
+        )
+
+        try {
+            scheduler.makeCurrent().use { relay.runCycle() }
+        } finally {
+            scheduler.end()
+        }
+
+        val published = spans.finishedSpanItems.filter { it.name.startsWith("outbox publish") }
+        assertThat(published).hasSize(3)
+        assertThat(published.map { it.traceId }).doesNotContain(scheduler.spanContext.traceId)
+        assertThat(published.map { it.parentSpanId }).doesNotContain(scheduler.spanContext.spanId)
+        assertThat(published.filter { it.traceId == REQUEST_TRACE_ID }.map { it.parentSpanId }).containsExactly(REQUEST_SPAN_ID)
+    }
+
+    @Test
+    fun `a failure of the database after publishing ends the span with an error status`() {
+        val spans = InMemorySpanExporter.create()
+        val relay = tracedRelay(spans)
+        store.add(event(1, "A", traceParent = "00-$REQUEST_TRACE_ID-$REQUEST_SPAN_ID-01"))
+        store.failMarkPublished = true
+
+        assertThatThrownBy { relay.runCycle() }.isInstanceOf(IllegalStateException::class.java)
+
+        val span = spans.finishedSpanItems.single()
+        assertThat(span.status.statusCode).isEqualTo(StatusCode.ERROR)
+        assertThat(span.events.map { it.name }).contains("exception")
+    }
+
+    @Test
+    fun `a failed publish ends its span with an error status`() {
+        val spans = InMemorySpanExporter.create()
+        val relay = tracedRelay(spans)
+        store.add(event(1, "A", traceParent = "00-$REQUEST_TRACE_ID-$REQUEST_SPAN_ID-01"))
+        publisher.failOn(1)
+
+        relay.runCycle()
+
+        val span = spans.finishedSpanItems.single()
+        assertThat(span.status.statusCode).isEqualTo(StatusCode.ERROR)
+        assertThat(span.events.map { it.name }).contains("exception")
+    }
+
+    private fun tracedRelay(spans: InMemorySpanExporter): OutboxRelay {
+        val tracerProvider = SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(spans)).build()
+        return OutboxRelay(store, publisher, settings, clock, OutboxMetrics(registry), tracerProvider.get("test"))
+    }
+
     private fun relay(settings: OutboxRelaySettings) = OutboxRelay(store, publisher, settings, clock, OutboxMetrics(registry))
 
     private fun eventId(position: Long) = UUID(0, position)
@@ -283,6 +402,7 @@ class OutboxRelayTest {
         aggregateId: String,
         attempts: Int = 0,
         correlationId: String? = null,
+        traceParent: String? = null,
     ) = PendingEvent(
         position = position,
         eventId = eventId(position),
@@ -293,7 +413,13 @@ class OutboxRelayTest {
         correlationId = correlationId,
         occurredAt = now.minusSeconds(10),
         attempts = attempts,
+        traceParent = traceParent,
     )
+
+    private companion object {
+        const val REQUEST_TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736"
+        const val REQUEST_SPAN_ID = "00f067aa0ba902b7"
+    }
 
     private class MutableClock(
         private var instant: Instant,
