@@ -1,14 +1,14 @@
 import { Bell } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { cn } from 'cn';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { unreadBadge } from '@/shell/nav-items';
 import { bff } from '@/lib/bff-client';
 import type { NotificationDTO, NotificationPageDTO } from '@/lib/api-types';
 import { refreshUnread, useSession } from '@/lib/session';
-import { LoadNotice } from '@/pages/notifications/LoadNotice';
-import { NotificationList } from '@/pages/notifications/NotificationList';
+import { LoadNotice } from '@/components/notifications/LoadNotice';
+import { NotificationList } from '@/components/notifications/NotificationList';
 
 /** Distance from the end of the list, in px, at which the next page is fetched. */
 const LOAD_MORE_THRESHOLD = 24;
@@ -26,6 +26,13 @@ export function NotificationBell({
 }) {
   const { unreadCount } = useSession();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [openedAt, setOpenedAt] = useState(pathname);
+  // Any route change closes the panel (tab bar, side nav, back button), not only "Ver todas".
+  if (openedAt !== pathname) {
+    setOpenedAt(pathname);
+    if (open) setOpen(false);
+  }
   const label = unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : 'Notificações';
 
   return (
@@ -144,8 +151,13 @@ function RecentNotifications({ onNavigate }: { onNavigate: () => void }) {
       {loaded ? (
         <div
           data-testid="notification-scroll"
+          role="region"
+          aria-label="Notificações recentes"
+          // A scrolling region must be reachable by keyboard to scroll it (axe scrollable-region-focusable).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
           onScroll={onScroll}
-          className="max-h-80 overflow-y-auto overscroll-contain"
+          className="max-h-80 overflow-y-auto overscroll-contain rounded-lg focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {items.length > 0 ? (
             <NotificationList items={items} compact />

@@ -134,7 +134,7 @@ const fail = (post: Post, error: unknown = new BffError(503, null)) =>
   act(async () => post.reply.reject(error));
 
 const backToPhone = async () => {
-  await user().click(screen.getByRole('button', { name: 'Voltar para Destinatário' }));
+  await user().click(screen.getByRole('button', { name: 'Voltar para 1. Destinatário' }));
   await screen.findByLabelText('Celular do destinatário');
 };
 
@@ -225,7 +225,7 @@ describe('ConfirmStep', () => {
     await reachConfirmation();
     const post = await confirm();
     expect(screen.getByRole('button', { name: 'Voltar' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Voltar para Valor' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Voltar para 2. Valor' })).toBeDisabled();
     await fail(post);
     expect(screen.getByRole('button', { name: 'Voltar' })).toBeEnabled();
     await user().click(screen.getByRole('button', { name: 'Voltar' }));
@@ -274,11 +274,20 @@ describe('ConfirmStep', () => {
 describe('steps bar', () => {
   it('goes back keeping the phone and the amount, and never forward', async () => {
     await reachConfirmation();
-    expect(screen.queryByRole('button', { name: 'Voltar para Confirmar' })).toBeNull();
-    await user().click(screen.getByRole('button', { name: 'Voltar para Valor' }));
+    expect(screen.queryByRole('button', { name: /^Voltar para 3\. Confirmar$/ })).toBeNull();
+    await user().click(screen.getByRole('button', { name: 'Voltar para 2. Valor' }));
     expect(screen.getByRole('status', { name: 'Valor' })).toHaveTextContent('R$ 25,00');
-    await user().click(screen.getByRole('button', { name: 'Voltar para Destinatário' }));
+    await user().click(screen.getByRole('button', { name: 'Voltar para 1. Destinatário' }));
     expect(screen.getByLabelText('Celular do destinatário')).toHaveValue('(11) 98765-4321');
+  });
+
+  it('names each done step with its visible label, so voice control finds it', async () => {
+    await reachConfirmation();
+    for (const label of ['1. Destinatário', '2. Valor']) {
+      const button = screen.getByRole('button', { name: new RegExp(`^Voltar para ${label}$`) });
+      expect(button).toHaveTextContent(label);
+      expect(button).not.toHaveAttribute('aria-label');
+    }
   });
 });
 

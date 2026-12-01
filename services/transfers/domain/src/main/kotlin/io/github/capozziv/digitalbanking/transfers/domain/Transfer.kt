@@ -28,6 +28,11 @@ data class Transfer(
      * customer (or an admin) sees the transfer. Null for transfers requested before stage 7: those only an admin sees.
      */
     val sourceCustomerId: UUID? = null,
+    /**
+     * W3C `traceparent` of the request that created the transfer, so the saga resumed later by the scheduler joins the
+     * same trace. Opaque here; null for transfers requested before it was stored, or outside any trace.
+     */
+    val traceParent: String? = null,
 ) {
     val status: TransferStatus get() = step.status
 
@@ -174,6 +179,7 @@ data class Transfer(
             correlationId: String?,
             now: Instant,
             deadlineAfter: Duration,
+            traceParent: String? = null,
         ): Transfer {
             require(sourceAccountId != destinationAccountId) { "source and destination accounts must differ" }
             require(deadlineAfter.isPositive) { "deadlineAfter must be positive, was $deadlineAfter" }
@@ -194,6 +200,7 @@ data class Transfer(
                 limitDay = DailyLimitDay.of(now),
                 limitReserved = false,
                 sourceCustomerId = sourceCustomerId,
+                traceParent = traceParent,
             )
         }
     }

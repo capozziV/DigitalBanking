@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { getSnapshot, reload } from '@/lib/session';
-import { AuthHeading, AuthLayout, SUBMIT_CLASS } from '@/pages/sign-in/AuthLayout';
+import { AuthHeading, AuthLayout, SUBMIT_CLASS } from '@/components/auth/AuthLayout';
 
 /** Where the guards send a session that could not be loaded. It has no guard, so it cannot loop. */
 export function UnavailablePage() {

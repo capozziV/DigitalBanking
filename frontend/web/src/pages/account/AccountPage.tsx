@@ -117,13 +117,15 @@ export function AccountPage() {
                   autoComplete="off"
                   placeholder="(11) 98765-4321"
                   value={phone}
+                  aria-invalid={phoneTouched && !phoneValid ? true : undefined}
+                  aria-describedby={phoneTouched && !phoneValid ? 'new-phone-error' : undefined}
                   onChange={(event) => {
                     setPhone(formatPhone(event.target.value));
                     setPhoneTouched(true);
                   }}
                 />
                 {phoneTouched && !phoneValid ? (
-                  <p className="text-sm text-negative">
+                  <p id="new-phone-error" className="text-sm text-negative">
                     Informe um celular com DDD, como (11) 98765-4321.
                   </p>
                 ) : null}

@@ -20,7 +20,7 @@ Escolhemos o Node 24 (já instalado no ambiente) e não o 26: ambos são LTS e a
 - Design: skill Impeccable (`PRODUCT.md` e `DESIGN.md` em `web/`); o CI roda `impeccable detect` e falha com achados.
 - Teste de unidade do `bff`: Vitest com SWC (`unplugin-swc`) para emitir os metadados dos decorators do Nest; HTTP com `supertest`.
 - Lint: ESLint (flat config na raiz, `typescript-eslint`, `react-hooks` e `jsx-a11y`) e Prettier (`npm run format` formata).
-- E2E: Playwright (Chromium). Sem `BASE_URL`, sobe o servidor do Vite (`npm run dev -w web`); com `BASE_URL`, testa a pilha indicada. Os specs em `e2e/tests/` rodam contra a pilha real (nginx, BFF, cinco serviços; sem `page.route`), cada um com e-mail e telefone próprios; o usuário de demonstração vem do `infra/local/seed.sh` (rode o seed antes). No CI, o job `frontend-e2e` sobe o perfil `apps` do compose com as imagens do job `images`, roda o seed e o Playwright com `BASE_URL=http://127.0.0.1`; o relatório e os traces saem como artefato `playwright-report` em falha.
+- E2E: Playwright (Chromium). Sem `BASE_URL`, compila o `web` e o serve com o `vite preview` em `127.0.0.1:4200` (com `/bff` repassado ao BFF em `127.0.0.1:3000`); com `BASE_URL`, testa a pilha indicada. Os specs em `e2e/tests/` rodam contra a pilha real (nginx, BFF, cinco serviços; sem `page.route`), cada um com e-mail e telefone próprios; o usuário de demonstração vem do `infra/local/seed.sh` (rode o seed antes). No CI, o job `frontend-e2e` sobe o perfil `apps` do compose com as imagens do job `images`, roda o seed e o Playwright com `BASE_URL=http://127.0.0.1`; o relatório e os traces saem como artefato `playwright-report` em falha.
 
 ## Tema
 

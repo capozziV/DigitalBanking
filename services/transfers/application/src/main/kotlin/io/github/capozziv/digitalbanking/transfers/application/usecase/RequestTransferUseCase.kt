@@ -6,6 +6,7 @@ import io.github.capozziv.digitalbanking.transfers.application.port.AccountsGate
 import io.github.capozziv.digitalbanking.transfers.application.port.CustomerGateway
 import io.github.capozziv.digitalbanking.transfers.application.port.CustomerLookup
 import io.github.capozziv.digitalbanking.transfers.application.port.IdGenerator
+import io.github.capozziv.digitalbanking.transfers.application.port.SagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import io.github.capozziv.digitalbanking.transfers.domain.Transfer
 import java.time.Clock
@@ -46,7 +47,8 @@ sealed interface RequestTransferOutcome {
  * checks that the source account belongs to the caller (an admin may use any), that the destination exists and that
  * the customer that owns the source is active, then stores the transfer and runs the saga in the request.
  * The customer is asked every time (no cache): a blocked customer cannot transfer from the moment it is blocked.
- * No database transaction is open while `accounts` or `customer` is called.
+ * No database transaction is open while `accounts` or `customer` is called. The transfer keeps the `traceparent` of
+ * the request ([SagaTracing.currentTraceParent]), so the saga resumed later stays in the same trace.
  */
 class RequestTransferUseCase(
     private val transfers: TransferRepository,
@@ -56,6 +58,7 @@ class RequestTransferUseCase(
     private val ids: IdGenerator,
     private val settings: SagaSettings,
     private val clock: Clock,
+    private val tracing: SagaTracing,
 ) {
     fun execute(command: RequestTransferCommand): RequestTransferOutcome {
         if (command.sourceAccountId == command.destinationAccountId) return RequestTransferOutcome.SameAccount
@@ -94,12 +97,14 @@ class RequestTransferUseCase(
                 correlationId = command.correlationId,
                 now = clock.instant(),
                 deadlineAfter = settings.deadline,
+                traceParent = tracing.currentTraceParent(),
             )
         if (!transfers.insert(transfer)) {
             val winner = checkNotNull(transfers.findByIdempotencyKey(command.idempotencyKey)) { "idempotency key vanished after conflict" }
             return repeat(winner, command)
         }
 
+        tracing.tagCurrentSpan(transfer.id)
         val afterSaga = runSaga.execute(transfer.id, "request-${ids.newId()}", settings.busyAttempts)
         // null: another run holds the lease; answer with what is persisted.
         val current = afterSaga ?: checkNotNull(transfers.findById(transfer.id)) { "transfer ${transfer.id} vanished" }
@@ -122,6 +127,7 @@ class RequestTransferUseCase(
                 existing.destinationAccountId == command.destinationAccountId &&
                 existing.amount == command.amount
         if (!same) throw IdempotencyKeyReusedException(command.idempotencyKey)
+        tracing.tagCurrentSpan(existing.id)
         return RequestTransferOutcome.Existing(existing)
     }
 }

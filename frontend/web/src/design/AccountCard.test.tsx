@@ -29,4 +29,18 @@ describe('AccountCard', () => {
     expect(card).toHaveAttribute('data-size', 'md');
     expect(card).not.toHaveTextContent('••••');
   });
+
+  it('can shrink on phones while keeping its size from 1024 px up', () => {
+    render(<AccountCard type="BLACK" size="lg" compactOnPhone />);
+    const card = screen.getByRole('img', { name: 'Cartão Black' });
+    expect(card).toHaveAttribute('data-size', 'lg');
+    expect(card).toHaveAttribute('data-compact-phone', 'true');
+  });
+
+  it('keeps its size on phones by default', () => {
+    render(<AccountCard type="BLACK" size="lg" />);
+    expect(screen.getByRole('img', { name: 'Cartão Black' })).not.toHaveAttribute(
+      'data-compact-phone',
+    );
+  });
 });

@@ -20,6 +20,11 @@
 #    sao recusados (422). A recusa por transferencia pendente (422 pending-transfers) fica nos testes do accounts e do
 #    transfers: a saga conclui rapido demais para o smoke prender uma transferencia em PENDING.
 #    No --remote o admin e um usuario do grupo admin criado no Cognito (cognito-user.sh token <email> admin).
+# 6. observabilidade (so local; exige o compose com --profile apps --profile observability; sem Tempo ou BFF imprime
+#    AVISO e sai com 0, salvo SMOKE_REQUIRE_OBSERVABILITY=1, que o CI define): um cliente novo se cadastra, abre a conta
+#    e transfere 100 ao destinatario do passo 2 pelo BFF (/bff/auth, /bff/customers, /bff/accounts, /bff/transfers), para
+#    o trace ter a raiz no bff; espera COMPLETED e roda observability-check.sh com o id: o Tempo tem um trace com spans
+#    de bff, transfers, accounts, notification e statement, e o Prometheus tem transfers_finished_total.
 # Modo --remote (ambiente na AWS, workflow aws-up): tokens do Cognito por AdminInitiateAuth (infra/aws/cognito-user.sh),
 # com usuarios smoke-*@example.test criados aqui e apagados na saida; sem filas de inspecao (o Terraform nao as cria),
 # os eventos sao conferidos pelos efeitos nas APIs: WELCOME do AccountOpened e o extrato do passo 4 no lugar da fila
@@ -47,13 +52,15 @@ corr="smoke-$(date +%s)"
 out=$(mktemp)
 # E-mails dos usuarios do Cognito criados no modo --remote, um por linha, apagados na saida.
 created_users=$(mktemp)
+# Cookies da sessao do BFF (sessao e CSRF) do passo 6.
+bff_cookies=$(mktemp)
 cleanup() {
   if [ "$remote" = true ]; then
     while read -r email; do
       [ -z "$email" ] || "$cognito_sh" delete "$email" || echo "AVISO: usuario $email nao apagado" >&2
     done < "$created_users"
   fi
-  rm -f "$out" "$created_users"
+  rm -f "$out" "$created_users" "$bff_cookies"
 }
 trap cleanup EXIT
 
@@ -327,3 +334,76 @@ if [ "$closed:$closed_read" != "CLOSED:CLOSED" ]; then
   exit 1
 fi
 echo "OK: conta $status_id encerrada com saldo zero (CLOSED); debito e credito recusados"
+
+# --- observabilidade ---
+# Na AWS o trace vai para o X-Ray, sem Tempo nem Prometheus: o passo 6 e so local.
+[ "$remote" = false ] || exit 0
+tempo_url="${TEMPO_URL:-http://127.0.0.1:3200}"
+# Sem Tempo ou sem BFF (servicos em bootRun, compose sem --profile apps --profile observability) o passo 6 nao tem
+# o que conferir: avisa e sai com 0. SMOKE_REQUIRE_OBSERVABILITY=1 (CI) torna a ausencia uma falha.
+bff_probe=$(curl -sS -o /dev/null -w '%{http_code}' "$base/bff/" 2> /dev/null) || bff_probe="000"
+missing=""
+curl -fsS -o /dev/null "$tempo_url/ready" 2> /dev/null || missing="Tempo fora em $tempo_url"
+case "$bff_probe" in
+  000|502|503|504) missing="${missing:+$missing; }BFF fora em $base/bff/ (HTTP $bff_probe)" ;;
+esac
+if [ -n "$missing" ]; then
+  if [ "${SMOKE_REQUIRE_OBSERVABILITY:-0}" = "1" ]; then
+    echo "FALHA: $missing; suba o compose com --profile apps --profile observability" >&2
+    exit 1
+  fi
+  echo "AVISO: passo 6 (observabilidade) pulado: $missing. Para conferi-lo, suba o compose com --profile apps --profile observability (ou use SMOKE_REQUIRE_OBSERVABILITY=1 para exigir)." >&2
+  exit 0
+fi
+
+# Requisicao ao BFF com a sessao em cookies (curl -b/-c), o cabecalho CSRF (double submit, lido do cookie bank_csrf)
+# e uma Idempotency-Key nova em todo POST. Confere o status e imprime o corpo. Uso: bff_call <esperado> <metodo> <caminho> [corpo]
+bff_call() {
+  local expected="$1" method="$2" path="$3" body="${4:-}" csrf status
+  local args=(-sS -o "$out" -w '%{http_code}' -b "$bff_cookies" -c "$bff_cookies" -X "$method" -H "X-Correlation-Id: $corr")
+  csrf=$(awk '$6 == "bank_csrf" { print $7 }' "$bff_cookies")
+  [ -z "$csrf" ] || args+=(-H "X-CSRF-Token: $csrf")
+  [ "$method" != "POST" ] || args+=(-H "Idempotency-Key: $(uuid)")
+  [ -z "$body" ] || args+=(-H 'Content-Type: application/json' -d "$body")
+  : > "$out"
+  status=$(curl "${args[@]}" "$base$path") || status="000"
+  case "|$expected|" in
+    *"|$status|"*) ;;
+    *)
+      echo "FALHA: $method $path -> $status (esperado $expected)" >&2
+      cat "$out" >&2
+      echo >&2
+      exit 1
+      ;;
+  esac
+  echo "$method $path -> $status" >&2
+  cat "$out"
+}
+
+# Login local do BFF (IDENTITY_PROVIDER=local): o cadastro ja ativa o usuario. Senha de teste de 6 digitos, so desta execucao.
+bff_id=$(uuid)
+bff_login="{\"email\":\"smoke-bff-$bff_id@example.test\",\"password\":\"$(printf '%06d' $((RANDOM % 1000000)))\"}"
+bff_call "200|201" POST /bff/auth/sign-up "$bff_login" > /dev/null
+bff_call 200 POST /bff/auth/sign-in "$bff_login" > /dev/null
+bff_call "200|201" POST /bff/customers "{\"name\":\"Smoke BFF\",\"phone\":\"$(phone_of "$bff_id")\"}" > /dev/null
+bff_call "200|201" POST /bff/accounts > /dev/null
+
+# O destinatario do passo 2, achado pelo telefone (o + vai codificado na query).
+recipient_phone=$(phone_of "$destination_customer")
+recipient_token=$(bff_call 200 GET "/bff/transfers/recipient?phone=%2B${recipient_phone#+}" | jq -er .recipientToken)
+bff_transfer_id=$(bff_call "200|201" POST /bff/transfers "{\"recipientToken\":\"$recipient_token\",\"amount\":100}" | jq -er .id)
+
+bff_transfer_status=""
+for _ in $(seq 1 30); do
+  bff_transfer_status=$(bff_call 200 GET "/bff/transfers/$bff_transfer_id" | jq -r .status)
+  [ "$bff_transfer_status" != "COMPLETED" ] || break
+  sleep 1
+done
+if [ "$bff_transfer_status" != "COMPLETED" ]; then
+  echo "FALHA: transferencia $bff_transfer_id pelo BFF em $bff_transfer_status (esperado COMPLETED)" >&2
+  exit 1
+fi
+echo "OK: transferencia $bff_transfer_id pelo BFF concluida"
+
+TEMPO_URL="$tempo_url" "$here/observability-check.sh" "$bff_transfer_id"
+echo "OK: observability check ok (transferencia $bff_transfer_id)"

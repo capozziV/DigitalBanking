@@ -4,9 +4,9 @@ import { GlassPanel } from '@/design/GlassPanel';
 import { Reveal } from '@/design/motion';
 import type { Entry } from '@/lib/api-types';
 import { bff } from '@/lib/bff-client';
-import { EntryList } from './EntryList';
+import { EntryList } from '@/components/entries/EntryList';
 import { groupByDay } from './group-by-day';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/components/LoadError';
 
 interface StatementPageDTO {
   entries: Entry[];

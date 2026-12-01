@@ -7,3 +7,6 @@
 - [AssertJ containsOnly in race tests](project_assertj_containsonly_race.md) — containsOnly(a,b) demands both; use isSubsetOf for allowed statuses; CI 2 vCPU serializes
 - [Docker Desktop down](project_docker_desktop_down.md) — mass integrationTest NoClassDefFoundError at DockerClientProviderStrategy = Docker stopped; `open -a Docker`
 - [Stubborn Contract pitfalls](project_stubborn_contract_pitfalls.md) — wiremock-standalone clash, WebMvcTest needs security-test starter, base-class regex on folder
+- [OTLP props Boot 4.1](project_otlp_boot41_properties.md) — traces/logs under management.opentelemetry.*, metrics under management.otlp.metrics; tests export off
+- [SQS observation tracing](project_sqs_observation_tracing.md) — consumer spans need spring.cloud.aws.sqs.observation-enabled=true; traceparent read from headers
+- [Micrometer Tracing pitfalls](project_micrometer_tracing_pitfalls.md) — extract falls back to current span, flags 03, status OK, SimpleMeterRegistry hides histograms

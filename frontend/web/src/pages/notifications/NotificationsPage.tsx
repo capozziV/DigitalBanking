@@ -7,8 +7,8 @@ import { bff } from '@/lib/bff-client';
 import type { NotificationDTO, NotificationPageDTO } from '@/lib/api-types';
 import { problemMessage } from '@/lib/problem';
 import { refreshUnread } from '@/lib/session';
-import { LoadNotice } from './LoadNotice';
-import { NotificationList } from './NotificationList';
+import { LoadNotice } from '@/components/notifications/LoadNotice';
+import { NotificationList } from '@/components/notifications/NotificationList';
 
 export function NotificationsPage() {
   const [items, setItems] = useState<NotificationDTO[]>([]);

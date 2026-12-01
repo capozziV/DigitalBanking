@@ -10,8 +10,11 @@ import io.github.capozziv.digitalbanking.transfers.application.port.DailyLimitUs
 import io.github.capozziv.digitalbanking.transfers.application.port.EntryLookup
 import io.github.capozziv.digitalbanking.transfers.application.port.EventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.port.ReservationResult
+import io.github.capozziv.digitalbanking.transfers.application.port.SagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.port.StepRecord
+import io.github.capozziv.digitalbanking.transfers.application.port.StepSpanOutcome
 import io.github.capozziv.digitalbanking.transfers.application.port.TransactionRunner
+import io.github.capozziv.digitalbanking.transfers.application.port.TransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferStepLog
 import io.github.capozziv.digitalbanking.transfers.application.usecase.ResumeDueTransfersUseCase
@@ -21,6 +24,8 @@ import io.github.capozziv.digitalbanking.transfers.domain.Money
 import io.github.capozziv.digitalbanking.transfers.domain.StepCall
 import io.github.capozziv.digitalbanking.transfers.domain.Transfer
 import io.github.capozziv.digitalbanking.transfers.domain.TransferEvent
+import io.github.capozziv.digitalbanking.transfers.domain.TransferStatus
+import io.github.capozziv.digitalbanking.transfers.domain.TransferStep
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -180,6 +185,27 @@ class TransferSagaSchedulerTest {
 
         fun resumeDueOver(repository: TransferRepository): ResumeDueTransfersUseCase {
             val settings = SagaSettings()
+            val tracing =
+                object : SagaTracing {
+                    override fun currentTraceParent(): String? = null
+
+                    override fun tagCurrentSpan(transferId: UUID) = Unit
+
+                    override fun <T> resume(
+                        traceParent: String?,
+                        transferId: UUID,
+                        statusOf: (T) -> TransferStatus?,
+                        block: () -> T,
+                    ): T = block()
+
+                    override fun <T> step(
+                        step: TransferStep,
+                        transferId: UUID,
+                        accountId: UUID,
+                        block: () -> T,
+                        outcome: (T) -> StepSpanOutcome,
+                    ): T = block()
+                }
             val unusedGateway =
                 object : AccountsGateway {
                     override fun lookupAccount(id: UUID): AccountLookup = error("unused")
@@ -231,6 +257,15 @@ class TransferSagaSchedulerTest {
                     backoff = RetryBackoff(Duration.ofSeconds(1), Duration.ofSeconds(15)),
                     settings = settings,
                     clock = clock,
+                    tracing = tracing,
+                    metrics =
+                        object : TransferOutcomeMetrics {
+                            override fun finished(
+                                status: TransferStatus,
+                                reason: String?,
+                                sagaDuration: Duration,
+                            ) = error("unused")
+                        },
                 )
             val correlation =
                 object : CorrelationContext {
@@ -239,7 +274,7 @@ class TransferSagaSchedulerTest {
                         block: () -> T,
                     ): T = block()
                 }
-            return ResumeDueTransfersUseCase(repository, runSaga, settings, clock, correlation) { "scheduler-test" }
+            return ResumeDueTransfersUseCase(repository, runSaga, settings, clock, correlation, tracing) { "scheduler-test" }
         }
     }
 }

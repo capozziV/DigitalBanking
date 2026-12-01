@@ -135,6 +135,12 @@
   width: min(var(--card-width), 100%);
 }
 
+@media (width < 64rem) {
+  .account-card[data-compact-phone='true'] {
+    --card-width: 13.5rem;
+  }
+}
+
 .account-card::after {
   content: '';
   position: absolute;

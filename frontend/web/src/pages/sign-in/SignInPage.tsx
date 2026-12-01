@@ -8,7 +8,14 @@ import { BffError } from '@/lib/bff-client';
 import { isSixDigitPassword } from '@/lib/password';
 import { problemMessage } from '@/lib/problem';
 import { signIn } from '@/lib/session';
-import { AuthHeading, AuthLayout, Field, FormError, SUBMIT_CLASS, isEmail } from './AuthLayout';
+import {
+  AuthHeading,
+  AuthLayout,
+  Field,
+  FormError,
+  SUBMIT_CLASS,
+} from '@/components/auth/AuthLayout';
+import { isEmail } from '@/components/auth/email';
 
 export function SignInPage() {
   const navigate = useNavigate();
@@ -51,7 +58,7 @@ export function SignInPage() {
             </p>
           </Reveal>
           <Reveal delay={0.05} className="flex justify-start">
-            <AccountCard type="BLACK" last4="4821" size="lg" />
+            <AccountCard type="BLACK" last4="4821" size="lg" compactOnPhone />
           </Reveal>
         </>
       }

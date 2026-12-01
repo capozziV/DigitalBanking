@@ -79,4 +79,3 @@ export function Field({ label, error, className, ...input }: FieldProps) {
 }
 
 export const SUBMIT_CLASS = 'h-11 w-full rounded-xl text-base font-semibold';
-export const isEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);

@@ -9,9 +9,12 @@ import io.github.capozziv.digitalbanking.transfers.application.fake.FakeAccounts
 import io.github.capozziv.digitalbanking.transfers.application.fake.FakeEventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.fake.ImmediateTransactionRunner
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryDailyLimitGateway
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemorySagaTracing
+import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.fake.InMemoryTransferStepLog
 import io.github.capozziv.digitalbanking.transfers.application.fake.MutableClock
+import io.github.capozziv.digitalbanking.transfers.application.port.StepSpanOutcome
 import io.github.capozziv.digitalbanking.transfers.domain.Money
 import io.github.capozziv.digitalbanking.transfers.domain.StepCall
 import io.github.capozziv.digitalbanking.transfers.domain.StepOutcome
@@ -39,6 +42,8 @@ class RunTransferSagaUseCaseTest {
     private val tx = ImmediateTransactionRunner()
     private val accounts = FakeAccountsGateway(tx)
     private val dailyLimits = InMemoryDailyLimitGateway(transactions = tx)
+    private val tracing = InMemorySagaTracing()
+    private val metrics = InMemoryTransferOutcomeMetrics()
     private val useCase =
         RunTransferSagaUseCase(
             transfers = repository,
@@ -50,6 +55,8 @@ class RunTransferSagaUseCaseTest {
             backoff = RetryBackoff(Duration.ofSeconds(1), Duration.ofSeconds(15)),
             settings = SagaSettings(),
             clock = clock,
+            tracing = tracing,
+            metrics = metrics,
         )
 
     private fun givenTransfer(step: TransferStep = TransferStep.Debit): Transfer {
@@ -597,5 +604,112 @@ class RunTransferSagaUseCaseTest {
 
         assertThat(result!!.status).isEqualTo(TransferStatus.COMPLETED)
         assertThat(accounts.calls).isEmpty()
+    }
+
+    @Test
+    fun `each step runs under its own span`() {
+        givenTransfer(TransferStep.ReserveLimit)
+        accounts.reply(created, created)
+
+        useCase.execute(id, "owner-a")
+
+        assertThat(tracing.steps.map { it.step })
+            .containsExactly(TransferStep.ReserveLimit, TransferStep.Debit, TransferStep.Credit)
+        assertThat(tracing.steps).allSatisfy { assertThat(it.transferId).isEqualTo(id) }
+        // The status is the one after the step: the credit that finishes the transfer ends its span as COMPLETED.
+        assertThat(tracing.steps.map { it.outcome })
+            .containsExactly(
+                StepSpanOutcome.Ok(TransferStatus.PENDING),
+                StepSpanOutcome.Ok(TransferStatus.PENDING),
+                StepSpanOutcome.Ok(TransferStatus.COMPLETED),
+            )
+        assertThat(tracing.steps.map { it.accountId })
+            .containsExactly(source, source, destination)
+    }
+
+    @Test
+    fun `refused step marks its span as error with the reason`() {
+        givenTransfer()
+        accounts.reply(refused(StepOutcome.INSUFFICIENT_AVAILABLE_BALANCE))
+
+        useCase.execute(id, "owner-a")
+
+        assertThat(tracing.steps.single().step).isEqualTo(TransferStep.Debit)
+        assertThat(tracing.steps.single().outcome)
+            .isEqualTo(StepSpanOutcome.Error(StepOutcome.INSUFFICIENT_AVAILABLE_BALANCE, TransferStatus.FAILED))
+    }
+
+    @Test
+    fun `transient failure marks its span as error with a fixed reason, never the detail of the call`() {
+        givenTransfer()
+        accounts.reply(timeout)
+
+        useCase.execute(id, "owner-a")
+
+        assertThat(tracing.steps.single().outcome)
+            .isEqualTo(StepSpanOutcome.Error("transient-failure", TransferStatus.PENDING))
+    }
+
+    @Test
+    fun `terminal transfer records outcome metric once`() {
+        givenTransfer()
+        clock.advance(Duration.ofSeconds(3))
+        accounts.reply(created, created)
+
+        val result = useCase.execute(id, "owner-a")
+
+        val sagaDuration = Duration.between(result!!.createdAt, result.updatedAt)
+        assertThat(sagaDuration).isEqualTo(Duration.ofSeconds(3))
+        assertThat(metrics.finished)
+            .containsExactly(InMemoryTransferOutcomeMetrics.Finished(TransferStatus.COMPLETED, null, sagaDuration))
+    }
+
+    @Test
+    fun `failed transfer records reason`() {
+        val transfer = givenTransfer(TransferStep.ReserveLimit)
+        dailyLimits.reserve(UUID.randomUUID(), source, transfer.limitDay, Money(499_600))
+
+        useCase.execute(id, "owner-a")
+
+        assertThat(metrics.finished.map { it.status to it.reason })
+            .containsExactly(TransferStatus.FAILED to StepOutcome.DAILY_LIMIT_EXCEEDED)
+    }
+
+    @Test
+    fun `compensated transfer records the compensation reason`() {
+        givenTransfer()
+        accounts.reply(created, refused("account-not-found"), created)
+
+        useCase.execute(id, "owner-a")
+
+        assertThat(metrics.finished.map { it.status to it.reason })
+            .containsExactly(TransferStatus.COMPENSATED to "account-not-found")
+    }
+
+    @Test
+    fun `retry after transient failure does not record the metric again`() {
+        givenTransfer()
+        accounts.reply(created, timeout)
+
+        useCase.execute(id, "owner-a")
+        assertThat(metrics.finished).isEmpty()
+
+        clock.advance(Duration.ofSeconds(2))
+        accounts.reply(created)
+        useCase.execute(id, "owner-a")
+        useCase.execute(id, "owner-a")
+
+        assertThat(metrics.finished.map { it.status }).containsExactly(TransferStatus.COMPLETED)
+    }
+
+    @Test
+    fun `a lost lease records no metric`() {
+        givenTransfer()
+        accounts.reply(created, created)
+        repository.loseLeaseOnSave(2)
+
+        useCase.execute(id, "owner-a")
+
+        assertThat(metrics.finished).isEmpty()
     }
 }

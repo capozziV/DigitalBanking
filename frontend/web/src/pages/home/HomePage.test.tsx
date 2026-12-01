@@ -54,6 +54,17 @@ describe('HomePage', () => {
     await waitFor(() => expect(bff.pending('/bff/home')).toHaveLength(1));
   };
 
+  it.each([[''], ['   ']])('never greets with an empty name (%j)', async (name) => {
+    fakeSession.customer({
+      customer: { name, email: 'v@example.com', phone: '11987654321' },
+      account,
+    });
+    await open();
+    bff.only('/bff/home').respond(200, { account, dailyLimit: null, latestEntries: [] });
+    expect(await screen.findByText('Olá')).toBeInTheDocument();
+    expect(screen.queryByText(/Olá,/)).not.toBeInTheDocument();
+  });
+
   it('shows the balance, the card of the account type, the daily limit and the latest entries', async () => {
     await open();
     bff.only('/bff/home').respond(200, {
@@ -64,7 +75,8 @@ describe('HomePage', () => {
         entry('2', 'DEBIT', 30000, 'Transferência enviada'),
       ],
     });
-    expect(await screen.findByText('Olá, Vitor')).toBeInTheDocument();
+    expect(await screen.findByTestId('balance')).toBeInTheDocument();
+    expect(screen.getByText('Olá, Vitor')).toBeInTheDocument();
     expect(screen.getByTestId('balance')).toHaveTextContent(/^R\$\s6\.820,15$/);
     expect(screen.getByText(/Conta Gold/)).toBeInTheDocument();
     expect(screen.getByText(/cheque especial R\$\s2\.000,00/)).toBeInTheDocument();
@@ -73,6 +85,24 @@ describe('HomePage', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Transferir' })).toHaveAttribute('href', '/transferir');
     expect(screen.getByRole('link', { name: 'Extrato' })).toHaveAttribute('href', '/extrato');
+  });
+
+  it('keeps the phone grid inside the screen width (one shrinkable column below desktop)', async () => {
+    await open();
+    bff.only('/bff/home').respond(200, { account, dailyLimit: null, latestEntries: [] });
+    const grid = (await screen.findByTestId('balance')).closest('.grid');
+    // An implicit auto column grows to the card's min-content and pushes the page sideways.
+    expect(grid).toHaveClass('grid-cols-1', 'lg:grid-cols-2');
+  });
+
+  it('greets from the session while the home is loading, so nothing moves when it arrives', async () => {
+    await open();
+    expect(screen.getByText('Olá, Vitor')).toBeInTheDocument();
+    // The placeholder takes the shape of the loaded grid (four blocks, two columns from 1024 px),
+    // so the footer starts below the fold instead of jumping when the data arrives.
+    const busy = document.querySelector('[aria-busy="true"]');
+    expect(busy).toHaveClass('grid-cols-1', 'lg:grid-cols-2');
+    expect(busy?.children).toHaveLength(4);
   });
 
   it('fills the limit bar in proportion to what was used', async () => {

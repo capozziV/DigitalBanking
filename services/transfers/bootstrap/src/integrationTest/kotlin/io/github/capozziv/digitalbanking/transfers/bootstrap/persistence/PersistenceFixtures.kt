@@ -21,6 +21,7 @@ internal fun aTransfer(
     limitDay: LocalDate = DailyLimitDay.of(createdAt),
     limitReserved: Boolean = false,
     sourceCustomerId: UUID? = UUID.randomUUID(),
+    traceParent: String? = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
 ): Transfer =
     Transfer(
         id = UUID.randomUUID(),
@@ -39,4 +40,5 @@ internal fun aTransfer(
         limitDay = limitDay,
         limitReserved = limitReserved,
         sourceCustomerId = sourceCustomerId,
+        traceParent = traceParent,
     )

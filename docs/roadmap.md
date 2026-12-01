@@ -12,5 +12,7 @@
 | 7 | Borda e identidade | `customer`, Cognito, API Gateway HTTP API (autorizador JWT + VPC Link), validação JWT nos serviços, correlation ID ponta a ponta em `libs/observabilidade` (recebe o filtro mínimo criado no `accounts` na etapa 1); proteger `/admin` com grupo de administradores; restringir detalhes do `/actuator/health`; exceções de segurança e desconexão do cliente fora do handler genérico de 500 |
 | 8 | Acabamento | Testes de contrato, Terraform em `infra/terraform/`, imagem Docker por serviço, EKS e deploy no CI (só após a derrubada automática e o alarme de orçamento), README com diagrama, revisão dos ADRs ([spec](superpowers/specs/2026-11-16-etapa-8-acabamento-design.md)) |
 | 9 | Frontend | Angular + BFF em NestJS em `frontend/` (sessão, CSRF, endpoints por tela) |
+| 10 | Observabilidade | Tracing distribuído com OpenTelemetry; local com OTel Collector e Grafana (Tempo, Prometheus, Loki); na AWS, X-Ray e CloudWatch pelo coletor ADOT, validados sem aplicar; saga e mensageria num trace só pelo `traceparent` ([spec](superpowers/specs/2026-11-23-etapa-10-observabilidade-design.md), [ADR 0028](adr/0028-tracing-distribuido-com-opentelemetry.md)) |
+| 11 | Frontend em React | Migração do web de Angular para React + Tailwind + shadcn/ui com redesenho moderno das telas, guiado pelo skill Impeccable; BFF sem mudança; ADR que substitui a escolha do Angular (#261, aguardando o aval do usuário para começar) |
 
 Ao longo de todas as etapas: contrato OpenAPI e erros em Problem Details em cada serviço, coleção Bruno atualizada para testes manuais.

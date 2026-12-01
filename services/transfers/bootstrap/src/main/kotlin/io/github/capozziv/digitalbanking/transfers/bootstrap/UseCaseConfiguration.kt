@@ -1,5 +1,7 @@
 package io.github.capozziv.digitalbanking.transfers.bootstrap
 
+import io.github.capozziv.digitalbanking.transfers.adapters.metrics.MicrometerTransferOutcomeMetrics
+import io.github.capozziv.digitalbanking.transfers.adapters.tracing.MicrometerSagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.RetryBackoff
 import io.github.capozziv.digitalbanking.transfers.application.port.AccountsGateway
 import io.github.capozziv.digitalbanking.transfers.application.port.CorrelationContext
@@ -8,8 +10,10 @@ import io.github.capozziv.digitalbanking.transfers.application.port.DailyLimitGa
 import io.github.capozziv.digitalbanking.transfers.application.port.EventOutbox
 import io.github.capozziv.digitalbanking.transfers.application.port.IdGenerator
 import io.github.capozziv.digitalbanking.transfers.application.port.ManualResolutionLog
+import io.github.capozziv.digitalbanking.transfers.application.port.SagaTracing
 import io.github.capozziv.digitalbanking.transfers.application.port.StuckTransferFinder
 import io.github.capozziv.digitalbanking.transfers.application.port.TransactionRunner
+import io.github.capozziv.digitalbanking.transfers.application.port.TransferOutcomeMetrics
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferRepository
 import io.github.capozziv.digitalbanking.transfers.application.port.TransferStepLog
 import io.github.capozziv.digitalbanking.transfers.application.usecase.CompensateTransferManuallyUseCase
@@ -22,6 +26,10 @@ import io.github.capozziv.digitalbanking.transfers.application.usecase.ResumeDue
 import io.github.capozziv.digitalbanking.transfers.application.usecase.RetryTransferUseCase
 import io.github.capozziv.digitalbanking.transfers.application.usecase.RunTransferSagaUseCase
 import io.github.capozziv.digitalbanking.transfers.application.usecase.SagaSettings
+import io.micrometer.core.instrument.MeterRegistry
+import io.micrometer.tracing.Tracer
+import io.micrometer.tracing.propagation.Propagator
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -46,6 +54,16 @@ class UseCaseConfiguration {
     @Bean
     fun retryBackoff(properties: SagaProperties): RetryBackoff = properties.toBackoff()
 
+    /** Spans of the saga; without a tracer (tracing turned off) the no-op one, so the saga runs the same. */
+    @Bean
+    fun sagaTracing(
+        tracer: ObjectProvider<Tracer>,
+        propagator: ObjectProvider<Propagator>,
+    ): SagaTracing = MicrometerSagaTracing(tracer.getIfAvailable { Tracer.NOOP }, propagator.getIfAvailable { Propagator.NOOP })
+
+    @Bean
+    fun transferOutcomeMetrics(registry: MeterRegistry): TransferOutcomeMetrics = MicrometerTransferOutcomeMetrics(registry)
+
     @Bean
     fun runTransferSagaUseCase(
         transfers: TransferRepository,
@@ -57,7 +75,9 @@ class UseCaseConfiguration {
         backoff: RetryBackoff,
         settings: SagaSettings,
         clock: Clock,
-    ) = RunTransferSagaUseCase(transfers, stepLog, accounts, dailyLimits, outbox, tx, backoff, settings, clock)
+        tracing: SagaTracing,
+        metrics: TransferOutcomeMetrics,
+    ) = RunTransferSagaUseCase(transfers, stepLog, accounts, dailyLimits, outbox, tx, backoff, settings, clock, tracing, metrics)
 
     @Bean
     fun requestTransferUseCase(
@@ -68,7 +88,8 @@ class UseCaseConfiguration {
         ids: IdGenerator,
         settings: SagaSettings,
         clock: Clock,
-    ) = RequestTransferUseCase(transfers, accounts, customers, runSaga, ids, settings, clock)
+        tracing: SagaTracing,
+    ) = RequestTransferUseCase(transfers, accounts, customers, runSaga, ids, settings, clock, tracing)
 
     @Bean
     fun getTransferUseCase(transfers: TransferRepository) = GetTransferUseCase(transfers)
@@ -92,7 +113,8 @@ class UseCaseConfiguration {
         transfers: TransferRepository,
         runSaga: RunTransferSagaUseCase,
         correlation: CorrelationContext,
-    ) = RetryTransferUseCase(transfers, runSaga, correlation) { "admin-retry-${UUID.randomUUID()}" }
+        tracing: SagaTracing,
+    ) = RetryTransferUseCase(transfers, runSaga, correlation, tracing) { "admin-retry-${UUID.randomUUID()}" }
 
     @Bean
     fun compensateTransferManuallyUseCase(
@@ -105,7 +127,19 @@ class UseCaseConfiguration {
         settings: SagaSettings,
         correlation: CorrelationContext,
         clock: Clock,
-    ) = CompensateTransferManuallyUseCase(transfers, resolutions, accounts, outbox, dailyLimits, tx, settings, correlation, clock) {
+        metrics: TransferOutcomeMetrics,
+    ) = CompensateTransferManuallyUseCase(
+        transfers,
+        resolutions,
+        accounts,
+        outbox,
+        dailyLimits,
+        tx,
+        settings,
+        correlation,
+        clock,
+        metrics,
+    ) {
         "admin-compensation-${UUID.randomUUID()}"
     }
 
@@ -117,8 +151,9 @@ class UseCaseConfiguration {
         settings: SagaSettings,
         clock: Clock,
         correlation: CorrelationContext,
+        tracing: SagaTracing,
     ): ResumeDueTransfersUseCase {
         val owners = SchedulerLeaseOwners()
-        return ResumeDueTransfersUseCase(transfers, runSaga, settings, clock, correlation, owners::next)
+        return ResumeDueTransfersUseCase(transfers, runSaga, settings, clock, correlation, tracing, owners::next)
     }
 }
