@@ -1,7 +1,7 @@
 # Contatos: design
 
 - **Cartão:** #274
-- **Estado:** aguardando aprovação do usuário (2026-12-01); checada por uma leitora no papel de builder (Marina)
+- **Estado:** aprovada pelo usuário em 2026-12-01; checada por uma leitora no papel de builder (Marina)
 
 ## 1. Intenção
 O cliente transfere quase sempre para as mesmas pessoas. Hoje ele digita o telefone toda vez. Contatos dá a ele uma lista de pessoas salvas, com o nome que ele escolher, e mostra na Home as pessoas com quem transacionou por último, para começar uma transferência com um toque.
