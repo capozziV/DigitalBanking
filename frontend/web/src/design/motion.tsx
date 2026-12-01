@@ -26,16 +26,23 @@ export function usePrefersReducedMotion(): boolean {
   );
 }
 
-/** Fades the screen in on every route change; a plain cut when motion is reduced. */
+/**
+ * Fades the screen in on every route change; a plain cut when motion is reduced. The first screen
+ * (the page load) shows at once: there is no previous screen to transition from, and fading it in
+ * would only delay the first paint of its content.
+ */
 export function PageTransition({ children }: { children: ReactNode }) {
   const reduced = usePrefersReducedMotion();
   const { pathname } = useLocation();
+  const [firstPathname] = useState(pathname);
+  const [navigated, setNavigated] = useState(false);
+  if (!navigated && pathname !== firstPathname) setNavigated(true);
   if (reduced) return <div>{children}</div>;
   return (
     <LazyMotion features={domAnimation} strict>
       <m.div
         key={pathname}
-        initial={{ opacity: 0, y: 10 }}
+        initial={navigated ? { opacity: 0, y: 10 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
       >

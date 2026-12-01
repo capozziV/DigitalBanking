@@ -5,7 +5,7 @@ import { AccountCard } from '@/design/AccountCard';
 import { AmbientLights } from '@/design/AmbientLights';
 import { CountUp, PageTransition, Reveal, usePrefersReducedMotion } from '@/design/motion';
 import { formatCents } from '@/lib/money';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, MemoryRouter, Outlet, RouterProvider } from 'react-router';
 
 function emulateReducedMotion(reduce: boolean) {
   vi.stubGlobal(
@@ -124,15 +124,42 @@ describe('motion', () => {
     expect(moving(screen.getByText('conteúdo').parentElement!)).toBe(false);
   });
 
-  it.each([
-    ['PageTransition', (child: ReactNode) => <PageTransition>{child}</PageTransition>],
-    ['Reveal', (child: ReactNode) => <Reveal>{child}</Reveal>],
-  ])('%s starts transparent with full motion', (_name, wrap) => {
+  it('Reveal starts transparent with full motion', () => {
     emulateReducedMotion(false);
-    render(<MemoryRouter>{wrap(<p>conteúdo</p>)}</MemoryRouter>);
+    render(<Reveal>{<p>conteúdo</p>}</Reveal>);
     const wrapper = screen.getByText('conteúdo').parentElement!;
     expect(moving(wrapper)).toBe(true);
     expect(wrapper.style.opacity).toBe('0');
+  });
+
+  it('PageTransition shows the first screen at once and fades in the next ones', async () => {
+    emulateReducedMotion(false);
+    const router = createMemoryRouter(
+      [
+        {
+          element: (
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
+          ),
+          children: [
+            { path: '/a', element: <p>primeira</p> },
+            { path: '/b', element: <p>segunda</p> },
+          ],
+        },
+      ],
+      { initialEntries: ['/a'] },
+    );
+    render(<RouterProvider router={router} />);
+    const first = (await screen.findByText('primeira')).parentElement!;
+    expect(first.style.opacity).not.toBe('0');
+
+    await act(() => router.navigate('/b'));
+    const next = screen.getByText('segunda').parentElement!;
+    expect(next.style.opacity).toBe('0');
+
+    await act(() => router.navigate('/a'));
+    expect(screen.getByText('primeira').parentElement!.style.opacity).toBe('0');
   });
 
   it('formats negative amounts exactly', () => {
