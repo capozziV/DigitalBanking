@@ -26,12 +26,19 @@ function OnLoadedSession({ decide, children }: { decide: Decide; children?: Reac
 
   if (current.loadFailed) {
     return (
-      <Navigate to="/indisponivel" replace state={{ from: location.pathname + location.search }} />
+      <Navigate
+        key={location.key}
+        to="/indisponivel"
+        replace
+        state={{ from: location.pathname + location.search }}
+      />
     );
   }
   if (!state.loaded) return null;
   const target = decide(state);
-  if (target) return <Navigate to={target} replace />;
+  // Keyed by the address: React may render two navigations at once (a redirect still uncommitted
+  // when the next address arrives), and a reused <Navigate> would not redirect again.
+  if (target) return <Navigate key={location.key} to={target} replace />;
   return children ?? <Outlet />;
 }
 
