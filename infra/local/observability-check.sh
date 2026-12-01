@@ -35,13 +35,13 @@ trace_has_all_services() {
 trace_ok=""
 while [ "$SECONDS" -lt "$deadline" ]; do
   search="$(curl -fsS "${TEMPO_URL}/api/search?q=${QUERY}&limit=20" 2>/dev/null || true)"
-  for trace_id in $(grep -Eo '"traceID":"[0-9a-f]+"' <<<"$search" | cut -d'"' -f4 | sort -u); do
+  while IFS= read -r trace_id; do
     body="$(curl -fsS "${TEMPO_URL}/api/traces/${trace_id}" 2>/dev/null || true)"
     if trace_has_all_services "$body"; then
       trace_ok="$trace_id"
       break
     fi
-  done
+  done < <(grep -Eo '"traceID":"[0-9a-f]+"' <<<"$search" | cut -d'"' -f4 | sort -u)
   [ -n "$trace_ok" ] && break
   sleep 3
 done
