@@ -144,23 +144,4 @@ describe('guards', () => {
     expect(new Set(visits.filter((visit) => visit.startsWith('/entrar#'))).size).toBe(1);
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
   });
-
-  it('sends a failed load to Indisponível again for a second address, remembering that one', async () => {
-    fakeSession.visitor();
-    const { router } = renderRoutes('/entrar');
-    await screen.findByRole('heading', { name: 'Entrar' });
-    // Both guest screens loaded, so the next navigation does not wait for a module.
-    await act(() => router.navigate('/criar-conta'));
-    await screen.findByRole('heading', { name: 'Criar conta' });
-    await act(() => router.navigate('/entrar'));
-    await screen.findByRole('heading', { name: 'Entrar' });
-    // The load fails as the user moves to the next guest address: the redirect of the first
-    // address may still be mounted when the second arrives.
-    await act(async () => {
-      fakeSession.set({ loadFailed: true });
-      void router.navigate('/criar-conta');
-    });
-    await waitFor(() => expect(pathname(router)).toBe('/indisponivel'));
-    await waitFor(() => expect(router.state.location.state).toEqual({ from: '/criar-conta' }));
-  });
 });

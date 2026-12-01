@@ -58,4 +58,17 @@ describe('back arrow', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Voltar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/inicio'));
   });
+
+  it('goes to Início after the browser went back two entries to the first screen', async () => {
+    const { router } = renderRoutes('/notificacoes');
+    await screen.findByRole('heading', { level: 1, name: 'Notificações' });
+    await act(() => router.navigate('/extrato'));
+    await screen.findByRole('heading', { level: 1, name: 'Extrato' });
+    await act(() => router.navigate('/minha-conta'));
+    await screen.findByRole('heading', { level: 1, name: 'Minha conta' });
+    await act(() => router.navigate(-2));
+    await screen.findByRole('heading', { level: 1, name: 'Notificações' });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/inicio'));
+  });
 });
