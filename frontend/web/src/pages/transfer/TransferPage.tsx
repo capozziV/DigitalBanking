@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { BackButton } from '@/components/BackButton';
 import { GlassPanel } from '@/design/GlassPanel';
 import type { DailyLimit } from '@/lib/api-types';
 import { bff } from '@/lib/bff-client';
@@ -23,6 +25,7 @@ interface Outcome {
 /** Transfer by phone in three steps (who, how much, confirm) and the result of the transfer. */
 export function TransferPage() {
   const { email } = useSession();
+  const navigate = useNavigate();
   const [step, setStep] = useState<TransferStep>('phone');
   const [phone, setPhone] = useState('');
   const [recipient, setRecipient] = useState<{ name: string; token: string; phone: string } | null>(
@@ -110,10 +113,26 @@ export function TransferPage() {
     void limit.refetch();
   };
 
+  // The ← goes back one step keeping what was typed; the first step and the result leave to Início.
+  const previous: Partial<Record<TransferStep, Exclude<TransferStep, 'result'>>> = {
+    amount: 'phone',
+    confirm: 'amount',
+  };
+  const previousStep = previous[step];
+  const back = (): void => {
+    if (previousStep) goTo(previousStep);
+    else void navigate('/inicio');
+  };
+
   const changeCents = useCallback((next: number) => setCents(next), []);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <BackButton
+        label={previousStep ? 'Voltar ao passo anterior' : 'Voltar ao início'}
+        disabled={busy}
+        onBack={back}
+      />
       <h1 className="sr-only">Transferir</h1>
       {step !== 'result' ? <StepBar current={step} disabled={busy} onGo={goTo} /> : null}
       <GlassPanel className="flex flex-col gap-5 p-5 sm:p-6">

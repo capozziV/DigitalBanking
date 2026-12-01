@@ -1,3 +1,4 @@
+import { BackButton } from '@/components/BackButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { GlassPanel } from '@/design/GlassPanel';
@@ -55,7 +56,8 @@ export function StatementPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 font-heading text-3xl font-bold tracking-[-0.03em]">Extrato</h1>
+      <BackButton />
+      <h1 className="mt-2 mb-6 font-heading text-3xl font-bold tracking-[-0.03em]">Extrato</h1>
       {failed ? <LoadError onRetry={() => void loadMore()} /> : null}
       {loaded ? (
         <Reveal>

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BffError, bff, type BffInit } from '@/lib/bff-client';
 import { fakeSession } from '@/test/fake-session';
+import { Route, Routes, useLocation } from 'react-router';
 import { renderWithProviders } from '@/test/render';
 import { TransferPage } from './TransferPage';
 
@@ -288,6 +289,51 @@ describe('steps bar', () => {
       expect(button).toHaveTextContent(label);
       expect(button).not.toHaveAttribute('aria-label');
     }
+  });
+});
+
+describe('back arrow', () => {
+  function Where() {
+    return <p data-testid="where">{useLocation().pathname}</p>;
+  }
+  const renderOnRoute = () =>
+    renderWithProviders(
+      <Routes>
+        <Route path="/transferir" element={<TransferPage />} />
+        <Route path="*" element={<Where />} />
+      </Routes>,
+      { route: '/transferir' },
+    );
+  const arrow = (name: string) => screen.getByRole('button', { name });
+
+  it('goes back one step at a time keeping what was typed, and from the first step to Início', async () => {
+    renderOnRoute();
+    await lookUp();
+    await enterAmount();
+    await user().click(arrow('Voltar ao passo anterior'));
+    expect(await screen.findByRole('status', { name: 'Valor' })).toHaveTextContent('R$ 25,00');
+    await user().click(arrow('Voltar ao passo anterior'));
+    expect(await screen.findByLabelText('Celular do destinatário')).toHaveValue('(11) 98765-4321');
+    await user().click(arrow('Voltar ao início'));
+    expect(await screen.findByTestId('where')).toHaveTextContent('/inicio');
+  });
+
+  it('is disabled while the transfer is being sent', async () => {
+    renderOnRoute();
+    await fillIn();
+    const post = await confirm();
+    expect(arrow('Voltar ao passo anterior')).toBeDisabled();
+    await fail(post);
+    expect(arrow('Voltar ao passo anterior')).toBeEnabled();
+  });
+
+  it('goes to Início from the result', async () => {
+    renderOnRoute();
+    await fillIn();
+    await answer(await confirm(), { id: 't1', status: 'PENDING' });
+    await screen.findByRole('region', { name: 'Resultado da transferência' });
+    await user().click(arrow('Voltar ao início'));
+    expect(await screen.findByTestId('where')).toHaveTextContent('/inicio');
   });
 });
 

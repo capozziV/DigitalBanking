@@ -1,3 +1,4 @@
+import { BackButton } from '@/components/BackButton';
 import { useState, type FormEvent } from 'react';
 import { BalanceSummary } from '@/components/BalanceSummary';
 import { Button } from '@/components/ui/button';
@@ -86,7 +87,8 @@ export function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 font-heading text-3xl font-bold tracking-[-0.03em]">Minha conta</h1>
+      <BackButton />
+      <h1 className="mt-2 mb-6 font-heading text-3xl font-bold tracking-[-0.03em]">Minha conta</h1>
 
       {account ? (
         <Reveal className="mb-6 flex justify-center">
