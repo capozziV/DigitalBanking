@@ -151,15 +151,17 @@ describe('motion', () => {
       { initialEntries: ['/a'] },
     );
     render(<RouterProvider router={router} />);
-    const first = (await screen.findByText('primeira')).parentElement!;
-    expect(first.style.opacity).not.toBe('0');
+    // A fading screen may already be a frame into the fade when read: below full opacity is enough.
+    const fading = (text: string): boolean =>
+      Number(screen.getByText(text).parentElement!.style.opacity) < 1;
+    await screen.findByText('primeira');
+    expect(screen.getByText('primeira').parentElement!.style.opacity).toBe('1');
 
     await act(() => router.navigate('/b'));
-    const next = screen.getByText('segunda').parentElement!;
-    expect(next.style.opacity).toBe('0');
+    expect(fading('segunda')).toBe(true);
 
     await act(() => router.navigate('/a'));
-    expect(screen.getByText('primeira').parentElement!.style.opacity).toBe('0');
+    expect(fading('primeira')).toBe(true);
   });
 
   it('formats negative amounts exactly', () => {
