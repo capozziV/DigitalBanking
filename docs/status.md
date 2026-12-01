@@ -2,10 +2,10 @@
 
 > Resumo do projeto, atualizado pela coordenadora ao fim de cada tarefa. Tasks, débito técnico, decisões pendentes e tarefas do usuário ficam no board.
 
-**Última atualização:** 2026-11-30
+**Última atualização:** 2026-12-01
 **Board:** [Digital Banking no GitHub Projects](https://github.com/users/capozziV/projects/2)
 **Fase atual:** etapas 0 a 9 na `main`. Em 2026-11-23 entraram: DynamoDB Local com volume (#234, PR #248, ADR 0027), com o extrato da stack local `capzzpay` recuperado pelo outbox; retentativa de ~1 hora antes da DLQ do extrato (#239, PR #251); débitos #222/#238 (PR #243), #223 (PR #245) e #152 (PR #249). Minor novos em Ready: #244, #246, #247, #250.
-**Próximo passo:** etapa 10 de observabilidade (#202) completa na branch `etapa-10` (Tasks 1–8 e correções da revisão final juntadas; build completo de 1721 testes verde na revisão final), em PR para a `main`. Antes do merge falta a decisão do usuário sobre `transfer.id` nos spans de consumo (spec §10.1, ainda não registrada na §11 de desvios). Depois do merge: migrar a stack `capzzpay` com backup e sessão de teste com o usuário (plano, seção "Depois do merge"). A etapa 11 (#261, no Backlog) começa só quando o usuário mandar. Seguem os débitos em Ready, o #275 novo e a subida real na AWS (#182, depende de #219 e #224).
+**Próximo passo:** etapa 10 de observabilidade (#202) completa na branch `etapa-10` (Tasks 1–8 e correções da revisão final juntadas; build completo de 1721 testes verde na revisão final), no PR #276 para a `main`. Em 2026-12-01 o usuário decidiu não pôr `transfer.id` nos spans de consumo (desvio 6 da §11 da spec e ADR 0028); o CI do PR estava vermelho em `lint` (shellcheck) e `helm` (permissão do `check-config.sh` do coletor), com correção do Rafael em `etapa-10-ci`. Falta: juntar a correção, CI verde, revisão da Beatriz e merge. Depois do merge: migrar a stack `capzzpay` com backup e sessão de teste com o usuário (plano, seção "Depois do merge"). A etapa 11 (#261, no Backlog) começa só quando o usuário mandar. Seguem os débitos em Ready, o #275 novo e a subida real na AWS (#182, depende de #219 e #224).
 
 ## Handoff da etapa 9 (2026-11-22)
 O checkout principal está na `main` 132 commits atrás e com um `docs/status.md` antigo: vale este arquivo, no worktree da etapa. Há mudanças não commitadas no checkout principal (memória de agentes, grafo) e em cerca de 35 worktrees: não descarte sem olhar.
