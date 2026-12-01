@@ -126,7 +126,7 @@ export async function typeAmount(page: Page, amount: string): Promise<void> {
     await page.getByRole('button', { name: digit, exact: true }).click();
   }
   await expect(page.getByRole('status', { name: 'Valor' })).toHaveText(
-    new RegExp(`^R\\$\\s${amount.replace('.', '\\.')}$`),
+    new RegExp(`^R\\$\\s${amount.replaceAll('.', '\\.')}$`),
   );
 }
 
