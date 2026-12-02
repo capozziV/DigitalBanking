@@ -18,3 +18,19 @@ class PhoneAlreadyInUseException(
 
 /** A service caller (machine token) has no customer of its own: it cannot register one or read "me". */
 class CallerHasNoCustomerException : RuntimeException("the caller is not a customer")
+
+/** The contact does not exist or belongs to another customer (the same answer, so ids do not leak). */
+class ContactNotFoundException(
+    val contactId: UUID,
+) : RuntimeException("contact $contactId not found")
+
+/** The recipient cannot be saved as a contact; [reason] is `self` or `no_open_account`. */
+class InvalidContactRecipientException(
+    val reason: String,
+) : RuntimeException("the recipient cannot be a contact: $reason")
+
+/** The customer already has the maximum number of contacts. */
+class ContactLimitReachedException : RuntimeException("the contact limit was reached")
+
+/** Thrown by the repository when the owner already has a contact for the recipient (a race between two saves). */
+class ContactAlreadyExistsException : RuntimeException("the contact already exists")

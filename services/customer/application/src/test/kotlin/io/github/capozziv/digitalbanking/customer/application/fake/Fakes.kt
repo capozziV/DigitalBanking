@@ -1,9 +1,14 @@
 package io.github.capozziv.digitalbanking.customer.application.fake
 
+import io.github.capozziv.digitalbanking.customer.application.ContactAlreadyExistsException
 import io.github.capozziv.digitalbanking.customer.application.PhoneAlreadyInUseException
+import io.github.capozziv.digitalbanking.customer.application.port.AccountOwnerRepository
+import io.github.capozziv.digitalbanking.customer.application.port.ContactRepository
+import io.github.capozziv.digitalbanking.customer.application.port.ContactView
 import io.github.capozziv.digitalbanking.customer.application.port.CustomerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.EventOutbox
 import io.github.capozziv.digitalbanking.customer.application.port.TransactionRunner
+import io.github.capozziv.digitalbanking.customer.domain.Contact
 import io.github.capozziv.digitalbanking.customer.domain.Customer
 import io.github.capozziv.digitalbanking.customer.domain.CustomerEvent
 import io.github.capozziv.digitalbanking.customer.domain.PhoneNumber
@@ -83,4 +88,80 @@ class MutableClock(
     fun advance(seconds: Long) {
         now = now.plusSeconds(seconds)
     }
+}
+
+class InMemoryContactRepository(
+    private val customers: InMemoryCustomerRepository,
+) : ContactRepository {
+    private val contacts = linkedMapOf<UUID, Contact>()
+
+    /** Makes the next [insert] lose a race: the pair is stored by "another request" and the insert throws. */
+    var raceWith: Contact? = null
+
+    override fun findByOwnerAndRecipient(
+        owner: UUID,
+        recipient: UUID,
+    ): Contact? = contacts.values.firstOrNull { it.ownerCustomerId == owner && it.recipientCustomerId == recipient }
+
+    override fun findById(id: UUID): Contact? = contacts[id]
+
+    override fun countByOwner(owner: UUID): Int = contacts.values.count { it.ownerCustomerId == owner }
+
+    override fun insert(contact: Contact) {
+        raceWith?.let {
+            raceWith = null
+            contacts[it.id] = it
+        }
+        if (findByOwnerAndRecipient(contact.ownerCustomerId, contact.recipientCustomerId) != null) throw ContactAlreadyExistsException()
+        contacts[contact.id] = contact
+    }
+
+    override fun updateName(contact: Contact) {
+        check(contact.id in contacts) { "contact ${contact.id} does not exist" }
+        contacts[contact.id] = contact
+    }
+
+    override fun delete(id: UUID) {
+        contacts.remove(id)
+    }
+
+    override fun deleteByRecipient(recipient: UUID): Int {
+        val ids = contacts.values.filter { it.recipientCustomerId == recipient }.map { it.id }
+        ids.forEach(contacts::remove)
+        return ids.size
+    }
+
+    override fun listViewsByOwner(owner: UUID): List<ContactView> =
+        contacts.values
+            .filter { it.ownerCustomerId == owner }
+            .sortedBy { it.name.value.lowercase() }
+            .map {
+                val recipient = customers.findById(it.recipientCustomerId)!!
+                ContactView(it, recipient.name, recipient.phone)
+            }
+}
+
+class InMemoryAccountOwnerRepository : AccountOwnerRepository {
+    private data class Row(
+        val customerId: UUID,
+        var closedAt: Instant?,
+    )
+
+    private val rows = mutableMapOf<UUID, Row>()
+
+    override fun recordOpened(
+        accountId: UUID,
+        customerId: UUID,
+    ) {
+        rows.putIfAbsent(accountId, Row(customerId, null))
+    }
+
+    override fun recordClosed(
+        accountId: UUID,
+        at: Instant,
+    ): UUID? = rows[accountId]?.also { it.closedAt = it.closedAt ?: at }?.customerId
+
+    override fun ownerOf(accountId: UUID): UUID? = rows[accountId]?.customerId
+
+    override fun hasOpenAccount(customerId: UUID): Boolean = rows.values.any { it.customerId == customerId && it.closedAt == null }
 }
