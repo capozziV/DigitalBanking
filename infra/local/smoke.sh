@@ -281,6 +281,20 @@ echo "OK: limite diario da conta $source_id (limite:usado:disponivel): $daily_li
 check_notification "$source_customer" "$source_token" TRANSFER_SENT
 check_notification "$destination_customer" "$destination_token" TRANSFER_RECEIVED
 
+# --- sugestoes de contato (customer) ---
+# O customer consome TransferCompleted (fila customer-transfers.fifo) e grava a contraparte no Redis; espera ate 30 s.
+suggested=""
+for _ in $(seq 1 30); do
+  suggested=$(call 200 "$source_token" GET /customers/me/suggestions | jq -r --arg c "$destination_customer" '[.[] | select(.customerId == $c)] | length')
+  [ "$suggested" != "1" ] || break
+  sleep 1
+done
+if [ "$suggested" != "1" ]; then
+  echo "FALHA: sugestao do destinatario $destination_customer ausente para o remetente $source_customer" >&2
+  exit 1
+fi
+echo "OK: sugestao de contato do remetente traz o destinatario da transferencia $transfer_id"
+
 # --- statement ---
 # O statement consome a fila statement-accounts.fifo; espera ate 30 s pelos tres lancamentos da conta do passo 1.
 statement=""
