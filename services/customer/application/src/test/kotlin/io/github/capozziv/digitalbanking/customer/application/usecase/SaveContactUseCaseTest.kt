@@ -56,6 +56,16 @@ class SaveContactUseCaseTest {
     }
 
     @Test
+    fun `saving locks the owner row so concurrent saves respect the limit`() {
+        val ana = withOpenAccount()
+        val locksBefore = customers.locks
+
+        save.execute(Caller.Customer(me), ana, "Ana")
+
+        assertThat(customers.locks - locksBefore).isEqualTo(1)
+    }
+
+    @Test
     fun `saving the same recipient twice returns the existing contact without renaming it`() {
         val ana = withOpenAccount()
         val first = save.execute(Caller.Customer(me), ana, "Ana")

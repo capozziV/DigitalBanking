@@ -9,6 +9,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestPropertySource
 import org.testcontainers.postgresql.PostgreSQLContainer
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.random.Random
 
@@ -36,6 +37,22 @@ abstract class CustomerIntegrationTest {
     /** Marks as published every pending outbox event, such as those left by other tests on the shared database. */
     protected fun markPendingOutboxEventsPublished() {
         ownerJdbc.sql("update outbox set published_at = now() where published_at is null").update()
+    }
+
+    /** Inserts an active customer straight into the table, as the owner user; returns its id. */
+    protected fun insertCustomer(
+        name: String = "Someone",
+        phone: String = nextPhone(),
+    ): UUID {
+        val id = UUID.randomUUID()
+        ownerJdbc
+            .sql("insert into customer (id, name, email, phone, status) values (:id, :name, :email, :phone, 'ACTIVE')")
+            .param("id", id)
+            .param("name", name)
+            .param("email", "$id@example.test")
+            .param("phone", phone)
+            .update()
+        return id
     }
 
     companion object {

@@ -91,6 +91,13 @@ class ManageContactsUseCaseTest {
     }
 
     @Test
+    fun `renaming a contact of another owner with an invalid name is not found rather than a bad name`() {
+        val saved = save.execute(Caller.Customer(me), other, "Mine")
+
+        assertThatThrownBy { rename.execute(Caller.Customer(other), saved.id, "   ") }.isInstanceOf(ContactNotFoundException::class.java)
+    }
+
+    @Test
     fun `deletes an own contact and deleting again is not found`() {
         val saved = save.execute(Caller.Customer(me), other, "Mine")
 

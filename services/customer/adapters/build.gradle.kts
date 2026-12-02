@@ -15,5 +15,5 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation(libs.flyway.postgresql)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
-    runtimeOnly(libs.postgresql)
+    implementation(libs.postgresql) // PSQLException names the violated constraint (JdbcContactRepository)
 }
