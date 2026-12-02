@@ -106,7 +106,7 @@ Em `.superpowers/brainstorm/*/content/telas-noite-apple.html`, fora do git. Resu
 - **Vite + React + TypeScript**, SPA estático servido pelo nginx sem root, como hoje.
 - **Tailwind CSS** e **shadcn/ui** (componentes copiados para `frontend/web/src/components/ui`), com o tema escuro da Noite Apple em variáveis CSS (tokens).
 - **React Router** para as rotas e os guards, **TanStack Query** para as chamadas ao BFF, num cliente `fetch` único que faz o CSRF, o 401 e o BFF fora.
-- **Motion** para transições de tela e entrada de itens. O cartão e as luzes ficam em CSS puro.
+- **Animações em keyframes CSS** (desvio de #280, ver "Desvios"). O cartão e as luzes ficam em CSS puro.
 - **Vitest + Testing Library** nos testes de unidade, com o comportamento coberto pelos 224 testes atuais como checklist.
 - **ESLint + Prettier** no padrão do workspace, trocando `angular-eslint` pelas regras de React.
 - **Ferramentas de design no projeto:** Impeccable instalada no escopo do projeto, com o hook de design ligado e `PRODUCT.md`/`DESIGN.md` gerados pelo `init` e pelo `document`; shadcn MCP no `.mcp.json` do projeto. O 21st MCP já está no escopo local do usuário (a chave fica fora do git). Modo `live` da Impeccable só com `IMPECCABLE_LIVE_COPY_AGENT=chat`.
@@ -136,3 +136,6 @@ Escolhas da coordenadora:
 - Quais componentes vêm do shadcn, quais do 21st e quais são próprios.
 - A fonte: sem Inter; de preferência uma fonte de sistema (SF Pro no Apple) com uma alternativa livre definida no `DESIGN.md`.
 - Microinterações (hover, toque, estados de carregamento e de vazio).
+
+## Desvios
+1. **Animações em CSS no lugar do Motion (#280, 2026-12-01):** para levar Transferir e Minha conta a ≥ 90 no Lighthouse mobile, as entradas dos itens, a transição entre telas e o selo de status passaram a keyframes CSS (`design/effects.css`, só `opacity` e `transform`), e a dependência `motion` saiu; o chunk comum caiu de 78 para 47 KB gzip. O comportamento da spec se mantém, inclusive o desligamento com `prefers-reduced-motion`. Notas medidas (mediana de 3, mobile): Transferir 94, Minha conta 92. O gzip do nginx não precisou de mudança: o contêiner do web já comprimia.
