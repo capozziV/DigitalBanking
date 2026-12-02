@@ -25,7 +25,7 @@ _Código_: `CustomerStatus.BLOCKED`
 **Telefone**:
 Celular brasileiro do cliente, único entre clientes, usado para achar o destino da transferência.
 _Código_: `PhoneNumber`
-_Evite_: contato, número
+_Evite_: número
 
 **Usuário**:
 Identidade de login usada para autenticar um cliente; o cliente tem o mesmo id do seu usuário.
@@ -186,3 +186,15 @@ _Evite_: alerta, mensagem
 **Tipo de notificação**:
 Categoria da notificação, que define o texto mostrado ao cliente; valores Boas-vindas, Tipo de conta alterado, Transferência enviada, Transferência recebida, Transferência recusada, Transferência devolvida, Conta bloqueada, Conta desbloqueada e Conta encerrada.
 _Código_: `NotificationKind` (valores `WELCOME`, `ACCOUNT_TYPE_CHANGED`, `TRANSFER_SENT`, `TRANSFER_RECEIVED`, `TRANSFER_FAILED`, `TRANSFER_COMPENSATED`, `ACCOUNT_BLOCKED`, `ACCOUNT_UNBLOCKED`, `ACCOUNT_CLOSED`)
+
+## Contatos
+
+**Contato**:
+Pessoa que o cliente salvou, com um nome que ele escolhe, para transferir para ela de novo.
+_Código_: `Contact`
+_Evite_: favorito, agenda, beneficiário
+
+**Sugestão de contato**:
+Pessoa com quem o cliente transferiu por último, enviando ou recebendo, mostrada na Home para começar uma transferência.
+_Código_: `ContactSuggestion`
+_Evite_: recente, favorito, histórico
