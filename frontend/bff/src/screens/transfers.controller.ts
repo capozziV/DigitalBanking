@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Headers,
+  Inject,
   NotFoundException,
   Param,
   Post,
@@ -14,9 +15,13 @@ import {
 import { BackendClient, BackendProblemError } from '../backend/backend-client.js';
 import { CurrentSession, SessionGuard } from '../session/session.guard.js';
 import type { Session } from '../session/session.service.js';
+import type { Logger } from 'pino';
+import { LOGGER } from '../observability/logger.js';
 import { annotateTransfer } from '../observability/otel.js';
+import { readContactName, type ContactDTO } from './contacts.js';
 import { normalizePhone } from './phone.js';
-import { RecipientTokenService } from './recipient-token.js';
+import { RecipientTokenService, type RecipientOrigin } from './recipient-token.js';
+import { SuggestionTokenService } from './suggestion-token.js';
 import { UUID, isNotFound, type AccountDTO, type CustomerDTO, type TransferDTO } from './views.js';
 
 const MAX_IDEMPOTENCY_KEY_LENGTH = 255;
@@ -46,6 +51,12 @@ const GENERIC_REASON = 'A transferência não pôde ser concluída.';
 const RETURNED_WITHOUT_REASON =
   'A transferência não pôde ser concluída e o valor voltou para a sua conta.';
 
+/** The name of `saveContact: { name }`, or null when the customer did not ask to save the contact. */
+function readSaveContactName(saveContact: unknown): string | null {
+  if (saveContact === undefined || saveContact === null || saveContact === false) return null;
+  return readContactName((saveContact as { name?: unknown }).name);
+}
+
 function reasonOf(status: string, code: string | null): string | null {
   if (code !== null) return REASONS.get(code) ?? GENERIC_REASON;
   return status === 'COMPENSATED' ? RETURNED_WITHOUT_REASON : null;
@@ -63,14 +74,26 @@ export class TransfersController {
   constructor(
     private readonly backend: BackendClient,
     private readonly tokens: RecipientTokenService,
+    private readonly suggestionTokens: SuggestionTokenService,
+    @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
   // Declared before `:id` so that "recipient" is not read as an id.
   @Get('recipient')
-  async recipient(@CurrentSession() session: Session, @Query('phone') phone?: unknown) {
+  async recipient(
+    @CurrentSession() session: Session,
+    @Query('phone') phone?: unknown,
+    @Query('suggestion') suggestion?: unknown,
+  ) {
+    return suggestion !== undefined
+      ? this.recipientBySuggestion(session, suggestion)
+      : this.recipientByPhone(session, phone);
+  }
+
+  private async recipientByPhone(session: Session, phone: unknown) {
     const e164 = normalizePhone(phone);
     const options = { token: session.accessToken };
-    const [found, me] = await Promise.all([
+    const [found, me, contacts] = await Promise.all([
       this.backend
         .get<RecipientLookupDTO>(
           'customer',
@@ -87,6 +110,7 @@ export class TransfersController {
           throw error;
         }),
       this.backend.get<CustomerDTO>('customer', '/customers/me', options),
+      this.contactsOf(session),
     ]);
     if (found.customerId === me.id) {
       throw new UnprocessableEntityException({
@@ -94,25 +118,106 @@ export class TransfersController {
         message: 'Não é possível transferir para você mesmo.',
       });
     }
+    return this.issueRecipient(
+      session,
+      found.customerId,
+      found.fullName,
+      contacts,
+      'Este telefone não tem conta para receber.',
+      'phone',
+    );
+  }
+
+  /** The customer behind a suggestion's `ref` replaces the phone lookup; everything after it is the same. */
+  private async recipientBySuggestion(session: Session, ref: unknown) {
+    const [suggestion, contacts] = await Promise.all([
+      this.suggestionTokens.resolve(ref, session.id),
+      this.contactsOf(session),
+    ]);
+    if (!suggestion) {
+      throw new BadRequestException({
+        code: 'invalid_suggestion',
+        message: 'Sugestão expirada. Volte ao início e escolha de novo.',
+      });
+    }
+    return this.issueRecipient(
+      session,
+      suggestion.customerId,
+      suggestion.name,
+      contacts,
+      'Esta pessoa não tem conta aberta para receber.',
+      'suggestion',
+    );
+  }
+
+  private async issueRecipient(
+    session: Session,
+    customerId: string,
+    name: string,
+    contacts: ContactDTO[],
+    noAccountMessage: string,
+    origin: RecipientOrigin,
+  ) {
     const account = await this.backend
       .get<{ accountId: string }>(
         'accounts',
-        `/accounts/recipient?customerId=${encodeURIComponent(found.customerId)}`,
-        options,
+        `/accounts/recipient?customerId=${encodeURIComponent(customerId)}`,
+        { token: session.accessToken },
       )
       .catch((error: unknown) => {
         if (isNotFound(error)) {
           throw new NotFoundException({
             code: 'recipient_without_account',
-            message: 'Este telefone não tem conta para receber.',
+            message: noAccountMessage,
           });
         }
         throw error;
       });
+    const isContact = contacts.some((contact) => contact.recipientCustomerId === customerId);
     return {
-      recipientName: found.fullName,
-      recipientToken: await this.tokens.issue(account.accountId, found.fullName, session.id),
+      recipientName: name,
+      recipientToken: await this.tokens.issue(
+        account.accountId,
+        name,
+        session.id,
+        customerId,
+        origin,
+      ),
+      isContact,
+      // Only a person looked up by the typed phone may be saved: a contact shows the phone, a suggestion must not leak it.
+      canSaveContact: origin === 'phone' && !isContact,
     };
+  }
+
+  /** Whether the customer already saved the person is a convenience: unreadable contacts count as none. */
+  private contactsOf(session: Session): Promise<ContactDTO[]> {
+    return this.backend
+      .get<ContactDTO[]>('customer', '/customers/me/contacts', { token: session.accessToken })
+      .catch(() => []);
+  }
+
+  /** Saves the recipient as a contact; the transfer is already created, so a failure only becomes `false`. */
+  private async saveContact(
+    session: Session,
+    recipientCustomerId: string | null,
+    name: string,
+  ): Promise<boolean> {
+    if (recipientCustomerId === null) return false;
+    try {
+      await this.backend.post<ContactDTO>(
+        'customer',
+        '/customers/me/contacts',
+        { recipientCustomerId, name },
+        { token: session.accessToken },
+      );
+      return true;
+    } catch (error) {
+      this.logger.warn(
+        { error: error instanceof Error ? error.message : typeof error },
+        'could not save the contact after the transfer',
+      );
+      return false;
+    }
   }
 
   @Post()
@@ -138,13 +243,21 @@ export class TransfersController {
         message: 'Informe um valor maior que zero.',
       });
     }
-    const destinationAccountId = await this.tokens.resolve(body?.['recipientToken'], session.id);
-    if (!destinationAccountId) {
+    const contactName = readSaveContactName(body?.['saveContact']);
+    const recipient = await this.tokens.resolveRecipient(body?.['recipientToken'], session.id);
+    if (!recipient) {
       throw new BadRequestException({
         code: 'invalid_recipient',
         message: 'Destinatário expirado. Busque o telefone de novo.',
       });
     }
+    if (contactName !== null && recipient.origin !== 'phone') {
+      throw new BadRequestException({
+        code: 'contact_not_allowed',
+        message: 'Para salvar como contato, busque a pessoa pelo telefone.',
+      });
+    }
+    const destinationAccountId = recipient.accountId;
     const options = { token: session.accessToken };
     const source = await this.backend.get<AccountDTO>('accounts', '/accounts/me', options);
     if (source.id === destinationAccountId) {
@@ -161,7 +274,19 @@ export class TransfersController {
         { ...options, idempotencyKey },
       );
       annotateTransfer(transfer.id);
-      return { id: transfer.id, status: transfer.status };
+      return {
+        id: transfer.id,
+        status: transfer.status,
+        ...(contactName === null
+          ? {}
+          : {
+              contactSaved: await this.saveContact(
+                session,
+                recipient.recipientCustomerId,
+                contactName,
+              ),
+            }),
+      };
     } catch (error) {
       // The saga refused it before taking any money (e.g. daily limit): the service answers 422 with the id of the
       // FAILED transfer. The screen follows it like any other, and shows the reason of the status.
@@ -173,7 +298,11 @@ export class TransfersController {
         UUID.test(error.problem['transferId'])
       ) {
         annotateTransfer(error.problem['transferId']);
-        return { id: error.problem['transferId'], status: 'FAILED' };
+        return {
+          id: error.problem['transferId'],
+          status: 'FAILED',
+          ...(contactName === null ? {} : { contactSaved: false }),
+        };
       }
       throw error;
     }

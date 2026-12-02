@@ -15,6 +15,7 @@ export const IDS = {
   otherAccount: '44444444-4444-4444-8444-44444444abcd',
   transfer: '55555555-5555-4555-8555-555555555555',
   notification: '66666666-6666-4666-8666-666666666666',
+  contact: '77777777-7777-4777-8777-777777777700',
 };
 
 export function serviceProblem(
