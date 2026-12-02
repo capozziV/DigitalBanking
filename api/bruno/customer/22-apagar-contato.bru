@@ -1,0 +1,17 @@
+meta {
+  name: Apagar contato
+  type: http
+  seq: 22
+}
+
+delete {
+  url: {{baseUrl}}/customers/me/contacts/{{contactId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("204 sem corpo", function () {
+    expect(res.status).to.equal(204);
+  });
+}

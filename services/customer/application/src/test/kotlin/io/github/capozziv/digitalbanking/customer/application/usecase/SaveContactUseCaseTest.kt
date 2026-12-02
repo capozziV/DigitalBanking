@@ -46,13 +46,17 @@ class SaveContactUseCaseTest {
     fun `saves the recipient with the trimmed name`() {
         val ana = withOpenAccount("Ana")
 
-        val saved = save.execute(Caller.Customer(me), ana, "  Aninha ")
+        val result = save.execute(Caller.Customer(me), ana, "  Aninha ")
+        val saved = result.view.contact
 
         assertThat(saved.name).isEqualTo(ContactName("Aninha"))
         assertThat(saved.ownerCustomerId).isEqualTo(me)
         assertThat(saved.recipientCustomerId).isEqualTo(ana)
         assertThat(saved.createdAt).isEqualTo(clock.instant())
         assertThat(contacts.findById(saved.id)).isEqualTo(saved)
+        assertThat(result.created).isTrue()
+        assertThat(result.view.recipientName).isEqualTo("Ana")
+        assertThat(result.view.recipientPhone).isEqualTo(customers.findById(ana)!!.phone)
     }
 
     @Test
@@ -68,10 +72,12 @@ class SaveContactUseCaseTest {
     @Test
     fun `saving the same recipient twice returns the existing contact without renaming it`() {
         val ana = withOpenAccount()
-        val first = save.execute(Caller.Customer(me), ana, "Ana")
+        val first = save.execute(Caller.Customer(me), ana, "Ana").view.contact
 
-        val second = save.execute(Caller.Customer(me), ana, "Another name")
+        val result = save.execute(Caller.Customer(me), ana, "Another name")
+        val second = result.view.contact
 
+        assertThat(result.created).isFalse()
         assertThat(second.id).isEqualTo(first.id)
         assertThat(second.name).isEqualTo(ContactName("Ana"))
         assertThat(contacts.countByOwner(me)).isEqualTo(1)
@@ -83,9 +89,10 @@ class SaveContactUseCaseTest {
         val winner = Contact(UUID.randomUUID(), me, ana, ContactName("Winner"), clock.instant(), clock.instant())
         contacts.raceWith = winner
 
-        val saved = save.execute(Caller.Customer(me), ana, "Loser")
+        val result = save.execute(Caller.Customer(me), ana, "Loser")
 
-        assertThat(saved).isEqualTo(winner)
+        assertThat(result.view.contact).isEqualTo(winner)
+        assertThat(result.created).isFalse()
         assertThat(contacts.countByOwner(me)).isEqualTo(1)
     }
 
@@ -124,10 +131,14 @@ class SaveContactUseCaseTest {
     @Test
     fun `an existing recipient is returned even when the owner is at the limit`() {
         val first = withOpenAccount()
-        val saved = save.execute(Caller.Customer(me), first, "First")
+        val saved = save.execute(Caller.Customer(me), first, "First").view.contact
         repeat(99) { save.execute(Caller.Customer(me), withOpenAccount(), "Contact $it") }
 
-        assertThat(save.execute(Caller.Customer(me), first, "Again").id).isEqualTo(saved.id)
+        assertThat(
+            save
+                .execute(Caller.Customer(me), first, "Again")
+                .view.contact.id,
+        ).isEqualTo(saved.id)
     }
 
     @Test

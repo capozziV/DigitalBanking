@@ -2,6 +2,7 @@ package io.github.capozziv.digitalbanking.customer.bootstrap.persistence
 
 import io.github.capozziv.digitalbanking.customer.adapters.persistence.JdbcContactRepository
 import io.github.capozziv.digitalbanking.customer.application.ContactAlreadyExistsException
+import io.github.capozziv.digitalbanking.customer.application.ContactNotFoundException
 import io.github.capozziv.digitalbanking.customer.bootstrap.CustomerIntegrationTest
 import io.github.capozziv.digitalbanking.customer.domain.Contact
 import io.github.capozziv.digitalbanking.customer.domain.ContactName
@@ -81,6 +82,34 @@ class JdbcContactRepositoryIntegrationTest : CustomerIntegrationTest() {
 
         assertThat(contacts.findById(saved.id)).isEqualTo(renamed)
         assertThat(contacts.findById(saved.id)!!.createdAt).isEqualTo(createdAt)
+    }
+
+    @Test
+    fun `updating the name of a contact deleted in the meantime is not found`() {
+        val saved = contact(insertCustomer(), insertCustomer()).also(contacts::insert)
+        contacts.delete(saved.id)
+
+        assertThatThrownBy { contacts.updateName(saved.rename(ContactName("Late"), createdAt)) }
+            .isInstanceOf(ContactNotFoundException::class.java)
+    }
+
+    @Test
+    fun `reads one contact with the current name and phone of the recipient`() {
+        val ana = insertCustomer("Ana Souza")
+        val saved = contact(insertCustomer(), ana, "Aninha").also(contacts::insert)
+        val phone = nextPhone()
+        ownerJdbc
+            .sql("update customer set phone = :phone, name = 'Ana Lima' where id = :id")
+            .param("phone", phone)
+            .param("id", ana)
+            .update()
+
+        val view = contacts.findViewById(saved.id)!!
+
+        assertThat(view.contact).isEqualTo(saved)
+        assertThat(view.recipientName).isEqualTo("Ana Lima")
+        assertThat(view.recipientPhone).isEqualTo(PhoneNumber(phone))
+        assertThat(contacts.findViewById(UUID.randomUUID())).isNull()
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.capozziv.digitalbanking.customer.adapters.persistence
 
 import io.github.capozziv.digitalbanking.customer.application.ContactAlreadyExistsException
+import io.github.capozziv.digitalbanking.customer.application.ContactNotFoundException
 import io.github.capozziv.digitalbanking.customer.application.port.ContactRepository
 import io.github.capozziv.digitalbanking.customer.application.port.ContactView
 import io.github.capozziv.digitalbanking.customer.domain.Contact
@@ -81,7 +82,8 @@ class JdbcContactRepository(
                 .param("updatedAt", contact.updatedAt.atOffset(ZoneOffset.UTC))
                 .param("id", contact.id)
                 .update()
-        check(updated == 1) { "contact ${contact.id} was not updated" }
+        // Deleted between the read of the use case and this update (no row lock): the contact is gone, a 404.
+        if (updated == 0) throw ContactNotFoundException(contact.id)
     }
 
     override fun delete(id: UUID) {
@@ -94,18 +96,19 @@ class JdbcContactRepository(
             .param("recipient", recipient)
             .update()
 
+    override fun findViewById(id: UUID): ContactView? =
+        jdbcClient
+            .sql("$VIEW_SELECT where c.id = :id")
+            .param("id", id)
+            .query(VIEW_ROW_MAPPER)
+            .optional()
+            .orElse(null)
+
     override fun listViewsByOwner(owner: UUID): List<ContactView> =
         jdbcClient
-            .sql(
-                """
-                select ${COLUMNS.split(", ").joinToString { "c.$it" }}, r.name as recipient_name, r.phone as recipient_phone
-                from contact c
-                join customer r on r.id = c.recipient_customer_id
-                where c.owner_customer_id = :owner
-                order by lower(c.name), c.id
-                """.trimIndent(),
-            ).param("owner", owner)
-            .query { rs, _ -> ContactView(contactOf(rs), rs.getString("recipient_name"), PhoneNumber(rs.getString("recipient_phone"))) }
+            .sql("$VIEW_SELECT where c.owner_customer_id = :owner order by lower(c.name), c.id")
+            .param("owner", owner)
+            .query(VIEW_ROW_MAPPER)
             .list()
 
     private fun violatedConstraint(e: DuplicateKeyException): String? =
@@ -130,5 +133,16 @@ class JdbcContactRepository(
             )
 
         val CONTACT_ROW_MAPPER = RowMapper { rs, _ -> contactOf(rs) }
+
+        /** The contact with the current name and phone of the recipient, read from the customer table. */
+        val VIEW_SELECT =
+            """
+            select ${COLUMNS.split(", ").joinToString { "c.$it" }}, r.name as recipient_name, r.phone as recipient_phone
+            from contact c
+            join customer r on r.id = c.recipient_customer_id
+            """.trimIndent()
+
+        val VIEW_ROW_MAPPER =
+            RowMapper { rs, _ -> ContactView(contactOf(rs), rs.getString("recipient_name"), PhoneNumber(rs.getString("recipient_phone"))) }
     }
 }

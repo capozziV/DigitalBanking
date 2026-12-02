@@ -1,6 +1,7 @@
 package io.github.capozziv.digitalbanking.customer.application.fake
 
 import io.github.capozziv.digitalbanking.customer.application.ContactAlreadyExistsException
+import io.github.capozziv.digitalbanking.customer.application.ContactNotFoundException
 import io.github.capozziv.digitalbanking.customer.application.PhoneAlreadyInUseException
 import io.github.capozziv.digitalbanking.customer.application.port.AccountOwnerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.ContactRepository
@@ -117,7 +118,7 @@ class InMemoryContactRepository(
     }
 
     override fun updateName(contact: Contact) {
-        check(contact.id in contacts) { "contact ${contact.id} does not exist" }
+        if (contact.id !in contacts) throw ContactNotFoundException(contact.id)
         contacts[contact.id] = contact
     }
 
@@ -131,14 +132,18 @@ class InMemoryContactRepository(
         return ids.size
     }
 
+    override fun findViewById(id: UUID): ContactView? = contacts[id]?.let(::viewOf)
+
     override fun listViewsByOwner(owner: UUID): List<ContactView> =
         contacts.values
             .filter { it.ownerCustomerId == owner }
             .sortedBy { it.name.value.lowercase() }
-            .map {
-                val recipient = customers.findById(it.recipientCustomerId)!!
-                ContactView(it, recipient.name, recipient.phone)
-            }
+            .map(::viewOf)
+
+    private fun viewOf(contact: Contact): ContactView {
+        val recipient = customers.findById(contact.recipientCustomerId)!!
+        return ContactView(contact, recipient.name, recipient.phone)
+    }
 }
 
 class InMemoryAccountOwnerRepository : AccountOwnerRepository {

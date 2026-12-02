@@ -7,6 +7,7 @@ import io.github.capozziv.digitalbanking.customer.application.CustomerNotFoundEx
 import io.github.capozziv.digitalbanking.customer.application.InvalidContactRecipientException
 import io.github.capozziv.digitalbanking.customer.application.port.AccountOwnerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.ContactRepository
+import io.github.capozziv.digitalbanking.customer.application.port.ContactView
 import io.github.capozziv.digitalbanking.customer.application.port.CustomerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.TransactionRunner
 import io.github.capozziv.digitalbanking.customer.domain.Contact
@@ -14,6 +15,12 @@ import io.github.capozziv.digitalbanking.customer.domain.ContactName
 import io.github.capozziv.digitalbanking.security.Caller
 import java.time.Clock
 import java.util.UUID
+
+/** The saved contact with its recipient; [created] is false when the owner already had the recipient as a contact. */
+data class SaveContactResult(
+    val view: ContactView,
+    val created: Boolean,
+)
 
 /**
  * Saves the recipient as a contact of the caller. Idempotent by recipient: an existing contact is returned as is
@@ -31,13 +38,16 @@ class SaveContactUseCase(
         caller: Caller,
         recipientCustomerId: UUID,
         name: String,
-    ): Contact {
+    ): SaveContactResult {
         val owner = caller.ownCustomerId() ?: throw CallerHasNoCustomerException()
         val contactName = ContactName(name)
         return try {
             tx.inTransaction { save(owner, recipientCustomerId, contactName) }
         } catch (_: ContactAlreadyExistsException) {
-            tx.inReadOnlyTransaction { contacts.findByOwnerAndRecipient(owner, recipientCustomerId) }
+            // The winner of the race; it can only be missing if it was deleted in between, which the caller may retry.
+            tx
+                .inReadOnlyTransaction { contacts.findByOwnerAndRecipient(owner, recipientCustomerId)?.let { viewOf(it) } }
+                ?.let { SaveContactResult(it, created = false) }
                 ?: throw ContactAlreadyExistsException()
         }
     }
@@ -46,15 +56,19 @@ class SaveContactUseCase(
         owner: UUID,
         recipient: UUID,
         name: ContactName,
-    ): Contact {
+    ): SaveContactResult {
         customers.lockById(owner) ?: throw CustomerNotFoundException(owner)
-        contacts.findByOwnerAndRecipient(owner, recipient)?.let { return it }
+        contacts.findByOwnerAndRecipient(owner, recipient)?.let { return SaveContactResult(viewOf(it), created = false) }
         if (recipient == owner) throw InvalidContactRecipientException("self")
         if (!accountOwners.hasOpenAccount(recipient)) throw InvalidContactRecipientException("no_open_account")
         if (contacts.countByOwner(owner) >= MAX_CONTACTS) throw ContactLimitReachedException()
         val now = clock.instant()
-        return Contact(UUID.randomUUID(), owner, recipient, name, now, now).also(contacts::insert)
+        val contact = Contact(UUID.randomUUID(), owner, recipient, name, now, now).also(contacts::insert)
+        return SaveContactResult(viewOf(contact), created = true)
     }
+
+    /** Read in the transaction that wrote or found the contact, which still exists there. */
+    private fun viewOf(contact: Contact): ContactView = checkNotNull(contacts.findViewById(contact.id)) { "contact ${contact.id} vanished" }
 
     companion object {
         const val MAX_CONTACTS = 100

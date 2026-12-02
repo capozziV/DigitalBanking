@@ -61,8 +61,8 @@ class SaveContactConcurrencyIntegrationTest : CustomerIntegrationTest() {
 
             val results =
                 concurrently(
-                    { save.execute(Caller.Customer(owner), first, "First") },
-                    { save.execute(Caller.Customer(owner), second, "Second") },
+                    { save.execute(Caller.Customer(owner), first, "First").view.contact },
+                    { save.execute(Caller.Customer(owner), second, "Second").view.contact },
                 )
 
             assertThat(results.count { it.isSuccess }).describedAs("round $round: $results").isEqualTo(1)
@@ -82,8 +82,8 @@ class SaveContactConcurrencyIntegrationTest : CustomerIntegrationTest() {
 
             val results =
                 concurrently(
-                    { save.execute(Caller.Customer(owner), recipient, "First") },
-                    { save.execute(Caller.Customer(owner), recipient, "Second") },
+                    { save.execute(Caller.Customer(owner), recipient, "First").view.contact },
+                    { save.execute(Caller.Customer(owner), recipient, "Second").view.contact },
                 )
 
             val ids = results.map { it.getOrThrow().id }

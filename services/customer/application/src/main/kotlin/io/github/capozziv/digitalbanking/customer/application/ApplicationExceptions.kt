@@ -34,3 +34,11 @@ class ContactLimitReachedException : RuntimeException("the contact limit was rea
 
 /** Thrown by the repository when the owner already has a contact for the recipient (a race between two saves). */
 class ContactAlreadyExistsException : RuntimeException("the contact already exists")
+
+/**
+ * An event names an account whose owner is not known yet (its AccountOpened has not been consumed). The consumption
+ * fails, so the message comes back through the retries of the queue and, if it insists, goes to the DLQ.
+ */
+class UnknownAccountOwnerException(
+    val accountId: UUID,
+) : RuntimeException("the owner of account $accountId is not known")
