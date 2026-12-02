@@ -32,3 +32,4 @@ Registros de decisões arquiteturais. Formato: `NNNN-titulo-em-kebab-case.md`.
 | 0026 | Bônus de boas-vindas por cliente | aceito | [0026](0026-bonus-de-boas-vindas-por-cliente.md) |
 | 0027 | DynamoDB Local com volume no ambiente local | aceito | [0027](0027-dynamodb-local-com-volume.md) |
 | 0028 | Tracing distribuído com OpenTelemetry (substitui em parte o 0006) | aceito | [0028](0028-tracing-distribuido-com-opentelemetry.md) |
+| 0030 | Sugestões de contato num sorted set do Redis | aceito | [0030](0030-sugestoes-de-contato-no-redis.md) |
