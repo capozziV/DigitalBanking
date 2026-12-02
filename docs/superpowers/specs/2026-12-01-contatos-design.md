@@ -56,6 +56,7 @@ Para as sugestões (decisão do usuário, 2026-12-01):
 - **O que aparece (decisão do usuário, 2026-12-01):** nas sugestões, só o nome; o telefone de quem só te enviou dinheiro nunca chega ao navegador. Nos contatos, que o cliente salvou digitando o número, nome do contato e telefone completo.
 - Transferir a partir de um contato reusa o fluxo atual pelo telefone (`/customers/lookup` e token do destinatário). A partir de uma sugestão, o BFF recebe um identificador opaco da sugestão, pede ao `customer` a conta aberta daquela pessoa (rota interna nova, só para o BFF) e emite o mesmo token do destinatário, sem passar pelo telefone. A regra da chave da transferência (uma intenção, uma chave) não muda.
 - Salvar como contato acontece quando o cliente confirma a transferência com a opção marcada; falha ao salvar não falha a transferência (o app avisa).
+- **Só pelo telefone digitado (decisão do usuário, 2026-12-02):** "Salvar como contato" só existe quando o destinatário foi buscado pelo telefone. A partir de uma sugestão a opção some e o BFF recusa `saveContact` (`400`), senão salvar uma sugestão revelaria o telefone de quem só te enviou dinheiro.
 - Web (React, depois do merge da etapa 11): aba "Contatos", sugestões na Home, opção "Salvar como contato" no passo do destinatário; Playwright cobrindo salvar, transferir a partir do contato e a remoção por conta encerrada.
 
 ### 4.6 Infraestrutura e observabilidade
