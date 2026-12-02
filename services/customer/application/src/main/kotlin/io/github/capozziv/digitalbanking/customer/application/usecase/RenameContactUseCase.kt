@@ -22,10 +22,10 @@ class RenameContactUseCase(
         name: String,
     ): Contact {
         val owner = caller.ownCustomerId() ?: throw CallerHasNoCustomerException()
-        val contactName = ContactName(name)
         return tx.inTransaction {
+            // Ownership first: a contact of another owner is not found, whatever the name, so the answer leaks nothing.
             val contact = contacts.findById(contactId)?.takeIf { it.ownerCustomerId == owner } ?: throw ContactNotFoundException(contactId)
-            contact.rename(contactName, clock.instant()).also(contacts::updateName)
+            contact.rename(ContactName(name), clock.instant()).also(contacts::updateName)
         }
     }
 }
