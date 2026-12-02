@@ -19,5 +19,5 @@ A Home mostra as pessoas com quem o cliente transferiu por último, enviando ou 
 - Contatos salvos não dependem do Redis.
 
 ## Alternativas consideradas
-- **Tabela no PostgreSQL, sem cache:** a mais simples e durável. Descartada: troca o aprendizado do Redis como fonte por um uso que o projeto já tem em outros lugares (cache do extrato, contador do limite diário).
+- **Tabela no PostgreSQL, sem cache:** a mais simples. Descartada: o sorted set é a estrutura certa para "mais recentes", é idempotente por natureza (`ZADD GT`, sem tabela de controle) e dá um uso do Redis diferente dos que o projeto já tem (cache-aside do extrato, contador com Lua do limite diário).
 - **Cache na frente do PostgreSQL:** descartada; a lista muda a cada transferência, então o cache só somaria invalidação e dado velho.

@@ -25,7 +25,7 @@ _Código_: `CustomerStatus.BLOCKED`
 **Telefone**:
 Celular brasileiro do cliente, único entre clientes, usado para achar o destino da transferência.
 _Código_: `PhoneNumber`
-_Evite_: contato, número
+_Evite_: número
 
 **Usuário**:
 Identidade de login usada para autenticar um cliente; o cliente tem o mesmo id do seu usuário.
