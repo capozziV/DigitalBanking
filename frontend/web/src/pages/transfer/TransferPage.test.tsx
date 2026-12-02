@@ -125,8 +125,9 @@ async function fillIn(phone?: string, cents?: string) {
 }
 
 async function confirm() {
+  const before = posts.length;
   await user().click(screen.getByRole('button', { name: 'Confirmar' }));
-  await waitFor(() => expect(posts.length).toBeGreaterThan(0));
+  await waitFor(() => expect(posts.length).toBeGreaterThan(before));
   return posts.at(-1)!;
 }
 
