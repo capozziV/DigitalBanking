@@ -14,6 +14,8 @@ O web da etapa 9 funciona, mas o visual é básico. O usuário quer que quem abr
 - **Tema escuro único**, direção visual "Noite Apple" (`frontend/web/DESIGN.md`).
 - **Sem mudança** no BFF, nas rotas do web, nas chamadas `/bff` nem nas regras (CSRF, chave da transferência, dinheiro em centavos).
 
+> **Nota (2026-12-01):** as transições passaram a keyframes CSS por performance (chunk comum de 78 para 47 KB gzip, #280), no lugar do Motion citado acima. A decisão de React, Tailwind e shadcn/ui não muda.
+
 ## Consequências
 - Positivas: as ferramentas de design rendem; o redesenho cabe no mesmo app, sem duplicar CI, Docker e testes; lógica de negócio testável sem React.
 - Negativas: os testes de unidade do web são reescritos (os 224 atuais viram checklist); os e2e mantêm os cenários, mas com seletores novos; só tema escuro; o CI ganha o detector da Impeccable (`impeccable detect`, versão fixada), que falha com achados; o JavaScript inicial tem orçamento de 250 KB gzip.

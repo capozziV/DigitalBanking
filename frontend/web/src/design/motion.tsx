@@ -1,11 +1,16 @@
-import { domAnimation, LazyMotion, m } from 'motion/react';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useLocation } from 'react-router';
+import { cn } from 'cn';
 import { formatCents } from '@/lib/money';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-/** Exponential ease-out: fast start, long settle. Shared by every entrance. */
-export const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const COUNT_UP_MS = 900;
 
 const mediaQuery = (): MediaQueryList | null =>
@@ -26,22 +31,23 @@ export function usePrefersReducedMotion(): boolean {
   );
 }
 
-/** Fades the screen in on every route change; a plain cut when motion is reduced. */
+/**
+ * Fades the screen in on every route change; a plain cut when motion is reduced. The first screen
+ * (the page load) shows at once: there is no previous screen to transition from, and fading it in
+ * would only delay the first paint of its content.
+ */
 export function PageTransition({ children }: { children: ReactNode }) {
   const reduced = usePrefersReducedMotion();
   const { pathname } = useLocation();
+  const [firstPathname] = useState(pathname);
+  const [navigated, setNavigated] = useState(false);
+  if (!navigated && pathname !== firstPathname) setNavigated(true);
   if (reduced) return <div>{children}</div>;
+  // Entrances are CSS animations (`effects.css`): they run on the compositor and ship no script.
   return (
-    <LazyMotion features={domAnimation} strict>
-      <m.div
-        key={pathname}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
-      >
-        {children}
-      </m.div>
-    </LazyMotion>
+    <div key={pathname} className={navigated ? 'page-enter' : undefined}>
+      {children}
+    </div>
   );
 }
 
@@ -58,16 +64,12 @@ export function Reveal({
   const reduced = usePrefersReducedMotion();
   if (reduced) return <div className={className}>{children}</div>;
   return (
-    <LazyMotion features={domAnimation} strict>
-      <m.div
-        className={className}
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay, ease: EASE_OUT_EXPO }}
-      >
-        {children}
-      </m.div>
-    </LazyMotion>
+    <div
+      className={cn('reveal', className)}
+      style={{ '--reveal-delay': `${delay}s` } as CSSProperties}
+    >
+      {children}
+    </div>
   );
 }
 

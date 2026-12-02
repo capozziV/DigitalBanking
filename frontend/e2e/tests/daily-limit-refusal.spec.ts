@@ -12,8 +12,12 @@ import {
   uniquePhoneDigits,
 } from './support';
 
+// Despite the file name (kept: the spec of stage 11 lists the five scenarios by it), the daily limit is
+// proved only on the keypad, before sending. The refusal by the saga is for insufficient balance: a new
+// account has R$ 100,00, so it cannot reach R$ 5.000,00 in one day; a refusal by the limit itself is
+// covered by the transfers service tests.
 // A fresh customer, not the demo: parallel specs never share the demo's own daily limit (R$ 5.000,00).
-test('an amount above the daily limit is held on the keypad and a refused transfer says why in Portuguese', async ({
+test('an amount above the daily limit is held on the keypad and a transfer refused for balance says why in Portuguese', async ({
   page,
 }) => {
   await signUp(page, uniqueEmail());
