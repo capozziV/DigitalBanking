@@ -216,11 +216,9 @@ describe('no account or customer id reaches the browser', () => {
       .send({
         recipientToken: found.body.recipientToken,
         amount: 100,
-        saveContact: { name: 'Bruno' },
       })
       .expect(201);
     expectNoIds(created.text);
-    expect(created.body.contactSaved).toBe(true);
   });
 
   it('covers every route of the BFF', () => {

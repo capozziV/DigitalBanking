@@ -20,7 +20,7 @@ import { LOGGER } from '../observability/logger.js';
 import { annotateTransfer } from '../observability/otel.js';
 import { readContactName, type ContactDTO } from './contacts.js';
 import { normalizePhone } from './phone.js';
-import { RecipientTokenService } from './recipient-token.js';
+import { RecipientTokenService, type RecipientOrigin } from './recipient-token.js';
 import { SuggestionTokenService } from './suggestion-token.js';
 import { UUID, isNotFound, type AccountDTO, type CustomerDTO, type TransferDTO } from './views.js';
 
@@ -53,7 +53,7 @@ const RETURNED_WITHOUT_REASON =
 
 /** The name of `saveContact: { name }`, or null when the customer did not ask to save the contact. */
 function readSaveContactName(saveContact: unknown): string | null {
-  if (saveContact === undefined || saveContact === null) return null;
+  if (saveContact === undefined || saveContact === null || saveContact === false) return null;
   return readContactName((saveContact as { name?: unknown }).name);
 }
 
@@ -124,25 +124,29 @@ export class TransfersController {
       found.fullName,
       contacts,
       'Este telefone não tem conta para receber.',
+      'phone',
     );
   }
 
   /** The customer behind a suggestion's `ref` replaces the phone lookup; everything after it is the same. */
   private async recipientBySuggestion(session: Session, ref: unknown) {
-    const suggestion = await this.suggestionTokens.resolve(ref, session.id);
+    const [suggestion, contacts] = await Promise.all([
+      this.suggestionTokens.resolve(ref, session.id),
+      this.contactsOf(session),
+    ]);
     if (!suggestion) {
       throw new BadRequestException({
         code: 'invalid_suggestion',
         message: 'Sugestão expirada. Volte ao início e escolha de novo.',
       });
     }
-    const contacts = await this.contactsOf(session);
     return this.issueRecipient(
       session,
       suggestion.customerId,
       suggestion.name,
       contacts,
       'Esta pessoa não tem conta aberta para receber.',
+      'suggestion',
     );
   }
 
@@ -152,6 +156,7 @@ export class TransfersController {
     name: string,
     contacts: ContactDTO[],
     noAccountMessage: string,
+    origin: RecipientOrigin,
   ) {
     const account = await this.backend
       .get<{ accountId: string }>(
@@ -168,10 +173,19 @@ export class TransfersController {
         }
         throw error;
       });
+    const isContact = contacts.some((contact) => contact.recipientCustomerId === customerId);
     return {
       recipientName: name,
-      recipientToken: await this.tokens.issue(account.accountId, name, session.id, customerId),
-      isContact: contacts.some((contact) => contact.recipientCustomerId === customerId),
+      recipientToken: await this.tokens.issue(
+        account.accountId,
+        name,
+        session.id,
+        customerId,
+        origin,
+      ),
+      isContact,
+      // Only a person looked up by the typed phone may be saved: a contact shows the phone, a suggestion must not leak it.
+      canSaveContact: origin === 'phone' && !isContact,
     };
   }
 
@@ -235,6 +249,12 @@ export class TransfersController {
       throw new BadRequestException({
         code: 'invalid_recipient',
         message: 'Destinatário expirado. Busque o telefone de novo.',
+      });
+    }
+    if (contactName !== null && recipient.origin !== 'phone') {
+      throw new BadRequestException({
+        code: 'contact_not_allowed',
+        message: 'Para salvar como contato, busque a pessoa pelo telefone.',
       });
     }
     const destinationAccountId = recipient.accountId;

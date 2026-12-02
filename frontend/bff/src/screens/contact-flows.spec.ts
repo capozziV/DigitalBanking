@@ -110,6 +110,7 @@ describe('contacts in the screens', () => {
         recipientName: 'Bruno Lima',
         recipientToken: expect.any(String),
         isContact: false,
+        canSaveContact: false,
       });
       expect(t.backend.callsTo('GET', RECIPIENT_URL)).toHaveLength(1);
       expect(t.backend.calls.some((c) => c.url.includes('/customers/lookup'))).toBe(false);
@@ -180,6 +181,74 @@ describe('contacts in the screens', () => {
         .query({ suggestion: ref })
         .expect(404);
       expect(response.body.code).toBe('recipient_without_account');
+    });
+  });
+
+  describe('saving a contact from a suggestion', () => {
+    async function suggestionToken(): Promise<string> {
+      t.backend.on('GET', SUGGESTIONS, {
+        body: [{ customerId: IDS.otherCustomer, name: 'Bruno Lima', isContact: false }],
+      });
+      const home = await user.get('/bff/home').expect(200);
+      const found = await user
+        .get('/bff/transfers/recipient')
+        .query({ suggestion: home.body.suggestions[0].ref });
+      return found.body.recipientToken as string;
+    }
+
+    it('refuses saveContact with 400 contact_not_allowed, creates no transfer and never calls the customer to save', async () => {
+      const recipientToken = await suggestionToken();
+      const response = await user
+        .post('/bff/transfers')
+        .set('Idempotency-Key', KEY)
+        .send({ recipientToken, amount: 1, saveContact: { name: 'Bruninho' } })
+        .expect(400);
+      expect(response.body).toEqual({
+        code: 'contact_not_allowed',
+        message: 'Para salvar como contato, busque a pessoa pelo telefone.',
+      });
+      expect(t.backend.callsTo('POST', `${transfers}/transfers`)).toHaveLength(0);
+      expect(t.backend.callsTo('POST', CONTACTS)).toHaveLength(0);
+    });
+
+    it('treats saveContact false as absent: the transfer goes on', async () => {
+      t.backend.on('POST', `${transfers}/transfers`, {
+        status: 201,
+        body: { id: IDS.transfer, status: 'PENDING', failureReason: null },
+      });
+      const recipientToken = await suggestionToken();
+      const response = await user
+        .post('/bff/transfers')
+        .set('Idempotency-Key', KEY)
+        .send({ recipientToken, amount: 1, saveContact: false })
+        .expect(201);
+      expect(response.body).toEqual({ id: IDS.transfer, status: 'PENDING' });
+    });
+
+    it('answers canSaveContact true only for the phone lookup of a person who is not a contact', async () => {
+      const byPhone = await user.get('/bff/transfers/recipient').query({ phone: '21912345678' });
+      expect(byPhone.body.canSaveContact).toBe(true);
+      t.backend.on('GET', CONTACTS, { body: [contactDto] });
+      const known = await user.get('/bff/transfers/recipient').query({ phone: '21912345678' });
+      expect(known.body.canSaveContact).toBe(false);
+    });
+
+    it('requires the CSRF header on PATCH and DELETE of contacts', async () => {
+      const request = (await import('supertest')).default;
+      const login = await request(t.app.getHttpServer())
+        .post('/bff/auth/sign-in')
+        .send({ email: 'ana@example.test', password: '123456' });
+      const cookies = (login.headers['set-cookie'] as unknown as string[])
+        .map((c) => c.split(';')[0]!)
+        .join('; ');
+      const path = `/bff/contacts/${IDS.contact}`;
+      await request(t.app.getHttpServer())
+        .patch(path)
+        .set('Cookie', cookies)
+        .send({ name: 'x' })
+        .expect(403);
+      await request(t.app.getHttpServer()).delete(path).set('Cookie', cookies).expect(403);
+      expect(t.backend.calls.some((c) => c.url.includes('/contacts/'))).toBe(false);
     });
   });
 

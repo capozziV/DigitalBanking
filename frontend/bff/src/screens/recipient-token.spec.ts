@@ -59,10 +59,11 @@ describe('RecipientTokenService', () => {
 
   it('keeps the recipient customer behind the token, never in it', async () => {
     const customer = '9c1d4a52-3b7e-4e0f-8a31-6d2f5b8e7c90';
-    const token = await service.issue(ACCOUNT, 'Bruno Lima', 'session-1', customer);
+    const token = await service.issue(ACCOUNT, 'Bruno Lima', 'session-1', customer, 'phone');
     expect(await service.resolveRecipient(token, 'session-1')).toEqual({
       accountId: ACCOUNT,
       recipientCustomerId: customer,
+      origin: 'phone',
     });
     expect(Buffer.from(token, 'base64url').toString()).not.toContain(customer);
     expect(await service.resolveRecipient(token, 'session-2')).toBeNull();
@@ -73,6 +74,7 @@ describe('RecipientTokenService', () => {
     expect(await service.resolveRecipient(token, 'session-1')).toEqual({
       accountId: ACCOUNT,
       recipientCustomerId: null,
+      origin: 'suggestion',
     });
   });
 });
