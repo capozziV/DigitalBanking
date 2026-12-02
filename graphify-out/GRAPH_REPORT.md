@@ -1,17 +1,17 @@
-# Graph Report - DigitalBanking  (2026-11-30)
+# Graph Report - etapa-11  (2026-12-01)
 
 ## Corpus Check
-- 1101 files · ~612,754 words
+- 1220 files · ~549,687 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 98 file(s) not represented in the graph (top: .bru 59, (none) 20, .tpl 3)
+- Unclassified: 99 file(s) not represented in the graph (top: .bru 59, (none) 22, .tpl 3)
 
 ## Summary
-- 9551 nodes · 23617 edges · 525 communities (239 shown, 286 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1576 edges (avg confidence: 0.89)
+- 11089 nodes · 27279 edges · 579 communities (300 shown, 279 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 1678 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1941c3af`
+- Built from commit: `78e4961f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,9 +31,9 @@
 - OutboxRelayIntegrationTest.kt
 - Caller
 - transfers/adapters/web/ProblemDetailsExceptionHandler.kt
-- HttpAccountsGatewayContractIntegrationTest.kt
+- Money
 - OutboxRelayTest
-- OverdraftLimit
+- AccountTypeLimit
 - Decisões tomadas
 - SecurityAutoConfigurationIntegrationTest
 - TransferAuthorizationIntegrationTest
@@ -68,7 +68,7 @@
 - LocalStackInitScripts
 - outbox_stuck_idx
 - StuckTransferAdminUseCasesTest
-- statement/adapters/web/ProblemDetailsExceptionHandler.kt
+- live-browser.js
 - account
 - .adminToken
 - outbox-table.sql
@@ -78,7 +78,7 @@
 - aTransfer
 - SagaPropertiesTest.kt
 - Notification
-- Caller
+- PhoneNumber
 - smoke.sh
 - CustomerNameRepository
 - statement/bootstrap/AwsCredentialsConfiguration.kt
@@ -90,7 +90,7 @@
 - InMemoryTransferRepository
 - HttpAccountsGatewayIntegrationTest
 - Foco de revisão
-- .repeat
+- JdbcOutboxStoreIntegrationTest
 - RunTransferSagaUseCase
 - OrderResource
 - RunTransferSagaUseCaseTest
@@ -98,7 +98,7 @@
 - InMemoryStatementRepository
 - AwsClientConfigurationTest.kt
 - LedgerEntry
-- SpringTransactionRunnerIntegrationTest.kt
+- connectSSE
 - migrate
 - AccountAuthorizationIntegrationTest
 - TransferEventsIntegrationTest.kt
@@ -107,13 +107,13 @@
 - EventEnvelopeReaderTest
 - AwsProfileConfigAssertions
 - OutboxRelayConfigurationSupport.kt
-- @angular/core
+- ref_vitest
 - customer/bootstrap/contract/MessagingContractBase.kt
 - LegacyResource.kt
 - PlaceOrderHandler
 - LegacyController.kt
 - EntryLookupApiIntegrationTest
-- JdbcTransferRepository
+- NotificationBell.tsx
 - ApplicationWithAws.kt
 - CallerResolver
 - ApplicationWithSql.kt
@@ -126,26 +126,26 @@
 - OrderLookup
 - OrderBody.kt
 - OrderDTO.kt
-- StuckTransferAdminUseCases.kt
+- StuckTransferAdminUseCasesTest.kt
 - RequestTransferUseCaseTest
 - AccountsProxy.kt
 - StringRedisTemplate
-- Ligações entre as partes
+- HomePage.tsx
 - DynamoDbStatementRepositoryIntegrationTest
 - StatementConsumptionIntegrationTest
 - Balance
 - aNotification
-- TracingAutoConfiguration.kt
-- web
+- OtlpLogAppender
+- el
 - CustomerAdminController.kt
-- OpenAccountUseCaseTest.kt
+- Caller
 - Order
 - web/package.json
 - RedisDailyLimitGatewayIntegrationTest
 - OutboxAdminControllerIntegrationTest.kt
 - bff/package.json
 - EndToEndEnvironment
-- core/session.service.ts
+- setLiveState
 - NotificationConsumptionIntegrationTest
 - .resumeDueOver
 - jsonmapper
@@ -155,13 +155,13 @@
 - UseCaseConfiguration
 - CustomerLookup
 - TransferMetricsConfiguration.kt
-- .container
+- LocalStackTestSupport
 - InfrastructureConfiguration
 - customer/bootstrap/OutboxRelayIntegrationTest.kt
 - ServiceProcess
-- .resumeDueOver
+- modern-screenshot.umd.js
 - StatementCacheIntegrationTest.kt
-- app.routes.spec.ts
+- react-router
 - uuid
 - EndToEndInputs
 - assertOutboxSchemaMatchesModel
@@ -170,10 +170,10 @@
 - ConsumeEventUseCaseTest
 - Transfer
 - SagaTimeoutsValidatorTest.kt
-- OutboxMessage
+- JdbcOutboxWriter
 - .properties
 - MdcCorrelationContextTest.kt
-- RouteRulesIntegrationTest.kt
+- ApiClient
 - OutboxStore
 - LocalStackInitScripts
 - TransferAdminController.kt
@@ -188,13 +188,13 @@
 - Etapa 7 — borda e identidade: design
 - 03-notification-queues.sh
 - V3__outbox.sql
-- RedisTestSupportIntegrationTest
+- syncPageChatFocus
 - statement/bootstrap/DlqMetricsConfiguration.kt
-- retryWhileAccountBusy
+- AccountPage.tsx
 - NotificationController.kt
 - MarkNotificationsReadUseCaseTest
 - 0014 — Tipo de conta e cheque especial
-- NotificationText
+- .render
 - TransferController.kt
 - 0007 — Conta e ledger no mesmo serviço (`accounts`)
 - customer/adapters/web/ProblemDetailsExceptionHandler.kt
@@ -202,15 +202,15 @@
 - OpenApiIntegrationTest
 - status.md
 - CacheConfigurationTest.kt
-- NotificationEventListenerTest
+- showToast
 - Etapa 0 — Fundação: design
 - .decode
 - OutboxAdminController.kt
 - OutboxRelay
-- .render
-- project_gate_revisao_task.md
-- AccountOpeningCustomerDownIntegrationTest.kt
-- NotificationEventListener
+- new-work.md
+- ApiClient
+- OpenAccountUseCaseTest
+- ConsumeEventUseCase
 - TransferAdminApiIntegrationTest.kt
 - ApiClient
 - accounts/adapters/persistence/UuidV7IdGenerator.kt
@@ -223,15 +223,15 @@
 - CustomerRepository
 - SecurityProblems.kt
 - EventContractsTest.kt
-- EventEnvelopeReader
+- SignInPage.tsx
 - notification/bootstrap/DlqMetricsConfiguration.kt
 - AccountsApplicationIntegrationTest.kt
-- tick
+- InMemoryCustomerRepository
 - runapplication
-- KeyValueStore
+- Responsive Design
 - DailyLimitProperties
 - BlockedOrClosedAccountSagaIntegrationTest.kt
-- OutboxEventAppenderIntegrationTest.kt
+- live.md
 - header
 - HttpTransfersGatewayTest
 - ReserveLimitStepTest
@@ -254,7 +254,7 @@
 - SchedulingConfiguration.kt
 - EntryKindTest.kt
 - notification/bootstrap/SchedulingConfiguration.kt
-- MicrometerSagaTracing
+- SKILL.md
 - CorrelationIdRestClientInterceptorTest.kt
 - DailyLimitController.kt
 - statement/bootstrap/web/UnexpectedErrorApiIntegrationTest.kt
@@ -264,34 +264,35 @@
 - OutboxMetrics
 - ResumeDueTransfersUseCaseTest
 - customer/bootstrap/contract/MessagingContractBase.kt
-- .transferFailed
+- new-work-world.md
 - 0002 — Clean Architecture por serviço
 - OpenApiIntegrationTest
 - StatementCacheProperties
-- account.component.ts
+- mountSvelteComponentVariant
 - AccountOpeningCustomerIntegrationTest
 - SecurityRules
 - ProcessLogsOnFailureExtension
-- ReceivedEvent
-- StepRecord
+- TransferPage.tsx
+- Design System: capzzPay
 - JwtTestSupport.kt
 - V6BackfillIntegrationTest.kt
 - AccountStatusApiIntegrationTest
 - .append
 - Etapa 8 — acabamento: design
+- project_gate_revisao_task.md
 - MockitoAgentArgumentProvider
-- LocalStackTestSupport
+- document.md
 - ApiDocsAssertions
-- notification/bootstrap/web/ApiClient.kt
+- animate.md
 - support.ts
 - ServiceTokenClientIntegrationTest
 - AccountsIntegrationTest
-- JdbcTransferStepLogIntegrationTest.kt
+- onboard.md
 - frontend/package.json
-- app.routes.ts
+- components.json
 - CallerResolverTest
 - DigitalBankingSecurityAutoConfiguration.kt
-- transfers/bootstrap/contract/MessagingContractBase.kt
+- The Toolkit
 - ObservabilityAutoConfiguration
 - Ordem e paralelismo
 - AccountsClientConfiguration.kt
@@ -299,7 +300,7 @@
 - RedisCircuitBreaker
 - IdentityEndToEndIntegrationTest.kt
 - CallerAuthentication.kt
-- OtlpLogAppender
+- Etapa 11 — Frontend do capzzPay em React, com redesenho
 - OutboxMessagingContractConfiguration
 - CorrelationIdFilterTest
 - TransactionRunner
@@ -325,8 +326,8 @@
 - transfers/bootstrap/contract/HttpContractBase.kt
 - 0010 — Limite diário com Redis + Lua
 - 0020 — Identidade e autorização
-- apiresponse
-- SpringSecurityObservationPredicate
+- AccountStatusAdminController.kt
+- scheduleAcceptCleanup
 - token.sh
 - V2__outbox.sql
 - seed.sh
@@ -342,15 +343,15 @@
 - transfers/bootstrap/web/AwsProfileIntegrationTest.kt
 - JdbcCustomerRepository
 - compilerOptions
-- EventEnvelopeReaderTest
-- Banco digital em microsserviços
+- notification/adapters/web/ProblemDetailsExceptionHandler.kt
+- createLiveBrowserDomHelpers
 - AccountTypeAdminApiIntegrationTest
 - 0019 — Runtime na AWS com EKS
-- TransferStatus
+- StepOutcome
 - transfers/bootstrap/web/UnexpectedErrorApiIntegrationTest.kt
 - LedgerEntryRepository
-- SessionService
-- notification-bell.component.spec.ts
+- createLiveBrowserSessionState
+- ScheduledTaskTracingTest.kt
 - dependencies
 - AccountEventsContractTest.kt
 - CreditStepTest
@@ -359,36 +360,38 @@
 - ResolveDebitStepTest
 - 0001 — Stack: Kotlin + Spring Boot 4 na AWS
 - DynamoDbLocalTestSupport.kt
-- Frente A — `notification`
+- NotificationKind
 - Etapa 9: frontend do cliente (design)
 - GetCustomerUseCaseTest
 - .entryCreated
-- ProblemResponsesOpenApiCustomizer.kt
+- apiresponse
 - AccountOwnLookupApiIntegrationTest
 - re
-- ConsumeEventUseCase
+- InMemoryDailyLimitGateway
 - .run
 - properties
-- TransferComponent
+- ObservabilityAutoConfigurationTest.kt
 - .record
 - serviceRef
 - WelcomeBonusIntegrationTest
 - properties
-- AppShellComponent
+- customer/bootstrap/ArchitectureTest.kt
 - TransactionRunner
 - check_stack
+- actOnAgentTarget
 - accounts/bootstrap/web/UnexpectedErrorApiIntegrationTest.kt
 - deploy-services.sh
-- Bloqueio e encerramento de conta: design
+- statement/adapters/messaging/EventEnvelopeReader.kt
 - CustomerEventsIntegrationTest
-- InMemoryKeyValueStore
+- compilerOptions
 - Status do projeto
 - ManualCompensationTest
-- ListenerSender
+- CustomerServiceStub
 - matchExpressions
 - CompensateStepTest
 - ServiceTokenAutoConfiguration.kt
-- OutboxEventAppender
+- TransferAdminApiIntegrationTest.kt
+- Impeccable Asset Producer
 - 0004 — API Gateway HTTP API na borda
 - networking
 - status
@@ -398,10 +401,10 @@
 - Chart Helm dos serviços
 - CorrelationIdFilter
 - SchedulerLeaseOwners
-- statement.component.spec.ts
-- HomeComponent
+- onAnnotDown
+- TransferPage.test.tsx
 - TransactionRunner
-- Service
+- Generate Report
 - StatementApplication.kt
 - DataCentsMigrationIntegrationTest
 - GetStatementUseCase
@@ -421,13 +424,13 @@
 - tsconfig.build.json
 - check-alb-routes.py
 - Frontend
-- AccountsResponseClassifier
+- audit.native.md
 - targetGroupARN
 - leftovers.sh
 - reaper-check.test.sh
 - reaper-decision.test.sh
 - seed-notifications-test.sh
-- JdbcPendingTransferStats.kt
+- Handle `generate`
 - fetch-secrets.sh
 - leftovers.test.sh
 - OpenApiIntegrationTest
@@ -437,23 +440,25 @@
 - kubernetes-version.sh
 - aws/validate.sh
 - 0025 — Nome da contraparte nas notificações
-- Ondas de execução (paralelismo)
+- bff
 - nest-cli.json
 - .entry
 - Frente B — débitos técnicos
-- PhoneNumberTest.kt
+- devDependencies
 - 0024 — Login e telefone do app
-- NotificationsComponent
+- Transfer.kt
+- init
 - DynamoDbConfigurationTest
 - seed-sub-test.sh
 - V4__customer_names.sql
 - DigitalBankingSecurityAutoConfigurationTest
 - RetryBackoffTest
 - accounts/adapters/customer/CustomerClientConfiguration.kt
-- 0016 — Saga de transferência orquestrada por HTTP síncrono
-- uri
-- OutboxWriterClockIntegrationTest.kt
-- QueueProperties
+- EventEnvelopeReaderTest
+- httpclient
+- .repeat
+- New visual work
+- optimize.md
 - LocalStackTestSupportIntegrationTest
 - 0026 — Bônus de boas-vindas por cliente
 - ApplicationWithMicrometerTracing.kt
@@ -463,111 +468,172 @@
 - persistence-check.sh
 - SpringTransactionRunner
 - DomainWithOpenTelemetry.kt
-- RedisDailyLimitGatewayIntegrationTest.kt
-- CorrelationIdSpanAttributeTest.kt
+- DailyLimitGateway
+- uri
 - accounts/bootstrap/contract/MessagingContractBase.kt
 - 0027 — DynamoDB Local com volume
 - run.sh
-- JdbcOutboxWriter
+- TransferEventsQueue
 - 0009 — Cache do extrato
-- TransferEvent
+- NotificationQueues
+- OutboxEventAppender
 - loggerfactory
 - StatementController.kt
+- DynamoDbLocalTestSupportIntegrationTest.kt
 - MicrometerTransferOutcomeMetricsTest
+- Product
 - transfers
-- Bloco 1 — preparação para o 2º serviço (branch `etapa-2-transfers`, PR 1)
+- await
+- critique.md
+- Simplify the Design
+- Hardening Dimensions
+- notification-days.ts
+- ServiceArchitectureRules
+- clarify.md
+- Nielsen's 10 Heuristics
+- polish.md
+- quieter.md
+- sheet.tsx
+- RequestTransferOutcome
+- ServiceArchitectureRulesTest.kt
 - TransfersIntegrationTest
+- Generate Combined Critique Report
+- Cognitive Load Assessment
+- Init flow
 - TransfersApplication.kt
 - ApplicationWithMicrometerMetrics.kt
+- enableInlineEdit
+- StatementEntryTest
+- Common Cognitive Load Violations
+- iOS platform
+- Operate mode depth (and Read notes)
+- Shape
+- Android platform
+- Persona-Based Design Testing
+- Extract Flow
+- notification/bootstrap/ArchitectureTest.kt
+- Impeccable Finish Reviewer
+- Impeccable Manual Edit Applier
+- Impeccable Manual Edit Applier
+- live-browser-ignores.js
+- CorrelationIdOpenApiCustomizerTest
+- ApiDocsAutoConfiguration.kt
+- web/HttpTracePropagationIntegrationTest.kt
+- statement/bootstrap/ArchitectureTest.kt
+- RequestTransferDTO
+- transfers/bootstrap/ArchitectureTest.kt
+- Impeccable Motion Reviewer
+- .updateLimit
+- Impeccable Documenter
+- 0029 — Frontend em React, Tailwind e shadcn/ui
+- UseCaseConfigurationIntegrationTest.kt
+- .of
+- Scoring the report
+- bootstrap/OutboxSchemaIntegrationTest.kt
+- NotificationTest
+- DailyLimitScripts
+- persistence/OutboxSchemaIntegrationTest.kt
+- shadcn
+- {
+  getSnapshot,
+  subscribe,
+  load,
+  reload,
+  loadMe,
+  signIn,
+  signUp,
+  confirm,
+  signOut,
+  clear,
+  refreshUnread,
+  startUnreadPolling,
+  stopUnreadPolling,
+}
 
 ## God Nodes (most connected - your core abstractions)
 1. `Transfer` - 145 edges
-2. `transfers()` - 126 edges
+2. `transfers()` - 125 edges
 3. `Account` - 105 edges
 4. `Money` - 99 edges
 5. `assertProblem()` - 90 edges
 6. `Caller` - 84 edges
-7. `TransferStep` - 83 edges
-8. `LedgerEntry` - 78 edges
-9. `OverdraftLimit` - 75 edges
-10. `TransfersIntegrationTest` - 74 edges
+7. `LedgerEntry` - 78 edges
+8. `OverdraftLimit` - 75 edges
+9. `TransfersIntegrationTest` - 74 edges
+10. `Balance` - 73 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Task 9: Web — Início, Extrato, Transferir, Avisos, Minha conta (Lucas, `dev-frontend`)` --references--> `AppFooterComponent`  [INFERRED]
-  docs/superpowers/plans/2026-11-19-etapa-9-frontend.md → frontend/web/src/app/shared/app-footer.component.ts
-- `Consequências` --references--> `Caller`  [INFERRED]
-  docs/adr/0020-identidade-e-autorizacao.md → libs/security-caller/src/main/kotlin/io/github/capozziv/digitalbanking/security/Caller.kt
-- `Task 7: `statement` e `notification` com JWT` --references--> `Caller`  [INFERRED]
-  docs/superpowers/plans/2026-11-13-etapa-7-borda-e-identidade.md → libs/security-caller/src/main/kotlin/io/github/capozziv/digitalbanking/security/Caller.kt
-- `1. Identidade e o id do cliente` --references--> `Caller`  [INFERRED]
-  docs/superpowers/specs/2026-11-13-etapa-7-borda-e-identidade-design.md → libs/security-caller/src/main/kotlin/io/github/capozziv/digitalbanking/security/Caller.kt
-- `Restrições` --references--> `Caller`  [INFERRED]
-  docs/superpowers/specs/2026-11-13-etapa-7-borda-e-identidade-design.md → libs/security-caller/src/main/kotlin/io/github/capozziv/digitalbanking/security/Caller.kt
+- `Decisões técnicas (escolhas da coordenadora, comunicadas ao usuário)` --references--> `init()`  [INFERRED]
+  docs/superpowers/specs/2026-11-26-etapa-11-frontend-react-design.md → .claude/skills/impeccable/scripts/live-browser.js
+- `Task 8: Web — casca, Entrar, Criar conta, Completar cadastro (Lucas, `dev-frontend`)` --references--> `SessionService`  [INFERRED]
+  docs/superpowers/plans/2026-11-19-etapa-9-frontend.md → frontend/bff/src/session/session.service.ts
+- `Mensageria igual ao LocalStack` --references--> `subscribe()`  [INFERRED]
+  infra/terraform/README.md → frontend/web/src/design/motion.tsx
+- `App do cliente (web e bff)` --references--> `bff()`  [INFERRED]
+  deploy/helm/README.md → frontend/web/src/lib/bff-client.ts
+- `Componentes do app do cliente (etapa 9)` --references--> `bff()`  [INFERRED]
+  docs/arquitetura.md → frontend/web/src/lib/bff-client.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (525 total, 286 thin omitted)
+## Communities (579 total, 279 thin omitted)
 
 ### Community 1 - "SqsListenerFifoIntegrationTest.kt"
 Cohesion: 0.14
 Nodes (3): ListenersConfiguration, SqsListenerFifoIntegrationTest, TestListeners
 
-### Community 6 - "ServiceArchitectureRulesTest"
-Cohesion: 0.05
-Nodes (7): ServiceArchitectureRules, ServiceArchitectureRulesTest, ArchitectureTest, ArchitectureTest, ArchitectureTest, ArchitectureTest, ArchitectureTest
-
-### Community 7 - ".transfer"
-Cohesion: 0.18
-Nodes (3): TerminalStepsTest, TransferFixtures, TransferTest
+### Community 5 - "RedisDailyLimitGateway"
+Cohesion: 0.16
+Nodes (6): Outcome, EXCEEDED, FALLBACK_RESERVED, RESERVED, RedisDailyLimitGateway, RedisUnavailableException
 
 ### Community 8 - "Account"
 Cohesion: 0.05
-Nodes (21): Regras inegociáveis, Clientes e contas, Task 4: Portas e casos de uso de abrir e consultar conta (Marina, `dev-kotlin`), Task 8: Esquema, usuários de banco e repositórios JDBC (Marina, `dev-kotlin`; o script de init do compose segue o padrão do Rafael), Restrições (de `CLAUDE.md` e ADRs), JdbcAccountRepository, AccountBusyException, AccountRepository (+13 more)
+Nodes (21): Regras inegociáveis, Clientes e contas, Task 8: Esquema, usuários de banco e repositórios JDBC (Marina, `dev-kotlin`; o script de init do compose segue o padrão do Rafael), Global Constraints, Restrições (de `CLAUDE.md` e ADRs), JdbcAccountRepository, AccountBusyException, AccountRepository (+13 more)
 
 ### Community 9 - "check-messaging.py"
 Cohesion: 0.15
 Nodes (10): attributes(), expand(), Local, logical_lines(), one(), options(), parse_local(), ScriptError (+2 more)
 
 ### Community 10 - "CompensateTransferManuallyUseCase"
-Cohesion: 0.10
-Nodes (19): Accepted, AccountsUnavailable, Busy, Compensated, CompensateManuallyOutcome, CompensateTransferManuallyUseCase, CreditAlreadyUsed, CreditCheck (+11 more)
+Cohesion: 0.07
+Nodes (23): JdbcManualResolutionLog, ManualResolution, ManualResolutionLog, Accepted, AccountsUnavailable, Busy, Compensated, CompensateManuallyOutcome (+15 more)
 
 ### Community 12 - "OutboxRelayIntegrationTest.kt"
-Cohesion: 0.09
-Nodes (3): OutboxRelayIntegrationTest, ReceivedEvent, RecordingPublisherConfiguration
+Cohesion: 0.08
+Nodes (7): append-arrays, append-string, Consent prompt (use this phrasing), CSP detection (first-time only), OutboxRelayIntegrationTest, ReceivedEvent, RecordingPublisherConfiguration
 
 ### Community 13 - "Caller"
-Cohesion: 0.03
-Nodes (35): 4. Fluxos, AccountNotFoundException, CallerNotCustomerException, CustomerAlreadyHasAccountException, CustomerBlockedException, CustomerNotFoundException, CustomersUnavailableException, IdempotencyKeyReusedException (+27 more)
+Cohesion: 0.04
+Nodes (13): 4. Fluxos, ChangeAccountTypeUseCase, FindEntryByIdempotencyKeyUseCase, FindRecipientAccountUseCase, GetAccountUseCase, GetOwnAccountUseCase, OpenAccountUseCase, DebitOutcome (+5 more)
 
-### Community 15 - "HttpAccountsGatewayContractIntegrationTest.kt"
-Cohesion: 0.14
-Nodes (3): HttpAccountsGatewayContractIntegrationTest, Money, MoneyTest
+### Community 15 - "Money"
+Cohesion: 0.06
+Nodes (6): MessagingContractBase, HttpAccountsGatewayContractIntegrationTest, OutboxEventAppenderIntegrationTest, OutboxRow, Money, MoneyTest
 
 ### Community 16 - "OutboxRelayTest"
 Cohesion: 0.15
 Nodes (3): FakeEventPublisher, MutableClock, OutboxRelayTest
 
-### Community 17 - "OverdraftLimit"
-Cohesion: 0.04
-Nodes (30): Global Constraints, 1. Módulos e camadas, 2. Modelo de domínio, JdbcAccountTypeRepository, AccountDTO, AccountTypeRepository, ChangeOverdraftLimitUseCase, ListAccountTypesUseCase (+22 more)
+### Community 17 - "AccountTypeLimit"
+Cohesion: 0.06
+Nodes (16): 1. Módulos e camadas, JdbcAccountTypeRepository, AccountTypeRepository, ChangeOverdraftLimitUseCase, ListAccountTypesUseCase, InMemoryAccountTypeRepository, ChangeOverdraftLimitUseCaseTest, ListAccountTypesUseCaseTest (+8 more)
 
 ### Community 18 - "Decisões tomadas"
 Cohesion: 0.12
 Nodes (17): Arquitetura, Borda e segurança, Cache, Componentes do app do cliente (etapa 9), Contratos, Dados e consistência, Decisões tomadas, Deploy na AWS (+9 more)
 
 ### Community 19 - "SecurityAutoConfigurationIntegrationTest"
-Cohesion: 0.15
-Nodes (3): SecurityAutoConfigurationIntegrationTest, assertProblem(), JwtTestSupportTest
+Cohesion: 0.12
+Nodes (4): GroupsClaimIntegrationTest, SecurityAutoConfigurationIntegrationTest, assertProblem(), JwtTestSupportTest
 
 ### Community 21 - "transfers.controller.ts"
 Cohesion: 0.05
 Nodes (33): annotateTransfer(), DailyLimitDTO, EMPTY_STATEMENT, HomeController, NotificationDTO, NotificationPageDTO, NotificationsController, invalidPhone() (+25 more)
 
 ### Community 22 - "TracingAutoConfigurationTest.kt"
-Cohesion: 0.06
-Nodes (7): ProbeApplication, ProbeTask, ScheduledTaskTracingTest, ProbeApplication, ProbeController, TracingAutoConfigurationTest, OutboxRelayUnreachableBrokerIntegrationTest
+Cohesion: 0.11
+Nodes (3): ProbeApplication, ProbeController, TracingAutoConfigurationTest
 
 ### Community 23 - "coordenador.md"
 Cohesion: 0.29
@@ -586,7 +652,7 @@ Cohesion: 0.40
 Nodes (5): 0006 — Observabilidade só com correlation ID, Alternativas consideradas, Consequências, Contexto, Decisão
 
 ### Community 28 - "test-app.ts"
-Cohesion: 0.11
+Cohesion: 0.09
 Nodes (16): CognitoIdentityProvider, ERROR_CODES, REFRESH_REFUSED, providerFailingWith(), translate(), httpFetch(), IdentityError, IdentityErrorCode (+8 more)
 
 ### Community 29 - "Rodando o projeto localmente (macOS)"
@@ -594,16 +660,16 @@ Cohesion: 0.11
 Nodes (19): 1. Configurar o ambiente, 2. Subir a infraestrutura (PostgreSQL, Redis, nginx, LocalStack, DynamoDB Local, mock-oauth2-server, web, BFF), 3. Build e testes, 6. Ver os eventos na fila de inspeção, 7. Coleção Bruno, 8. Derrubar tudo, Cache do extrato, Coleção do `accounts` (+11 more)
 
 ### Community 30 - "AccountController.kt"
-Cohesion: 0.11
-Nodes (8): currentCaller(), AccountController, ChangeAccountStatusDTO, ChangeAccountTypeDTO, ChangeOverdraftLimitDTO, RecordEntryDTO, LedgerEntryDTO, RecipientAccountDTO
+Cohesion: 0.15
+Nodes (5): currentCaller(), AccountController, AccountDTO, LedgerEntryDTO, RecipientAccountDTO
 
 ### Community 31 - "0008 — Extrato (`statement`) com CQRS no DynamoDB"
 Cohesion: 0.50
 Nodes (4): 0008 — Extrato (`statement`) com CQRS no DynamoDB, Consequências, Contexto, Decisão
 
 ### Community 33 - "HttpAccountsGatewayIntegrationTest.kt"
-Cohesion: 0.05
-Nodes (6): Task 12: Cliente HTTP do `accounts` (Marina, `dev-kotlin`), AccountsClientProperties, CustomerClientProperties, HttpCustomerGatewayIntegrationTest, RequireServiceToken, ServiceTokenServers
+Cohesion: 0.06
+Nodes (4): CustomerClientProperties, HttpCustomerGatewayIntegrationTest, RequireServiceToken, ServiceTokenServers
 
 ### Community 34 - "0013 — Persistência com Spring JDBC (`JdbcClient`)"
 Cohesion: 0.40
@@ -650,12 +716,16 @@ Cohesion: 0.50
 Nodes (3): Observações, springdoc e Spring Boot 4.1.x, Versões novas da etapa 1
 
 ### Community 46 - "ServiceTokenClient"
-Cohesion: 0.11
-Nodes (9): Task 1: `libs/security` e `libs/observabilidade`, Configuração, libs/security, Módulos, Uso, CachedToken, RecentFailure, ServiceTokenClient (+1 more)
+Cohesion: 0.12
+Nodes (8): Task 1: `libs/security` e `libs/observabilidade`, Configuração, libs/security, Módulos, Uso, CachedToken, RecentFailure, ServiceTokenClient
 
 ### Community 61 - "StuckTransferAdminUseCasesTest"
 Cohesion: 0.08
 Nodes (11): StuckTransferAdminUseCasesTest, TransferOutcomeMetrics, EventOutbox, TransferOutcomeMetrics, TransferRepository, CorrelationContext, EventOutbox, EntryKind (+3 more)
+
+### Community 62 - "live-browser.js"
+Cohesion: 0.03
+Nodes (150): absolutizeUrls(), addManualContextText(), applyGlobalBarLabelState(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64(), buildCollapsible() (+142 more)
 
 ### Community 63 - "account"
 Cohesion: 0.20
@@ -665,25 +735,29 @@ Nodes (5): account_customer_id_idx, account_type, account, ledger_entry, account
 Cohesion: 0.83
 Nodes (3): outbox, outbox_stuck_idx, outbox_unpublished_idx
 
+### Community 70 - "AccountClosingConcurrencyIntegrationTest"
+Cohesion: 0.12
+Nodes (3): AccountClosingConcurrencyIntegrationTest, retryWhileAccountBusy(), RetryWhileAccountBusyTest
+
 ### Community 71 - "aTransfer"
-Cohesion: 0.17
-Nodes (3): JdbcTransferRepositoryIntegrationTest, aTransfer(), microsNow()
+Cohesion: 0.06
+Nodes (8): JdbcTransferStepLog, StepRecord, TransferStepLog, JdbcTransferRepositoryIntegrationTest, JdbcTransferStepLogIntegrationTest, aTransfer(), microsNow(), SpringTransactionRunnerIntegrationTest
 
 ### Community 73 - "Notification"
-Cohesion: 0.03
-Nodes (30): Task A3: Casos de uso e portas (Marina, `dev-kotlin`), 2. Módulos e camadas, JdbcKnownAccountRepository, JdbcNotificationRepository, NotificationDTO, NotificationPageDTO, NotificationCursorCodec, ForeignCustomerException (+22 more)
+Cohesion: 0.08
+Nodes (12): Task A6: API das notificações (Marina, `dev-kotlin`) — paralela à A5, 2. Módulos e camadas, JdbcNotificationRepository, NotificationPageDTO, NotificationCursorCodec, NotificationCursor, NotificationRepository, ListNotificationsUseCase (+4 more)
 
-### Community 74 - "Caller"
-Cohesion: 0.05
-Nodes (23): Caller, Customer, CallerHasNoCustomerException, CustomerNotFoundByPhoneException, CustomerNotFoundException, PhoneAlreadyInUseException, EventOutbox, TransactionRunner (+15 more)
+### Community 74 - "PhoneNumber"
+Cohesion: 0.10
+Nodes (12): CallerHasNoCustomerException, CustomerNotFoundByPhoneException, CustomerNotFoundException, PhoneAlreadyInUseException, EventOutbox, TransactionRunner, RegisterCustomerCommand, RegisterCustomerResult (+4 more)
 
 ### Community 75 - "smoke.sh"
 Cohesion: 0.29
 Nodes (12): observability-check.sh script, trace_has_all_services(), aws_local(), bff_call(), call(), check_events(), check_notification(), new_customer() (+4 more)
 
 ### Community 76 - "CustomerNameRepository"
-Cohesion: 0.12
-Nodes (4): JdbcCustomerNameRepository, CustomerNameRepository, InMemoryCustomerNameRepository, JdbcCustomerNameRepositoryIntegrationTest
+Cohesion: 0.06
+Nodes (8): JdbcCustomerNameRepository, JdbcKnownAccountRepository, CustomerNameRepository, KnownAccountRepository, InMemoryCustomerNameRepository, InMemoryKnownAccountRepository, JdbcCustomerNameRepositoryIntegrationTest, UseCaseConfiguration
 
 ### Community 77 - "statement/bootstrap/AwsCredentialsConfiguration.kt"
 Cohesion: 0.22
@@ -698,12 +772,12 @@ Cohesion: 0.40
 Nodes (5): AWS_ACCESS_KEY_ID, AWS_DEFAULT_REGION, aws_local(), AWS_SECRET_ACCESS_KEY, 01-accounts-topic.sh script
 
 ### Community 81 - "StatementEntry"
-Cohesion: 0.05
-Nodes (34): Etapa 4 — `statement`: plano de implementação, Global Constraints, Ordem e paralelismo, Review Focus, Task 1: Esqueleto Gradle e cliente DynamoDB no apoio de testes (Rafael, `infra`), Task 2: LocalStack, compose, nginx e CI (Rafael, `infra`), Task 4: Repositório DynamoDB e bootstrap (Marina, `dev-kotlin`), Task 5: Consumo SQS e métrica da DLQ (Marina, `dev-kotlin`; paralela à Task 6) (+26 more)
+Cohesion: 0.06
+Nodes (22): 10. Documentação que acompanha, 1. Frentes de trabalho, 3. Modelo de domínio, 4. Tabela no DynamoDB, 6. API, nginx e Bruno, 7. Operação, 9. Ambiente local e CI, Critério de pronto (+14 more)
 
 ### Community 82 - "OutboxRelay"
-Cohesion: 0.14
-Nodes (7): 0015 — Relay do outbox com líder único e SNS FIFO, Alternativas consideradas, Consequências, Contexto, Decisão, OutboxRelayScheduler, OutboxRelaySchedulerTest
+Cohesion: 0.10
+Nodes (8): 0015 — Relay do outbox com líder único e SNS FIFO, Alternativas consideradas, Consequências, Contexto, Decisão, OutboxRelayScheduler, BlockingStore, OutboxRelaySchedulerTest
 
 ### Community 83 - "InMemoryTransferRepository"
 Cohesion: 0.11
@@ -713,25 +787,25 @@ Nodes (4): InMemoryTransferRepository, Lease, InMemoryTransferRepositoryTest, Co
 Cohesion: 0.14
 Nodes (13): Ambiente de execução, Etapa 0 — Fundação: plano de implementação, Foco de revisão, Restrições globais, Task 1: Esqueleto do build (wrapper, catálogo, `build-logic`, módulos vazios, ktlint), Task 2: Regras de arquitetura (ArchUnit), Task 4: Ambiente local (docker-compose), Task 5: CI no GitHub Actions (+5 more)
 
-### Community 87 - ".repeat"
-Cohesion: 0.05
-Nodes (17): JdbcOutboxStoreIntegrationTest, RedisCircuitBreakerTest, AccountNotFound, AccountsUnavailable, Created, CustomerBlocked, CustomerNotFound, CustomersUnavailable (+9 more)
-
 ### Community 88 - "RunTransferSagaUseCase"
-Cohesion: 0.10
-Nodes (3): SagaSettings, SagaProperties, UseCaseConfiguration
+Cohesion: 0.09
+Nodes (4): RetryBackoff, SagaSettings, SagaProperties, UseCaseConfiguration
 
 ### Community 89 - "OrderResource"
 Cohesion: 0.27
 Nodes (5): PersistenceUsesWeb, OrderResource, WebUsesPersistence, ApplicationUsesAdapters, DomainUsesAdapters
 
 ### Community 92 - "InMemoryStatementRepository"
-Cohesion: 0.14
-Nodes (5): Task 3: Domínio e casos de uso (Marina, `dev-kotlin`), 8. Testes, InMemoryStatementRepository, RegisterAccountUseCaseTest, StatementEntryTest
+Cohesion: 0.13
+Nodes (5): Task 3: Domínio e casos de uso (Marina, `dev-kotlin`), 8. Testes, InMemoryStatementRepository, RecordStatementEntryUseCaseTest, RegisterAccountUseCaseTest
 
 ### Community 94 - "LedgerEntry"
-Cohesion: 0.07
-Nodes (13): Task 1: `accounts`: status, bloqueio, encerramento e conta nova, JdbcLedgerEntryRepository, LedgerEntryRepository, FindEntryByIdempotencyKeyUseCase, IdempotentEntryLookup, AccountBlockedException, AccountClosedException, BalanceNotZeroException (+5 more)
+Cohesion: 0.05
+Nodes (22): Bloco 1 — `accounts` gravando no outbox, Task 10: OpenAPI, concorrência e idempotência ponta a ponta (Marina, `dev-kotlin`), Task 11: Regras ArchUnit e melhorias da etapa 0 (Marina, `dev-kotlin`), Task 12: nginx, coleção Bruno e smoke (Rafael, `infra`), Task 13: Documentação do bloco 1 e das decisões da etapa (Clara, `documentador`; em paralelo às Tasks 8–12), Task 2: Valores monetários e tipos (Marina, `dev-kotlin`), Task 3: Conta, lançamento e eventos de domínio (Marina, `dev-kotlin`), Task 4: Portas e casos de uso de abrir e consultar conta (Marina, `dev-kotlin`) (+14 more)
+
+### Community 95 - "connectSSE"
+Cohesion: 0.05
+Nodes (93): abortSvelteComponentInjection(), applyLiveBarPreference(), applyPlaceholderDimensions(), applySavedSessionMeta(), checkpointPayload(), clampVariantIndex(), clearHandled(), closedClipPath() (+85 more)
 
 ### Community 96 - "migrate"
 Cohesion: 0.15
@@ -743,71 +817,87 @@ Nodes (3): ReceivedEvent, SentTransfer, TransferEventsIntegrationTest
 
 ### Community 99 - "Etapa 3 — Mensageria e `notification`: design"
 Cohesion: 0.12
-Nodes (16): 10. Ambiente local e CI, 11. Documentação que acompanha, 1. Frentes de trabalho, 3. Modelo de domínio, 4. Fluxo de consumo, 5. Esquema do banco (`notification`), 7. API, nginx e Bruno, 8. Operação (+8 more)
+Nodes (17): 10. Ambiente local e CI, 11. Documentação que acompanha, 1. Frentes de trabalho, 3. Modelo de domínio, 4. Fluxo de consumo, 5. Esquema do banco (`notification`), 6. Eventos consumidos e mudança no `accounts`, 7. API, nginx e Bruno (+9 more)
 
 ### Community 100 - "SnsEventPublisher"
 Cohesion: 0.10
-Nodes (16): Task 3: Contexto do trace no outbox, no SNS e no consumo SQS (Marina, `dev-kotlin`; depois da Task 2), 10. Documentação que acompanha, 3. Esquema do banco, 5. Outbox e relay (`libs/outbox`), 6. API, 7. Testes, 8. Ambiente local e CI, 9. Entrega em dois blocos (+8 more)
+Nodes (15): 10. Documentação que acompanha, 3. Esquema do banco, 5. Outbox e relay (`libs/outbox`), 6. API, 7. Testes, 8. Ambiente local e CI, 9. Entrega em dois blocos, Critério de pronto (+7 more)
+
+### Community 101 - "EventEnvelopeReaderTest"
+Cohesion: 0.06
+Nodes (15): EventEnvelopeReader, MalformedEventException, EventEnvelopeReaderTest, NotificationEventListenerTest, AccountBlocked, AccountClosed, AccountOpened, AccountTypeChanged (+7 more)
 
 ### Community 102 - "AwsProfileConfigAssertions"
 Cohesion: 0.13
 Nodes (6): AwsProfileConfigAssertions, AwsProfileConfigIntegrationTest, AwsProfileConfigIntegrationTest, AwsProfileConfigIntegrationTest, AwsProfileConfigIntegrationTest, AwsProfileConfigIntegrationTest
 
 ### Community 103 - "OutboxRelayConfigurationSupport.kt"
-Cohesion: 0.08
-Nodes (10): Bloco 2 — relay e SNS FIFO, Task 16: Relay no `accounts`, LocalStack no compose e CI (Rafael, `infra`, com a configuração Spring feita pela Marina na mesma task se o diff de Kotlin for a maior parte — decidir pelo diff), OutboxRelaySettings, AwsProperties, OutboxRelayConfigurationSupport, OutboxRelayProperties, OutboxRelaySettingsTest, OutboxRelayConfiguration (+2 more)
+Cohesion: 0.09
+Nodes (9): Task 16: Relay no `accounts`, LocalStack no compose e CI (Rafael, `infra`, com a configuração Spring feita pela Marina na mesma task se o diff de Kotlin for a maior parte — decidir pelo diff), OutboxRelaySettings, AwsProperties, OutboxRelayConfigurationSupport, OutboxRelayProperties, OutboxRelaySettingsTest, OutboxRelayConfiguration, OutboxRelayConfiguration (+1 more)
 
-### Community 105 - "@angular/core"
-Cohesion: 0.11
-Nodes (17): Task 8: Web — casca, Entrar, Criar conta, Completar cadastro (Lucas, `dev-frontend`), HomeDTO, NO_ACCOUNT, account, flushHome(), StatementPageDTO, AccountSummary, accountTypeLabel() (+9 more)
+### Community 105 - "ref_vitest"
+Cohesion: 0.07
+Nodes (23): Customer, ana, FakeBff, FakeCall, tick(), goldAccount, bff, account (+15 more)
 
 ### Community 106 - "customer/bootstrap/contract/MessagingContractBase.kt"
 Cohesion: 0.11
-Nodes (14): 4. Subir os serviços `customer`, `accounts`, `transfers`, `notification` e `statement`, Alternativa: os cinco serviços pelas imagens Docker (perfil `apps`), Migrar o extrato de uma stack anterior ao DynamoDB Local, Etapa 9: frontend do cliente — plano de implementação, Global Constraints, Mapa de arquivos, Review Focus, OutboxEventAppender (+6 more)
+Nodes (13): 4. Subir os serviços `customer`, `accounts`, `transfers`, `notification` e `statement`, Alternativa: os cinco serviços pelas imagens Docker (perfil `apps`), Migrar o extrato de uma stack anterior ao DynamoDB Local, Web em desenvolvimento (React), OutboxEventAppender, RecordingEventOutbox, ChangeCustomerStatusUseCaseTest, CustomerBlocked (+5 more)
 
-### Community 127 - "StuckTransferAdminUseCases.kt"
-Cohesion: 0.10
-Nodes (9): JdbcManualResolutionLog, JdbcStuckTransferFinder, ManualResolution, ManualResolutionLog, StuckTransfer, StuckTransferFinder, ListStuckTransfersUseCase, InMemoryManualResolutionLog (+1 more)
+### Community 111 - "NotificationBell.tsx"
+Cohesion: 0.07
+Nodes (36): Ordem e paralelismo, Task 3: sistema visual, shell e rotas (Lucas, `dev-frontend`), Task 4: Notificações e sininho completo (Lucas, `dev-frontend`), Task 5: Entrar, Criar conta, Completar cadastro e Indisponível (Lucas, `dev-frontend`), Task 6: Início, Extrato e Minha conta (Lucas, `dev-frontend`), Task 8: e2e, desempenho e acabamento (Lucas, `dev-frontend`), Task 9: documentação (Clara, `documentador`), Popover() (+28 more)
+
+### Community 127 - "StuckTransferAdminUseCasesTest.kt"
+Cohesion: 0.05
+Nodes (19): Task 9: Portas e execução da saga (Marina, `dev-kotlin`), JdbcStuckTransferFinder, EventOutbox, StuckTransfer, StuckTransferFinder, FakeEventOutbox, InMemorySagaTracing, Resume (+11 more)
 
 ### Community 128 - "RequestTransferUseCaseTest"
-Cohesion: 0.09
-Nodes (5): RequestTransferUseCase, InMemoryDailyLimitGateway, Reservation, RequestTransferUseCaseTest, TransferRepository
+Cohesion: 0.13
+Nodes (3): RequestTransferUseCase, RequestTransferUseCaseTest, TransferRepository
 
 ### Community 129 - "AccountsProxy.kt"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (3): AccountsProxy, HeldRequest, Hold
 
 ### Community 130 - "StringRedisTemplate"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (3): RedisStatementFirstPageCache, RedisStatementFirstPageCacheTest, StringRedisTemplate
 
-### Community 131 - "Ligações entre as partes"
-Cohesion: 0.08
-Nodes (23): Legenda do Reels e do TikTok, Montagem, Post do LinkedIn, Roteiro corrido, Se passar de 3 minutos, Vídeo 2: a arquitetura do capzzPay, 1. Serviços → Clean Architecture, 2. Clean Architecture → Ledger (+15 more)
+### Community 131 - "HomePage.tsx"
+Cohesion: 0.07
+Nodes (41): Restrições (de `CLAUDE.md` e ADRs), BalanceSummary(), BANK_TIME_ZONE, EntryIcon(), dateFormat, detailOf(), EntryList(), credit (+33 more)
 
 ### Community 134 - "Balance"
 Cohesion: 0.06
-Nodes (15): Ledger, OpenAccountCommand, OpenAccountResult, CallLog, SequentialIdGenerator, StubCustomerGateway, OpenAccountUseCaseTest, AccountOpened (+7 more)
+Nodes (13): Ledger, 2. Modelo de domínio, AccountView, GetAccountUseCaseTest, AvailableBalance, Balance, Money, OverdraftLimit (+5 more)
 
 ### Community 135 - "aNotification"
 Cohesion: 0.14
 Nodes (4): JdbcNotificationRepositoryIntegrationTest, JdbcProcessedEventRepositoryIntegrationTest, aNotification(), microsNow()
 
-### Community 137 - "web"
-Cohesion: 0.05
-Nodes (40): build, serve, test, builder, configurations, defaultConfiguration, options, cli (+32 more)
+### Community 136 - "OtlpLogAppender"
+Cohesion: 0.08
+Nodes (6): OtlpLogAppender, SpringSecurityObservationPredicate, OtlpLogs, TracingAutoConfiguration, CorrelationIdSpanAttributeTest, SpringSecurityObservationPredicateTest
+
+### Community 137 - "el"
+Cohesion: 0.07
+Nodes (57): actionLabel(), applyConfigureBarChrome(), bindConfigureCountPillTooltip(), bindConfigureInlineControlHover(), bindConfigureModifierPillHover(), buildConfigureActionControl(), buildConfigureCountControl(), buildConfigureRow() (+49 more)
 
 ### Community 138 - "CustomerAdminController.kt"
-Cohesion: 0.10
-Nodes (8): CustomerAdminController, CustomerController, ChangeCustomerStatusDTO, ChangePhoneDTO, CustomerDTO, CustomerLookupByPhoneDTO, CustomerLookupDTO, RegisterCustomerDTO
-
-### Community 139 - "OpenAccountUseCaseTest.kt"
 Cohesion: 0.08
-Nodes (8): IdempotencyKeyHeader, ProblemDetailsExceptionHandler, AccountTypeNotFoundException, EntryNotFoundException, InsufficientAvailableBalanceException, InvalidField, InvalidRequestException, BalanceOverflowException
+Nodes (10): CustomerAdminController, CustomerController, ChangeCustomerStatusDTO, ChangePhoneDTO, CustomerDTO, CustomerLookupByPhoneDTO, RegisterCustomerDTO, InvalidPhoneException (+2 more)
+
+### Community 139 - "Caller"
+Cohesion: 0.04
+Nodes (26): Task 1: `accounts`: status, bloqueio, encerramento e conta nova, Caller, Customer, ProblemDetailsExceptionHandler, AccountNotFoundException, CallerNotCustomerException, CustomerAlreadyHasAccountException, CustomerBlockedException (+18 more)
 
 ### Community 141 - "web/package.json"
-Cohesion: 0.05
-Nodes (39): dependencies, @angular/cdk, @angular/common, @angular/compiler, @angular/core, @angular/forms, @angular/material, @angular/platform-browser (+31 more)
+Cohesion: 0.03
+Nodes (50): dependencies, class-variance-authority, cn, lucide-react, radix-ui, react, react-dom, react-router (+42 more)
+
+### Community 142 - "RedisDailyLimitGatewayIntegrationTest"
+Cohesion: 0.10
+Nodes (4): Task 3: adapter Redis + Lua, trava, epoch e fallback, RedisTestSupportIntegrationTest, RedisTestSupport, RedisDailyLimitGatewayIntegrationTest
 
 ### Community 143 - "OutboxAdminControllerIntegrationTest.kt"
 Cohesion: 0.11
@@ -815,87 +905,87 @@ Nodes (3): DemoRelayConfiguration, OutboxAdminControllerIntegrationTest, TestApp
 
 ### Community 144 - "bff/package.json"
 Cohesion: 0.04
-Nodes (47): author, description, prettier, rxjs, typescript, vitest, license, name (+39 more)
+Nodes (56): Act on the receipt, Assemble and review, Plan and asset review, Plan, capture, serve, author, description, prettier, @types/node (+48 more)
 
-### Community 146 - "core/session.service.ts"
-Cohesion: 0.15
-Nodes (13): Customer, Me, SessionDTO, NotificationDTO, NotificationListComponent, NotificationPageDTO, BlankComponent, BlankComponent (+5 more)
+### Community 146 - "setLiveState"
+Cohesion: 0.11
+Nodes (57): beginNewLiveConfiguration(), buildInsertPlaceholderSnapshotFromDom(), buildPickedAnchorSnapshot(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure(), captureAndEmit(), cleanup() (+49 more)
 
 ### Community 148 - ".resumeDueOver"
-Cohesion: 0.07
-Nodes (9): Outcome, INTERRUPTED, SKIPPED, TAKEN, ResumeDueTransfersUseCase, TransferSagaScheduler, TransferSagaSchedulerConfiguration, BlockingRepository (+1 more)
+Cohesion: 0.05
+Nodes (9): TransferSagaScheduler, BlockingRepository, TransferSagaSchedulerTest, CorrelationContext, EventOutbox, SagaTracing, TransactionRunner, TransferOutcomeMetrics (+1 more)
 
 ### Community 150 - "LedgerEntryRecorded"
-Cohesion: 0.13
-Nodes (7): Task 1: bônus de boas-vindas no `accounts` (Marina, `dev-kotlin`), RecordCreditUseCase, RecordEntryCommand, RecordEntryResult, RecordCreditUseCaseTest, RecordDebitUseCaseTest, LedgerEntryRecorded
-
-### Community 151 - "StatementIntegrationTest"
 Cohesion: 0.10
-Nodes (3): DynamoDbLocalTestSupportIntegrationTest, StatementIntegrationTest, StatementWebIntegrationTest
-
-### Community 153 - "UseCaseConfiguration"
-Cohesion: 0.20
-Nodes (3): UseCaseConfiguration, welcomeBonusOf(), WelcomeBonusSettingTest
+Nodes (9): Task 1: bônus de boas-vindas no `accounts` (Marina, `dev-kotlin`), RecordCreditUseCase, RecordEntryCommand, RecordEntryResult, DirectTransactionRunner, SequentialIdGenerator, RecordCreditUseCaseTest, RecordDebitUseCaseTest (+1 more)
 
 ### Community 154 - "CustomerLookup"
-Cohesion: 0.11
-Nodes (9): HttpCustomerGateway, IdempotencyKeyReusedException, CustomerGateway, CustomerLookup, ACTIVE, BLOCKED, NOT_FOUND, UNAVAILABLE (+1 more)
+Cohesion: 0.12
+Nodes (9): UuidV7IdGenerator, CustomerGateway, CustomerLookup, ACTIVE, BLOCKED, NOT_FOUND, UNAVAILABLE, IdGenerator (+1 more)
 
 ### Community 155 - "TransferMetricsConfiguration.kt"
-Cohesion: 0.33
-Nodes (3): TransferMetrics, TransferMetricsConfiguration, TransferMetricsProperties
+Cohesion: 0.19
+Nodes (5): JdbcPendingTransferStats, PendingTransfers, TransferMetrics, TransferMetricsConfiguration, TransferMetricsProperties
+
+### Community 156 - "LocalStackTestSupport"
+Cohesion: 0.13
+Nodes (3): Task 14: Verificação do SNS FIFO no LocalStack (Rafael, `infra`), LocalStackTestSupport, LocalStackTestSupportTest
 
 ### Community 157 - "InfrastructureConfiguration"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (3): DemoRelayConfiguration, InfrastructureConfiguration, OutboxRelayConfigurationSupportTest
 
-### Community 160 - ".resumeDueOver"
+### Community 160 - "modern-screenshot.umd.js"
 Cohesion: 0.09
-Nodes (6): CorrelationContext, EventOutbox, SagaTracing, TransactionRunner, TransferOutcomeMetrics, TransferStepLog
+Nodes (55): ae(), be(), bt(), Ce(), s(), Ct(), de(), dt() (+47 more)
 
-### Community 162 - "app.routes.spec.ts"
-Cohesion: 0.16
-Nodes (11): App, appConfig, routes, BlankComponent, fail(), open(), retry(), settle() (+3 more)
+### Community 162 - "react-router"
+Cohesion: 0.11
+Nodes (16): Task 1: base React, ferramentas e build (Lucas, `dev-frontend`), App(), SessionState, calls, routes, AppHistoryContext, useAppHistory(), CustomerOnly() (+8 more)
 
 ### Community 163 - "uuid"
-Cohesion: 0.03
-Nodes (21): CorrelationId, JdbcProcessedEventRepository, IdGenerator, ProcessedEventRepository, TransactionRunner, InMemoryProcessedEventRepository, EntryKind, CREDIT (+13 more)
+Cohesion: 0.02
+Nodes (27): CorrelationId, OutboxEventEnvelope, ServiceTokenUnavailableException, ClockWiringIntegrationTest, JdbcProcessedEventRepository, ForeignCustomerException, NotificationNotFoundException, IdGenerator (+19 more)
 
 ### Community 169 - "assertOutboxSchemaMatchesModel"
-Cohesion: 0.12
-Nodes (7): OutboxSchemaAssertionsIntegrationTest, assertOutboxSchemaMatchesModel(), createModelSchema(), currentSchema(), OutboxSchemaSnapshot, OutboxSchemaIntegrationTest, OutboxSchemaIntegrationTest
+Cohesion: 0.16
+Nodes (5): OutboxSchemaAssertionsIntegrationTest, assertOutboxSchemaMatchesModel(), createModelSchema(), currentSchema(), OutboxSchemaSnapshot
 
 ### Community 170 - "Etapa 10 — observabilidade: design"
-Cohesion: 0.07
-Nodes (27): 0028 — Tracing distribuído com OpenTelemetry, Alternativas consideradas, Consequências, Contexto, Decisão, Observabilidade, 10. Pontos fechados na revisão do builder (decisões da coordenadora, ajustáveis pelo usuário), 11. Desvios decididos na execução (+19 more)
+Cohesion: 0.06
+Nodes (29): 0028 — Tracing distribuído com OpenTelemetry, Alternativas consideradas, Consequências, Contexto, Decisão, Observabilidade, Task 3: Contexto do trace no outbox, no SNS e no consumo SQS (Marina, `dev-kotlin`; depois da Task 2), 10. Pontos fechados na revisão do builder (decisões da coordenadora, ajustáveis pelo usuário) (+21 more)
 
-### Community 171 - "OutboxMessageVerifier"
-Cohesion: 0.15
-Nodes (3): JdbcOutboxStore, EnvelopeMessage, OutboxMessageVerifier
+### Community 172 - "ConsumeEventUseCaseTest"
+Cohesion: 0.14
+Nodes (3): InMemoryProcessedEventRepository, SequentialIdGenerator, ConsumeEventUseCaseTest
 
 ### Community 173 - "Transfer"
-Cohesion: 0.06
-Nodes (24): Etapa 2 — `transfers` + saga Implementation Plan, Global Constraints, Review Focus, Task 8: Domínio da transferência e passos da saga (Marina, `dev-kotlin`), Etapa 10 — observabilidade: plano de implementação, Global Constraints, Review Focus, 3. Modelo de domínio (+16 more)
+Cohesion: 0.05
+Nodes (18): Task 8: Domínio da transferência e passos da saga (Marina, `dev-kotlin`), CallResult, TransferRepository, Run, RunTransferSagaUseCase, StepRun, Transfer, Compensate (+10 more)
 
-### Community 175 - "OutboxMessage"
-Cohesion: 0.11
-Nodes (3): JdbcOutboxWriterIntegrationTest, OutboxMessage, OutboxMessageVerifierIntegrationTest
+### Community 175 - "JdbcOutboxWriter"
+Cohesion: 0.06
+Nodes (8): JdbcOutboxWriterIntegrationTest, JdbcOutboxWriter, OutboxMessage, OutboxMessageVerifierIntegrationTest, OutboxWriterConfiguration, OutboxWriterConfiguration, FixedClockConfiguration, OutboxWriterClockIntegrationTest
+
+### Community 178 - "ApiClient"
+Cohesion: 0.15
+Nodes (3): RouteRulesIntegrationTest, ApiClient, ApiResponse
 
 ### Community 179 - "OutboxStore"
 Cohesion: 0.07
-Nodes (12): DiscardOutcome, ALREADY_DISCARDED, ALREADY_PUBLISHED, DISCARDED, NOT_FAILED, NOT_FOUND, RELAY_BUSY, OutboxStore (+4 more)
+Nodes (12): JdbcOutboxStore, DiscardOutcome, ALREADY_DISCARDED, ALREADY_PUBLISHED, DISCARDED, NOT_FAILED, NOT_FOUND, RELAY_BUSY (+4 more)
 
 ### Community 181 - "TransferAdminController.kt"
-Cohesion: 0.11
-Nodes (11): CompensateManuallyDTO, ManualCompensationDTO, StuckTransferDTO, TransferAdminController, CompensationCreditAlreadyUsedException, CompensationCreditMismatchException, CompensationCreditNotFoundException, TransferAdminExceptionHandler (+3 more)
+Cohesion: 0.10
+Nodes (12): CompensateManuallyDTO, ManualCompensationDTO, StuckTransferDTO, TransferAdminController, CompensationCreditAlreadyUsedException, CompensationCreditMismatchException, CompensationCreditNotFoundException, TransferAdminExceptionHandler (+4 more)
+
+### Community 182 - "customer/bootstrap/contract/HttpContractBase.kt"
+Cohesion: 0.12
+Nodes (3): CustomerLookupDTO, InternalCustomerController, HttpContractBase
 
 ### Community 184 - "02-transfers-topic.sh"
 Cohesion: 0.40
 Nodes (5): AWS_ACCESS_KEY_ID, AWS_DEFAULT_REGION, aws_local(), AWS_SECRET_ACCESS_KEY, 02-transfers-topic.sh script
-
-### Community 185 - "OpenApiIntegrationTest"
-Cohesion: 0.11
-Nodes (3): OpenApiIntegrationTest, ApiClient, ApiResponse
 
 ### Community 186 - "accounts/adapters/web/OpenApiConfiguration.kt"
 Cohesion: 0.10
@@ -910,8 +1000,8 @@ Cohesion: 0.13
 Nodes (15): Etapa 8 — acabamento: plano de implementação, Global Constraints, Ordem e paralelismo, Review Focus, Revisão final da branch (Beatriz), Task 10: subida real (pendente do usuário), Task 1: Dockerfile em camadas e smoke contra as imagens, Task 2: chart Helm (+7 more)
 
 ### Community 189 - "GetStatementUseCaseTest"
-Cohesion: 0.12
-Nodes (5): statementEntry(), GetStatementUseCaseTest, StatementRepository, RecordStatementEntryUseCaseTest, StatementCursor
+Cohesion: 0.16
+Nodes (4): statementEntry(), GetStatementUseCaseTest, StatementRepository, StatementCursor
 
 ### Community 190 - "Etapa 7 — borda e identidade: design"
 Cohesion: 0.10
@@ -925,149 +1015,189 @@ Nodes (7): AWS_ACCESS_KEY_ID, AWS_DEFAULT_REGION, aws_local(), AWS_SECRET_ACCESS
 Cohesion: 0.83
 Nodes (3): outbox, outbox_stuck_idx, outbox_unpublished_idx
 
+### Community 193 - "syncPageChatFocus"
+Cohesion: 0.07
+Nodes (56): agentHasWorkInFlight(), armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer(), collapsePageChat() (+48 more)
+
 ### Community 198 - "statement/bootstrap/DlqMetricsConfiguration.kt"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (3): QueueProperties, DlqDepthRefresher, DlqMetricsConfiguration
 
-### Community 199 - "retryWhileAccountBusy"
-Cohesion: 0.21
-Nodes (3): isAccountBusy(), retryWhileAccountBusy(), RetryWhileAccountBusyTest
+### Community 199 - "AccountPage.tsx"
+Cohesion: 0.11
+Nodes (35): Task 2: lógica pura em `src/lib/` (Lucas, `dev-frontend`), BackButton(), LoadError(), LoadNotice(), Badge(), badgeVariants, Button(), buttonVariants (+27 more)
 
 ### Community 200 - "NotificationController.kt"
 Cohesion: 0.17
-Nodes (6): MarkedNotificationsDTO, MarkNotificationsReadDTO, NotificationController, InvalidField, InvalidRequestException, MarkNotificationsReadUseCase
+Nodes (5): MarkedNotificationsDTO, MarkNotificationsReadDTO, NotificationController, InvalidField, InvalidRequestException
 
 ### Community 202 - "0014 — Tipo de conta e cheque especial"
 Cohesion: 0.40
 Nodes (5): 0014 — Tipo de conta e cheque especial, Alternativas consideradas, Consequências, Contexto, Decisão
 
+### Community 203 - ".render"
+Cohesion: 0.12
+Nodes (4): NotificationContent, NotificationText, NotificationRenderingTest, NotificationTextTest
+
 ### Community 204 - "TransferController.kt"
-Cohesion: 0.10
-Nodes (15): RequestTransferDTO, TransferDTO, IdempotencyKeyHeader, TransferController, AccountsUnavailableException, CustomerBlockedException, CustomerNotFoundException, CustomersUnavailableException (+7 more)
+Cohesion: 0.12
+Nodes (14): TransferDTO, IdempotencyKeyHeader, TransferController, AccountsUnavailableException, CustomerBlockedException, CustomerNotFoundException, CustomersUnavailableException, InvalidField (+6 more)
 
 ### Community 205 - "0007 — Conta e ledger no mesmo serviço (`accounts`)"
 Cohesion: 0.50
 Nodes (4): 0007 — Conta e ledger no mesmo serviço (`accounts`), Consequências, Contexto, Decisão
 
-### Community 206 - "customer/adapters/web/ProblemDetailsExceptionHandler.kt"
-Cohesion: 0.18
-Nodes (3): InvalidField, InvalidPhoneException, ProblemDetailsExceptionHandler
+### Community 210 - "CacheConfigurationTest.kt"
+Cohesion: 0.09
+Nodes (4): HttpCustomerGateway, CacheConfigurationTest, Collaborators, HttpCustomerGateway
 
-### Community 207 - "ProblemResponsesOpenApiCustomizerTest.kt"
-Cohesion: 0.10
-Nodes (3): ObservabilityAutoConfigurationTest, SqsCorrelationIdAutoConfigurationTest, ProblemResponsesOpenApiCustomizerTest
+### Community 212 - "showToast"
+Cohesion: 0.09
+Nodes (49): applyEditing(), buildLocatorForLeaf(), clearStoredManualApplyState(), copyEditContainerContext(), copyEditLeafContext(), dismissToast(), documentRefForElement(), ensureRemovedElementStyle() (+41 more)
 
 ### Community 213 - "Etapa 0 — Fundação: design"
 Cohesion: 0.18
 Nodes (11): 2. Build e convenções, 3. Esqueleto do `accounts`, 4. Ambiente local, 5. CI (GitHub Actions), Critério de pronto, Etapa 0 — Fundação: design, Fora de escopo (e onde foi registrado), Objetivo (+3 more)
 
 ### Community 214 - ".decode"
-Cohesion: 0.27
-Nodes (4): Task 6: API do extrato (Marina, `dev-kotlin`; paralela à Task 5), InvalidCursorException, StatementCursorCodec, StatementCursorCodecTest
+Cohesion: 0.13
+Nodes (14): Etapa 4 — `statement`: plano de implementação, Global Constraints, Ordem e paralelismo, Review Focus, Task 1: Esqueleto Gradle e cliente DynamoDB no apoio de testes (Rafael, `infra`), Task 2: LocalStack, compose, nginx e CI (Rafael, `infra`), Task 4: Repositório DynamoDB e bootstrap (Marina, `dev-kotlin`), Task 5: Consumo SQS e métrica da DLQ (Marina, `dev-kotlin`; paralela à Task 6) (+6 more)
 
 ### Community 216 - "OutboxRelay"
+Cohesion: 0.09
+Nodes (10): Bloco 2 — relay e SNS FIFO, Task 15: Relay e publicador SNS (Marina, `dev-kotlin`), Task 2: Relay em módulo próprio e teste de esquema (Marina, `dev-kotlin`) — cartões #25 e #30, EventPublisher, OutboxRelay, TraceParentGetter, NoOpPublisher, PendingEvent (+2 more)
+
+### Community 217 - "new-work.md"
+Cohesion: 0.06
+Nodes (33): Craft (deprecated alias), Impeccable Documenter, Input Contract, Output Contract, Workflow, Checks, in order, Disposition, Impeccable Finish Reviewer (+25 more)
+
+### Community 218 - "ApiClient"
+Cohesion: 0.12
+Nodes (8): Behavior, Pending, ServerError, Slow, TransfersServiceStub, ApiClient, ApiResponse, isAccountBusy()
+
+### Community 220 - "OpenAccountUseCaseTest"
+Cohesion: 0.12
+Nodes (6): OpenAccountCommand, OpenAccountResult, CallLog, StubCustomerGateway, ChangeAccountTypeUseCaseTest, OpenAccountUseCaseTest
+
+### Community 222 - "ConsumeEventUseCase"
 Cohesion: 0.08
-Nodes (11): Task 7: `libs/outbox` — envelope e writer (Marie, `dev-kotlin`; em paralelo às Tasks 2–6), Task 2: Relay em módulo próprio e teste de esquema (Marina, `dev-kotlin`) — cartões #25 e #30, 6. Eventos consumidos e mudança no `accounts`, EventPublisher, OutboxRelay, TraceParentGetter, NoOpPublisher, OutboxEventEnvelope (+3 more)
-
-### Community 218 - "project_gate_revisao_task.md"
-Cohesion: 0.19
-Nodes (5): Behavior, Pending, ServerError, Slow, TransfersServiceStub
-
-### Community 222 - "NotificationEventListener"
-Cohesion: 0.24
-Nodes (5): NotificationEventListener, ConsumeOutcome, DUPLICATE, IGNORED, PROCESSED
+Nodes (18): Frente A — `notification`, Task A10: Documentação (Clara, `documentador`) — paralela desde o início, Task A1: Esqueleto do `notification` e prova do `@SqsListener` (Marina, `dev-kotlin`), Task A2: Domínio das notificações (Marina, `dev-kotlin`), Task A3: Casos de uso e portas (Marina, `dev-kotlin`), Task A4: Persistência (Marina, `dev-kotlin`), Task A5: Consumo das filas (Marina, `dev-kotlin`) — paralela à A6, Task A7: `AccountTypeChanged` versão 2 no `accounts` (Marina, `dev-kotlin`) — paralela desde o início (+10 more)
 
 ### Community 224 - "ApiClient"
-Cohesion: 0.13
-Nodes (3): HttpTracePropagationIntegrationTest, TransferLeaseContentionIntegrationTest, ApiClient
-
-### Community 225 - "accounts/adapters/persistence/UuidV7IdGenerator.kt"
 Cohesion: 0.10
-Nodes (4): UuidV7IdGenerator, UuidV7IdGenerator, UuidV7IdGenerator, IdGenerator
+Nodes (4): HttpTracePropagationIntegrationTest, TransferLeaseContentionIntegrationTest, ApiClient, PendingTransfersApiIntegrationTest
 
 ### Community 227 - "04-statement.sh"
 Cohesion: 0.43
 Nodes (6): AWS_ACCESS_KEY_ID, AWS_DEFAULT_REGION, aws_local(), AWS_SECRET_ACCESS_KEY, queue_arn(), 04-statement.sh script
 
 ### Community 228 - "auth.controller.ts"
-Cohesion: 0.06
-Nodes (27): ADR-0024, AuthController, Credentials, readCredentials(), readEmail(), isValidPassword(), APP_CONFIG, AppConfig (+19 more)
+Cohesion: 0.07
+Nodes (24): ADR-0024, AuthController, Credentials, readCredentials(), readEmail(), isValidPassword(), AppConfig, isJsonOrEmpty() (+16 more)
 
 ### Community 229 - "app.module.ts"
-Cohesion: 0.08
-Nodes (32): AppModule, TEST_ENV, FETCH, configureApp(), GLOBAL_PREFIX, ErrorFilter, problemBody(), statusOf() (+24 more)
+Cohesion: 0.06
+Nodes (26): AppModule, TEST_ENV, FETCH, APP_CONFIG, configureApp(), GLOBAL_PREFIX, HealthController, correlationMiddleware() (+18 more)
+
+### Community 230 - "AccountTypeAdminController.kt"
+Cohesion: 0.13
+Nodes (6): AccountTypeAdminController, ChangeAccountStatusDTO, ChangeAccountTypeDTO, ChangeOverdraftLimitDTO, RecordEntryDTO, AccountTypeLimitDTO
 
 ### Community 231 - "Etapa 6 — limite diário: design"
-Cohesion: 0.12
-Nodes (15): 1. Fonte da verdade no PostgreSQL, 2. Contador no Redis (script Lua), 3. Passo `ReserveLimit` da saga, 4. Trava única e fallback no PostgreSQL, 5. Endpoint de consulta, 6. Observabilidade, 7. Testes, 8. Ambiente local, CI e documentação (+7 more)
+Cohesion: 0.14
+Nodes (14): 1. Fonte da verdade no PostgreSQL, 2. Contador no Redis (script Lua), 3. Passo `ReserveLimit` da saga, 4. Trava única e fallback no PostgreSQL, 5. Endpoint de consulta, 6. Observabilidade, 7. Testes, 8. Ambiente local, CI e documentação (+6 more)
 
 ### Community 232 - "CustomerRepository"
-Cohesion: 0.11
-Nodes (8): CustomerRepository, ChangeCustomerStatusUseCase, ChangePhoneUseCase, FindCustomerByPhoneUseCase, GetCustomerUseCase, GetOwnCustomerUseCase, RegisterCustomerUseCase, UseCaseConfiguration
+Cohesion: 0.13
+Nodes (6): CustomerRepository, ChangePhoneUseCase, GetCustomerUseCase, GetOwnCustomerUseCase, RegisterCustomerUseCase, UseCaseConfiguration
 
 ### Community 233 - "SecurityProblems.kt"
 Cohesion: 0.21
 Nodes (3): ProblemDetailsAccessDeniedHandler, ProblemDetailsAuthenticationEntryPoint, SecurityProblems
 
+### Community 235 - "SignInPage.tsx"
+Cohesion: 0.14
+Nodes (22): AuthHeading(), AuthLayout(), Field(), FieldProps, FormError(), SUBMIT_CLASS, isEmail(), GradientText() (+14 more)
+
 ### Community 236 - "notification/bootstrap/DlqMetricsConfiguration.kt"
-Cohesion: 0.23
-Nodes (3): DlqDepthMonitor, DlqDepthProbe, DlqMetricsConfiguration
+Cohesion: 0.17
+Nodes (4): QueueProperties, DlqDepthMonitor, DlqDepthProbe, DlqMetricsConfiguration
 
 ### Community 237 - "AccountsApplicationIntegrationTest.kt"
 Cohesion: 0.11
 Nodes (7): Task 1: Source set `integrationTest` e versões novas (Rafael, `infra`), AccountsApplicationIntegrationTest, ParameterizedTypeReference, RequestThreadProbe, RequestThreadProbeConfiguration, TransfersApplicationIntegrationTest, ParameterizedTypeReference
 
-### Community 238 - "tick"
-Cohesion: 0.14
-Nodes (21): account, settle(), settle(), fill(), finishSignIn(), backToPhone(), confirmAndLoseTheAnswer(), confirmAndStartPolling() (+13 more)
+### Community 238 - "InMemoryCustomerRepository"
+Cohesion: 0.10
+Nodes (6): DirectTransactionRunner, InMemoryCustomerRepository, MutableClock, ChangePhoneUseCaseTest, FindCustomerByPhoneUseCaseTest, CustomerPhoneChanged
 
 ### Community 239 - "runapplication"
 Cohesion: 0.24
 Nodes (3): Task 3: Aplicação `accounts` com health do banco (Testcontainers), AccountsApplication, CustomerApplication
 
-### Community 240 - "KeyValueStore"
-Cohesion: 0.12
-Nodes (3): KeyValueStore, RedisKeyValueStore, ioredis
+### Community 240 - "Responsive Design"
+Cohesion: 0.06
+Nodes (32): Assess Adaptation Challenge, Breakpoints: Content-Driven, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Patterns (+24 more)
 
 ### Community 241 - "DailyLimitProperties"
-Cohesion: 0.11
-Nodes (5): TransfersTimeoutDefaultTest, CircuitBreaker, DailyLimitProperties, DailyLimitScripts, DailyLimitPropertiesBindingTest
+Cohesion: 0.13
+Nodes (4): TransfersTimeoutDefaultTest, CircuitBreaker, DailyLimitProperties, DailyLimitPropertiesBindingTest
+
+### Community 244 - "live.md"
+Cohesion: 0.06
+Nodes (29): Apply at system scale, Audit before choosing, Choose a strategy, Contrast and perception, Live-mode signature params, Verify, Visitor mode, Step 1: Parse the request (+21 more)
 
 ### Community 256 - "backend-client.ts"
-Cohesion: 0.11
-Nodes (14): BackendClient, BackendProblemError, BackendUnavailableError, CallOptions, ProblemDetails, config, BackendService, loadConfig() (+6 more)
+Cohesion: 0.07
+Nodes (21): BackendClient, BackendProblemError, BackendUnavailableError, CallOptions, ProblemDetails, config, BackendService, Env (+13 more)
 
 ### Community 257 - "V1__notification_schema.sql"
 Cohesion: 0.50
 Nodes (4): known_accounts, notifications, notifications_customer_page_idx, processed_events
 
 ### Community 259 - "send"
-Cohesion: 0.12
-Nodes (7): AccountsApiClient, CustomerApiClient, HttpResult, NotificationApiClient, send(), StatementApiClient, TransfersApiClient
+Cohesion: 0.10
+Nodes (8): AccountsApiClient, CustomerApiClient, HttpResult, NotificationApiClient, send(), StatementApiClient, TransfersApiClient, TokenIssuer
 
 ### Community 260 - "migrate_from_localstack.py"
 Cohesion: 0.15
 Nodes (6): DynamoDbHttpClient, main(), MigrationError, read_items(), run_docker(), schema()
 
 ### Community 261 - "assertProblem"
-Cohesion: 0.18
-Nodes (4): ApiClient, ApiResponse, assertProblem(), StatementOwnershipIntegrationTest
+Cohesion: 0.17
+Nodes (5): JwtTestSupport, ApiClient, ApiResponse, assertProblem(), StatementOwnershipIntegrationTest
 
 ### Community 263 - "0018 — Extrato ordenado pela sequência do ledger"
 Cohesion: 0.40
 Nodes (5): 0018 — Extrato ordenado pela sequência do ledger, Alternativas consideradas, Consequências, Contexto, Decisão
 
+### Community 270 - "SKILL.md"
+Cohesion: 0.07
+Nodes (25): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+17 more)
+
 ### Community 272 - "DailyLimitController.kt"
-Cohesion: 0.08
-Nodes (10): DailyLimitController, DailyLimitDTO, DailyLimitUsage, AccountNotFound, AccountsUnavailable, DailyLimitOutcome, Found, GetDailyLimitUseCase (+2 more)
+Cohesion: 0.14
+Nodes (7): DailyLimitController, DailyLimitDTO, AccountNotFound, AccountsUnavailable, DailyLimitOutcome, Found, GetDailyLimitUseCase
 
 ### Community 275 - "SecurityTestApplication.kt"
-Cohesion: 0.09
-Nodes (8): ApiDocsIntegrationTest, Disabled, Enabled, GroupsClaimIntegrationTest, CatchAllExceptionHandler, SecurityTestApplication, SecurityTestController, TestHttp
+Cohesion: 0.17
+Nodes (3): CatchAllExceptionHandler, SecurityTestApplication, SecurityTestController
+
+### Community 276 - "NotificationAccessIntegrationTest"
+Cohesion: 0.12
+Nodes (4): ApiClient, ApiResponse, assertProblem(), NotificationAccessIntegrationTest
 
 ### Community 277 - "OutboxMetrics"
-Cohesion: 0.18
-Nodes (3): OutboxMetrics, OutboxBacklog, OutboxMetricsTest
+Cohesion: 0.16
+Nodes (4): 1. Entrega em dois blocos, OutboxMetrics, OutboxBacklog, OutboxMetricsTest
+
+### Community 278 - "ResumeDueTransfersUseCaseTest"
+Cohesion: 0.11
+Nodes (7): Outcome, INTERRUPTED, SKIPPED, TAKEN, ResumeDueTransfersUseCase, ResumeDueTransfersUseCaseTest, TransferSagaSchedulerConfiguration
+
+### Community 280 - "new-work-world.md"
+Cohesion: 0.07
+Nodes (22): Comps, Directions, Operate, Comps, Directions, Persuade and Experience, Comps, Directions (+14 more)
 
 ### Community 281 - "0002 — Clean Architecture por serviço"
 Cohesion: 0.40
@@ -1077,61 +1207,89 @@ Nodes (5): 0002 — Clean Architecture por serviço, Alternativas consideradas, 
 Cohesion: 0.19
 Nodes (3): StatementCacheProperties, StatementCachePropertiesTest, CacheConfiguration
 
-### Community 284 - "account.component.ts"
-Cohesion: 0.12
-Nodes (13): AccountComponent, CompleteProfileComponent, SignInComponent, AppFooterComponent, passwordsMatch(), sixDigitPassword(), displayPhone(), formatPhone() (+5 more)
+### Community 284 - "mountSvelteComponentVariant"
+Cohesion: 0.11
+Nodes (28): abandonForeignSession(), abandonSupersededGo(), applyOriginalAttrsToSvelteAnchor(), commitAcceptedSvelteComponentToDom(), componentModuleCandidates(), describeMountFailure(), detectDevServerBase(), elementMatchesOriginalMarkup() (+20 more)
 
 ### Community 287 - "SecurityRules"
-Cohesion: 0.10
-Nodes (7): Task 2: `GET /accounts/me` e `GET /accounts/recipient` (Marina, `dev-kotlin`), SecurityRules, AccountsSecurityConfiguration, CustomerSecurityConfiguration, NotificationSecurityConfiguration, StatementSecurityConfiguration, TransfersSecurityConfiguration
+Cohesion: 0.08
+Nodes (11): Task 2: `GET /accounts/me` e `GET /accounts/recipient` (Marina, `dev-kotlin`), Service, O que a lib faz sozinha, CallerRoles, SecurityRules, ApplicationWithSpring, AccountsSecurityConfiguration, CustomerSecurityConfiguration (+3 more)
 
-### Community 289 - "ReceivedEvent"
-Cohesion: 0.17
-Nodes (11): AccountBlocked, AccountClosed, AccountOpened, AccountTypeChanged, AccountUnblocked, CustomerRegistered, ReceivedEvent, TransferCompensated (+3 more)
+### Community 289 - "TransferPage.tsx"
+Cohesion: 0.16
+Nodes (20): Task 7: Transferir em passos e resultado (Lucas, `dev-frontend`), openAttempt(), settleAttempt(), sha256(), TransferAttempt, TransferIntent, StepBar(), STEPS (+12 more)
 
-### Community 290 - "StepRecord"
-Cohesion: 0.21
-Nodes (5): Task 9: Portas e execução da saga (Marina, `dev-kotlin`), JdbcTransferStepLog, StepRecord, TransferStepLog, InMemoryTransferStepLog
+### Community 290 - "Design System: capzzPay"
+Cohesion: 0.08
+Nodes (25): Account Card (assinatura), Buttons, Cards / Containers, Colors, Components, Design System: capzzPay, Do:, Do's and Don'ts (+17 more)
 
 ### Community 297 - "Etapa 8 — acabamento: design"
 Cohesion: 0.13
 Nodes (15): 1. Imagens, 2. Chart Helm, 3. Terraform, 4. Workflows, 5. Testes de contrato, 6. README e diagrama, 7. Revisão dos ADRs, Abordagens consideradas (+7 more)
 
+### Community 298 - "project_gate_revisao_task.md"
+Cohesion: 0.09
+Nodes (16): Depois do merge (coordenadora, com o usuário), Etapa 10 — observabilidade: plano de implementação, Global Constraints, Mapa de arquivos e paralelismo, Review Focus, Task 1: Stack local de observabilidade (Rafael, `infra`), Task 2: Base de tracing, métricas e logs nos serviços Kotlin (Marina, `dev-kotlin`), Task 5: Tracing e logs no BFF (Lucas, `dev-frontend`) (+8 more)
+
+### Community 300 - "document.md"
+Cohesion: 0.08
+Nodes (23): Component translation rules, Narrative mapping, Pitfalls, Scan mode (approach C: auto-extract, then confirm descriptive language), Schema, Seed mode, Step 1: Find the design assets, Step 1: Route through new-work's workshop (+15 more)
+
+### Community 302 - "animate.md"
+Cohesion: 0.09
+Nodes (20): Accessibility and control, Choose material by meaning, Find the job, Hover, Implement to the runtime, Set the motion thesis, Timing and easing, Verify (+12 more)
+
 ### Community 303 - "support.ts"
-Cohesion: 0.16
-Nodes (20): devDependencies, @playwright/test, name, private, scripts, e2e, version, completeProfile() (+12 more)
+Cohesion: 0.14
+Nodes (25): devDependencies, @playwright/test, name, private, scripts, e2e, version, centsOf() (+17 more)
 
 ### Community 304 - "ServiceTokenClientIntegrationTest"
-Cohesion: 0.06
-Nodes (12): MutableClock, ServiceTokenClientIntegrationTest, TokenRequest, Active, Behavior, Blocked, CustomerServiceStub, Lookup (+4 more)
+Cohesion: 0.12
+Nodes (3): MutableClock, ServiceTokenClientIntegrationTest, TokenRequest
 
 ### Community 305 - "AccountsIntegrationTest"
 Cohesion: 0.08
-Nodes (6): AccountCustomerIndexIntegrationTest, AccountsIntegrationTest, ClockWiringIntegrationTest, UseCaseConfigurationIntegrationTest, HttpTracePropagationIntegrationTest, WelcomeBonusDefaultIntegrationTest
+Nodes (5): AccountCustomerIndexIntegrationTest, AccountsIntegrationTest, AccountOpeningCustomerDownIntegrationTest, AccountOpeningTokenEndpointDownIntegrationTest, WelcomeBonusDefaultIntegrationTest
+
+### Community 306 - "onboard.md"
+Cohesion: 0.09
+Nodes (22): Assess Onboarding Needs, Context Over Ceremony, Contextual Help, Design Onboarding Experiences, Documentation & Help, Empty State Design, Feature Discovery & Adoption, Guided Tours & Walkthroughs (+14 more)
 
 ### Community 307 - "frontend/package.json"
-Cohesion: 0.08
-Nodes (25): devDependencies, angular-eslint, eslint, eslint-config-prettier, @eslint/js, prettier, typescript-eslint, engines (+17 more)
+Cohesion: 0.07
+Nodes (32): devDependencies, eslint, eslint-config-prettier, @eslint/js, eslint-plugin-jsx-a11y, eslint-plugin-react-hooks, impeccable, prettier (+24 more)
 
-### Community 308 - "app.routes.ts"
-Cohesion: 0.20
-Nodes (7): authGuard, guestGuard, onLoadedSession(), profileGuard, unregisteredGuard, SignUpComponent, UnavailableComponent
+### Community 308 - "components.json"
+Cohesion: 0.09
+Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
+
+### Community 312 - "The Toolkit"
+Cohesion: 0.10
+Nodes (20): Animate complex properties, Assess What "Extraordinary" Means Here, For data-heavy interfaces, For functional UI, For performance-critical UI, For visual/marketing surfaces, Implement with Discipline, Interact with the device (+12 more)
 
 ### Community 318 - "Ordem e paralelismo"
 Cohesion: 0.13
 Nodes (14): Etapa 7 — borda e identidade: plano de implementação, Global Constraints, Ordem e paralelismo, Review Focus, Revisão final da branch (Beatriz), Rulings deste plano, Task 2: ambiente local de identidade, Task 3: Terraform do Cognito e do API Gateway (sem aplicar) (+6 more)
 
 ### Community 321 - "RedisCircuitBreaker"
-Cohesion: 0.23
+Cohesion: 0.26
 Nodes (5): RedisCircuitBreaker, State, CLOSED, HALF_OPEN, OPEN
 
+### Community 324 - "Etapa 11 — Frontend do capzzPay em React, com redesenho"
+Cohesion: 0.10
+Nodes (19): Estrutura de arquivos (depois da etapa), Etapa 11 — Frontend do capzzPay em React: plano de implementação, Fechamento da etapa (coordenadora), Global Constraints, Review Focus, Anti-objetivos (falha mesmo se funcionar), Caminhos considerados, Decisões técnicas (escolhas da coordenadora, comunicadas ao usuário) (+11 more)
+
 ### Community 331 - "Pesquisa: observabilidade na AWS (X-Ray, CloudWatch e coletor ADOT)"
-Cohesion: 0.22
-Nodes (9): 1. IDs W3C no X-Ray, 2. Exportador de traces: OTLP do X-Ray, não `awsxray`, 3. Métricas: `awsemf` e o limite do p50/p95, 4. Logs, 5. Como pesquisar o `transfer.id`, 6. ADOT: add-on do EKS ou chart, 7. Custo por subida de 8 h (substitui a seção 7 da spec), Pesquisa: observabilidade na AWS (X-Ray, CloudWatch e coletor ADOT) (+1 more)
+Cohesion: 0.11
+Nodes (17): Agentes do projeto, Ao terminar uma tarefa, Autonomia, Banco digital em microsserviços, Contexto, Fluxo de trabalho (skills), Git, Grafo do código (graphify) (+9 more)
+
+### Community 334 - "Ondas de execução (paralelismo)"
+Cohesion: 0.18
+Nodes (3): Task 3: telefone do cliente no `customer` (Marina, `dev-kotlin`), CustomerTest, PhoneNumberTest
 
 ### Community 336 - "test-app.ts"
-Cohesion: 0.09
-Nodes (16): Case, Failure, Route, ROUTES, accountDto, customerDto, IDS, serviceProblem() (+8 more)
+Cohesion: 0.07
+Nodes (19): Task 7: BFF — endpoints por tela (Lucas, `dev-frontend`), Case, Failure, Route, ROUTES, accountDto, customerDto, recipientToken() (+11 more)
 
 ### Community 339 - "Etapa 5 — cache do extrato: design"
 Cohesion: 0.14
@@ -1157,9 +1315,13 @@ Nodes (5): 0010 — Limite diário com Redis + Lua, Alternativas consideradas, C
 Cohesion: 0.40
 Nodes (5): 0020 — Identidade e autorização, Alternativas consideradas, Consequências, Contexto, Decisão
 
-### Community 350 - "apiresponse"
+### Community 350 - "AccountStatusAdminController.kt"
 Cohesion: 0.11
-Nodes (3): AccountClosingController, AccountStatusAdminController, InternalCustomerController
+Nodes (9): AccountStatusAdminController, IdempotencyKeyHeader, AccountTypeNotFoundException, EntryNotFoundException, InsufficientAvailableBalanceException, InvalidField, InvalidRequestException, welcomeBonusOf() (+1 more)
+
+### Community 351 - "scheduleAcceptCleanup"
+Cohesion: 0.14
+Nodes (20): acceptedDomAlreadyClean(), applyParamDefaults(), applyParamValue(), applySavedParamValues(), clearHandledWrapperReloadStamp(), commitAcceptedVariantToDom(), deferredRecoverySuperseded(), ensureAcceptedDomClean() (+12 more)
 
 ### Community 352 - "token.sh"
 Cohesion: 0.83
@@ -1178,68 +1340,68 @@ Cohesion: 0.83
 Nodes (3): demo_lines(), owner_lines(), seed-check.sh script
 
 ### Community 373 - "RunTransferSagaUseCase"
-Cohesion: 0.07
-Nodes (23): AccountsAccountResponseDTO, AccountsEntryRequestDTO, AccountsEntryResponseDTO, AccountsLedgerEntryResponseDTO, AccountsProblemDTO, HttpAccountsGateway, RawResponse, AccountLookup (+15 more)
+Cohesion: 0.06
+Nodes (24): Task 12: Cliente HTTP do `accounts` (Marina, `dev-kotlin`), AccountsClientProperties, AccountsAccountResponseDTO, AccountsEntryRequestDTO, AccountsEntryResponseDTO, AccountsLedgerEntryResponseDTO, AccountsProblemDTO, HttpAccountsGateway (+16 more)
 
 ### Community 376 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowSyntheticDefaultImports, declaration, emitDecoratorMetadata, esModuleInterop, experimentalDecorators, incremental, isolatedModules (+12 more)
 
-### Community 377 - "EventEnvelopeReaderTest"
-Cohesion: 0.08
-Nodes (8): ProblemDetailsExceptionHandler, AccountOpened, EventEnvelopeReader, Ignored, LedgerEntryRecorded, MalformedEventException, ReceivedEvent, EventEnvelopeReaderTest
-
-### Community 378 - "Banco digital em microsserviços"
-Cohesion: 0.25
-Nodes (8): Agentes do projeto, Ao terminar uma tarefa, Autonomia, Banco digital em microsserviços, Contexto, Fluxo de trabalho (skills), Git, Grafo do código (graphify)
+### Community 378 - "createLiveBrowserDomHelpers"
+Cohesion: 0.16
+Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChrome(), copyTextViaSelection(), cssId(), liveUiRoot(), makeFrozenAnchor(), raiseHitModal() (+7 more)
 
 ### Community 380 - "0019 — Runtime na AWS com EKS"
 Cohesion: 0.33
 Nodes (6): 0019 — Runtime na AWS com EKS, Alternativas consideradas, Consequências, Contexto, Decisão, Papel do GitHub Actions
 
-### Community 381 - "TransferStatus"
-Cohesion: 0.06
-Nodes (25): capzzPay, Consulta e avisos, Transferências, Task 2: domínio, saga e migração, Task 4: Spans da saga e métricas das transferências (Marina, `dev-kotlin`; depois da Task 2, em paralelo com a 3), MicrometerTransferOutcomeMetrics, Error, Ok (+17 more)
+### Community 381 - "StepOutcome"
+Cohesion: 0.08
+Nodes (11): Task 2: domínio, saga e migração, Task 4: Spans da saga e métricas das transferências (Marina, `dev-kotlin`; depois da Task 2, em paralelo com a 3), AccountsResponseClassifier, JdbcTransferRepository, Error, Ok, StepSpanOutcome, Refused (+3 more)
 
 ### Community 382 - "transfers/bootstrap/web/UnexpectedErrorApiIntegrationTest.kt"
 Cohesion: 0.15
 Nodes (3): GetTransferUseCase, GetTransferUseCaseTest, UnexpectedErrorApiIntegrationTest
 
+### Community 384 - "createLiveBrowserSessionState"
+Cohesion: 0.19
+Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
+
+### Community 385 - "ScheduledTaskTracingTest.kt"
+Cohesion: 0.18
+Nodes (3): ProbeApplication, ProbeTask, ScheduledTaskTracingTest
+
 ### Community 387 - "dependencies"
-Cohesion: 0.06
-Nodes (35): dependencies, @aws-sdk/client-cognito-identity-provider, ioredis, @nestjs/common, @nestjs/core, @nestjs/platform-express, @opentelemetry/api, @opentelemetry/exporter-logs-otlp-http (+27 more)
+Cohesion: 0.11
+Nodes (19): dependencies, @aws-sdk/client-cognito-identity-provider, ioredis, @nestjs/common, @nestjs/core, @nestjs/platform-express, @opentelemetry/api, @opentelemetry/exporter-logs-otlp-http (+11 more)
 
 ### Community 393 - "0001 — Stack: Kotlin + Spring Boot 4 na AWS"
 Cohesion: 0.40
 Nodes (5): 0001 — Stack: Kotlin + Spring Boot 4 na AWS, Alternativas consideradas, Consequências, Contexto, Decisão
 
-### Community 395 - "Frente A — `notification`"
-Cohesion: 0.20
-Nodes (10): Frente A — `notification`, Task A10: Documentação (Clara, `documentador`) — paralela desde o início, Task A1: Esqueleto do `notification` e prova do `@SqsListener` (Marina, `dev-kotlin`), Task A2: Domínio das notificações (Marina, `dev-kotlin`), Task A4: Persistência (Marina, `dev-kotlin`), Task A5: Consumo das filas (Marina, `dev-kotlin`) — paralela à A6, Task A6: API das notificações (Marina, `dev-kotlin`) — paralela à A5, Task A7: `AccountTypeChanged` versão 2 no `accounts` (Marina, `dev-kotlin`) — paralela desde o início (+2 more)
+### Community 395 - "NotificationKind"
+Cohesion: 0.12
+Nodes (14): capzzPay, Consulta e avisos, Transferências, NotificationDTO, NotificationKind, ACCOUNT_BLOCKED, ACCOUNT_CLOSED, ACCOUNT_TYPE_CHANGED (+6 more)
 
 ### Community 396 - "Etapa 9: frontend do cliente (design)"
 Cohesion: 0.13
 Nodes (15): 1. Intenção, 2. Objetivos, 3. Fora do escopo, 4. Decisões do usuário, 5. Abordagens, 6.1 Estrutura, 6.2 Telas, 6.3 BFF (+7 more)
 
 ### Community 398 - ".entryCreated"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (3): DailyLimitSagaIntegrationTest, AccountsStubs, DailyLimitApiIntegrationTest
 
 ### Community 401 - "re"
-Cohesion: 0.16
-Nodes (8): Task 15: Relay e publicador SNS (Marina, `dev-kotlin`), default_of(), default_of(), scalar(), access_services(), block(), chart_values(), variable_default()
+Cohesion: 0.18
+Nodes (7): default_of(), default_of(), scalar(), access_services(), block(), chart_values(), variable_default()
 
-### Community 402 - "ConsumeEventUseCase"
-Cohesion: 0.26
-Nodes (5): Etapa 3 — Mensageria e `notification` Implementation Plan, Frentes e ordem, Review Focus, ConsumeEventUseCase, Draft
+### Community 402 - "InMemoryDailyLimitGateway"
+Cohesion: 0.16
+Nodes (3): InMemoryDailyLimitGateway, Reservation, GetDailyLimitUseCaseTest
 
 ### Community 404 - "properties"
 Cohesion: 0.14
 Nodes (13): additionalProperties, description, type, description, description, type, type, properties (+5 more)
-
-### Community 405 - "TransferComponent"
-Cohesion: 0.10
-Nodes (11): sha256(), TransferAttempt, TransferAttemptStore, TransferIntent, FINAL_STATUSES, RecipientDTO, STATUS_TITLES, Step (+3 more)
 
 ### Community 407 - "serviceRef"
 Cohesion: 0.15
@@ -1253,25 +1415,41 @@ Nodes (12): description, enum, type, ipAddressType, targetType, vpcID, propertie
 Cohesion: 0.32
 Nodes (3): check_stack(), CheckStackTest, FakeDocker
 
+### Community 413 - "actOnAgentTarget"
+Cohesion: 0.26
+Nodes (18): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), claimAgentTarget(), claimAndActOnAgentTarget(), declineAgentTargetBusy(), declineAgentTargetUnresolvable() (+10 more)
+
 ### Community 415 - "deploy-services.sh"
 Cohesion: 0.38
 Nodes (9): env_value(), load_service_args(), out(), out_map(), required_env(), deploy-services.sh script, fail(), has() (+1 more)
 
-### Community 416 - "Bloqueio e encerramento de conta: design"
-Cohesion: 0.22
-Nodes (7): Abordagens consideradas, Bloqueio e encerramento de conta: design, Decisões (usuário, 2026-11-16), Desenho, Fora de escopo, Objetivo, Onde mexe
+### Community 416 - "statement/adapters/messaging/EventEnvelopeReader.kt"
+Cohesion: 0.25
+Nodes (6): AccountOpened, EventEnvelopeReader, Ignored, LedgerEntryRecorded, MalformedEventException, ReceivedEvent
 
-### Community 417 - "CustomerEventsIntegrationTest"
-Cohesion: 0.15
-Nodes (4): CustomerEventsIntegrationTest, OutboxRow, ApiClient, ApiResponse
+### Community 418 - "compilerOptions"
+Cohesion: 0.11
+Nodes (17): compilerOptions, isolatedModules, jsx, lib, module, moduleResolution, noEmit, noFallthroughCasesInSwitch (+9 more)
 
 ### Community 419 - "Status do projeto"
 Cohesion: 0.17
 Nodes (12): Ambiente do Claude, Ambiente que ficou de pé, Como rodar localmente, Como usar o board, Concluído, Convenções que já custaram caro, Decisões do usuário em 2026-11-22, Depois do merge (+4 more)
 
+### Community 421 - "CustomerServiceStub"
+Cohesion: 0.16
+Nodes (9): Active, Behavior, Blocked, CustomerServiceStub, Lookup, NotFound, ServerError, Slow (+1 more)
+
 ### Community 422 - "matchExpressions"
 Cohesion: 0.20
 Nodes (10): description, items, type, x-kubernetes-list-type, additionalProperties, description, type, properties (+2 more)
+
+### Community 425 - "TransferAdminApiIntegrationTest.kt"
+Cohesion: 0.14
+Nodes (4): awaitStatus(), deleteTransfers(), outboxCorrelationIds(), statusOf()
+
+### Community 426 - "Impeccable Asset Producer"
+Cohesion: 0.12
+Nodes (14): Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract, Output Contract, Review handoff, The job, Core Rule (+6 more)
 
 ### Community 427 - "0004 — API Gateway HTTP API na borda"
 Cohesion: 0.40
@@ -1297,17 +1475,21 @@ Nodes (5): 0021 — Deploy e ambiente efêmero na AWS, Alternativas consideradas
 Cohesion: 0.22
 Nodes (9): App do cliente (web e bff), Chart Helm dos serviços, Coletor ADOT (etapa 10), Instalação na AWS, Job `db-init`, Propriedades sem placeholder, Região, ServiceAccount e Pod Identity (+1 more)
 
-### Community 434 - "CorrelationIdFilter"
-Cohesion: 0.11
-Nodes (16): Bloco 1 — `accounts` gravando no outbox, Task 10: OpenAPI, concorrência e idempotência ponta a ponta (Marina, `dev-kotlin`), Task 11: Regras ArchUnit e melhorias da etapa 0 (Marina, `dev-kotlin`), Task 12: nginx, coleção Bruno e smoke (Rafael, `infra`), Task 13: Documentação do bloco 1 e das decisões da etapa (Clara, `documentador`; em paralelo às Tasks 8–12), Task 2: Valores monetários e tipos (Marina, `dev-kotlin`), Task 3: Conta, lançamento e eventos de domínio (Marina, `dev-kotlin`), Task 5: Casos de uso de crédito e débito (Marina, `dev-kotlin`) (+8 more)
+### Community 436 - "onAnnotDown"
+Cohesion: 0.20
+Nodes (17): beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), clampPlaceholderSize(), finalizeEditingPin(), initAnnotOverlay(), localCoords() (+9 more)
 
-### Community 439 - "Service"
-Cohesion: 0.29
-Nodes (4): Service, O que a lib faz sozinha, CallerRoles, ApplicationWithSpring
+### Community 437 - "TransferPage.test.tsx"
+Cohesion: 0.21
+Nodes (13): BffInit, answer(), backToPhone(), bffMock, confirm(), confirmAndGetPending(), Deferred, enterAmount() (+5 more)
+
+### Community 439 - "Generate Report"
+Cohesion: 0.12
+Nodes (15): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
 
 ### Community 442 - "GetStatementUseCase"
-Cohesion: 0.06
-Nodes (21): Etapa 5 — cache do extrato: plano de implementação, Global Constraints, Ordem e paralelismo, Review Focus, Revisão final da branch (Beatriz), Rulings deste plano, Task 1: porta do cache e casos de uso, Task 2: adapter Redis (+13 more)
+Cohesion: 0.05
+Nodes (26): Etapa 5 — cache do extrato: plano de implementação, Global Constraints, Ordem e paralelismo, Review Focus, Revisão final da branch (Beatriz), Rulings deste plano, Task 1: porta do cache e casos de uso, Task 2: adapter Redis (+18 more)
 
 ### Community 443 - "check-config.sh"
 Cohesion: 0.23
@@ -1354,8 +1536,12 @@ Cohesion: 0.29
 Nodes (5): alb_matcher(), alb_routes(), main(), nginx_routes(), main()
 
 ### Community 458 - "Frontend"
-Cohesion: 0.29
-Nodes (6): Comandos (na pasta `frontend/`), Ferramentas, Frontend, Tema, Variáveis do BFF, Versões (conferidas em 2026-11-19 nas fontes primárias)
+Cohesion: 0.33
+Nodes (6): Comandos (na pasta `frontend/`), Ferramentas, Frontend, Tema, Variáveis do BFF, Versões (conferidas em 2026-11-19 nas fontes primárias; React, Vite e Tailwind, do `package.json` em 2026-11-26)
+
+### Community 459 - "audit.native.md"
+Cohesion: 0.12
+Nodes (15): 1. Accessibility (VoiceOver / TalkBack), 2. Performance, 3. Appearance & Theming, 4. Platform Conformance (CRITICAL), 5. Adaptivity, Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
 
 ### Community 460 - "targetGroupARN"
 Cohesion: 0.50
@@ -1377,29 +1563,49 @@ Nodes (3): expect(), expect_error(), reaper-decision.test.sh script
 Cohesion: 0.48
 Nodes (5): expect(), expect_kinds(), fake_seed(), item(), seed-notifications-test.sh script
 
+### Community 465 - "Handle `generate`"
+Cohesion: 0.12
+Nodes (16): 1. Read the screenshot (if present), 2. Wrap the element, 3. Load the action's reference, 4. Plan three variants: identity first, then mode, then axes, 5. Apply the freeform prompt (if present), 6. Deliver variants, 7. Parameters (composition-sized, 0-4 per variant), 8. Signal done (+8 more)
+
 ### Community 474 - "0025 — Nome da contraparte nas notificações"
 Cohesion: 0.33
 Nodes (6): 0025 — Nome da contraparte nas notificações, Alternativas consideradas, Consequências, Contexto, Decisão, Emenda de 2026-11-22
 
-### Community 476 - "Ondas de execução (paralelismo)"
-Cohesion: 0.18
-Nodes (11): Ondas de execução (paralelismo), Task 10: imagens, compose, nginx e charts (Rafael, `infra`), Task 11: usuário de demonstração no seed (Rafael, `infra`), Task 12: ADR, `CONTEXT.md` e README (Clara, `documentador`), Task 13: Playwright no CI (Lucas, `dev-frontend`; job do CI com Rafael), Task 4: Cognito, borda e rotas na AWS (Rafael, `infra`), Task 5: esqueleto do `frontend/` (Lucas, `dev-frontend`), Task 6: BFF — identidade e sessão (Lucas, `dev-frontend`) (+3 more)
+### Community 476 - "bff"
+Cohesion: 0.10
+Nodes (29): Etapa 9: frontend do cliente — plano de implementação, Global Constraints, Mapa de arquivos, Ondas de execução (paralelismo), Review Focus, Task 10: imagens, compose, nginx e charts (Rafael, `infra`), Task 11: usuário de demonstração no seed (Rafael, `infra`), Task 12: ADR, `CONTEXT.md` e README (Clara, `documentador`) (+21 more)
 
 ### Community 477 - "nest-cli.json"
 Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
 ### Community 479 - "Frente B — débitos técnicos"
-Cohesion: 0.33
-Nodes (6): Frente B — débitos técnicos, Task B1: Configuração do relay em `libs/outbox-relay` (Marina, `dev-kotlin`) — cartão #92, Task B2: Backoff do relay e testes (Marina, `dev-kotlin`) — cartões #24 e #26, depois da B1, Task B3: Domínio e persistência do `transfers` (Marina, `dev-kotlin`) — cartões #95 e #93, Task B4: Aplicação e adapters do `transfers` (Marina, `dev-kotlin`) — cartão #94, depois da B3, Task B5: Endurecer os testes ponta a ponta (Marina, `dev-kotlin`) — cartão #96, antes da A9
+Cohesion: 0.20
+Nodes (9): Etapa 3 — Mensageria e `notification` Implementation Plan, Frente B — débitos técnicos, Frentes e ordem, Review Focus, Task B1: Configuração do relay em `libs/outbox-relay` (Marina, `dev-kotlin`) — cartão #92, Task B2: Backoff do relay e testes (Marina, `dev-kotlin`) — cartões #24 e #26, depois da B1, Task B3: Domínio e persistência do `transfers` (Marina, `dev-kotlin`) — cartões #95 e #93, Task B4: Aplicação e adapters do `transfers` (Marina, `dev-kotlin`) — cartão #94, depois da B3 (+1 more)
+
+### Community 480 - "devDependencies"
+Cohesion: 0.12
+Nodes (16): devDependencies, @nestjs/cli, @nestjs/schematics, @nestjs/testing, prettier, source-map-support, supertest, @swc/core (+8 more)
 
 ### Community 481 - "0024 — Login e telefone do app"
 Cohesion: 0.40
 Nodes (5): 0024 — Login e telefone do app, Alternativas consideradas, Consequências, Contexto, Decisão
 
-### Community 491 - "0016 — Saga de transferência orquestrada por HTTP síncrono"
-Cohesion: 0.40
-Nodes (5): 0016 — Saga de transferência orquestrada por HTTP síncrono, Alternativas consideradas, Consequências, Contexto, Decisão
+### Community 483 - "init"
+Cohesion: 0.08
+Nodes (37): agentStatusText(), barPaletteForTheme(), brandMarkSvg(), buildDesignHeader(), buildParamsPanel(), buildSteerProcessingDots(), designPanelCss(), detectPageTheme() (+29 more)
+
+### Community 492 - "httpclient"
+Cohesion: 0.21
+Nodes (4): ApiDocsIntegrationTest, Disabled, Enabled, TestHttp
+
+### Community 494 - "New visual work"
+Cohesion: 0.14
+Nodes (14): 1. Decide what is already true, 2. Ask what will change the work, 3. Choose the right amount of invention, 4. Commit the world, 5. Record the decision, 6. Build with full commitment, 7. Inspect and finish, Both paths (+6 more)
+
+### Community 495 - "optimize.md"
+Cohesion: 0.14
+Nodes (13): Animation Performance, Assess Performance Issues, Core Web Vitals Optimization, Cumulative Layout Shift (CLS < 0.1), Interaction to Next Paint (INP < 200ms), Largest Contentful Paint (LCP < 2.5s), Loading Performance, Network Optimization (+5 more)
 
 ### Community 497 - "0026 — Bônus de boas-vindas por cliente"
 Cohesion: 0.40
@@ -1413,17 +1619,13 @@ Nodes (5): Abordagens, Desenho, DynamoDB Local com volume (design curto), Fora d
 Cohesion: 0.60
 Nodes (5): post(), read_statement(), persistence-check.sh script, token(), uuid()
 
-### Community 505 - "RedisDailyLimitGatewayIntegrationTest.kt"
-Cohesion: 0.09
-Nodes (9): Outcome, EXCEEDED, FALLBACK_RESERVED, RESERVED, ReservationResult, EXCEEDED, RESERVED, UNAVAILABLE (+1 more)
-
-### Community 506 - "CorrelationIdSpanAttributeTest.kt"
-Cohesion: 0.13
-Nodes (5): Task 2: Base de tracing, métricas e logs nos serviços Kotlin (Marina, `dev-kotlin`), CorrelationIdSpanAttribute, QueryFreeClientRequestObservationConvention, traced(), CorrelationIdSpanAttributeTest
+### Community 506 - "uri"
+Cohesion: 0.18
+Nodes (3): QueryFreeClientRequestObservationConvention, traced(), TracedRestClientTest
 
 ### Community 507 - "accounts/bootstrap/contract/MessagingContractBase.kt"
-Cohesion: 0.09
-Nodes (9): EventOutbox, RecordingEventOutbox, ChangeAccountTypeUseCaseTest, MessagingContractBase, AccountBlocked, AccountClosed, AccountEvent, AccountTypeChanged (+1 more)
+Cohesion: 0.06
+Nodes (15): OutboxEventAppender, EventOutbox, IdGenerator, RecordingEventOutbox, ChangeAccountStatusUseCaseTest, MessagingContractBase, AccountBlocked, AccountClosed (+7 more)
 
 ### Community 508 - "0027 — DynamoDB Local com volume"
 Cohesion: 0.40
@@ -1433,57 +1635,169 @@ Nodes (5): 0027 — DynamoDB Local com volume, Alternativas consideradas, Conseq
 Cohesion: 0.80
 Nodes (4): call(), run.sh script, stop(), table_exists()
 
-### Community 510 - "JdbcOutboxWriter"
-Cohesion: 0.16
-Nodes (4): JdbcOutboxWriter, OutboxWriterConfiguration, OutboxWriterConfiguration, OutboxWriterConfiguration
+### Community 510 - "TransferEventsQueue"
+Cohesion: 0.24
+Nodes (3): PublishedMessage, ReceivedEvent, TransferEventsQueue
 
 ### Community 511 - "0009 — Cache do extrato"
 Cohesion: 0.40
 Nodes (5): 0009 — Cache do extrato, Alternativas consideradas, Consequências, Contexto, Decisão
 
-### Community 513 - "TransferEvent"
-Cohesion: 0.13
-Nodes (7): OutboxEventAppender, EventOutbox, FakeEventOutbox, TransferCompensated, TransferCompleted, TransferEvent, TransferFailed
-
 ### Community 514 - "loggerfactory"
-Cohesion: 0.11
-Nodes (6): CustomerStatusResponseDTO, HttpCustomerGateway, PendingTransfersResponseDTO, HttpTransfersGateway, CustomerProblemDTO, CustomerStatusResponseDTO
+Cohesion: 0.12
+Nodes (9): CustomerStatusResponseDTO, PendingTransfersResponseDTO, HttpTransfersGateway, CustomerGateway, CustomerStatus, ACTIVE, BLOCKED, CustomerProblemDTO (+1 more)
 
 ### Community 515 - "StatementController.kt"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (4): StatementDTO, StatementController, InvalidField, InvalidRequestException
+
+### Community 518 - "Product"
+Cohesion: 0.15
+Nodes (12): Accessibility & Inclusion, Brand Commitments, Capabilities and Constraints, Evidence on Hand, Operating Context, Platform, Positioning, Product (+4 more)
 
 ### Community 519 - "transfers"
 Cohesion: 0.04
-Nodes (68): 0017 — `notification` com banco próprio e consumo SQS com Spring Cloud AWS, Alternativas consideradas, Consequências, Contexto, Decisão, 0022 — Testes de contrato com Stubborn Contract, Alternativas consideradas, Consequências (+60 more)
+Nodes (81): 0016 — Saga de transferência orquestrada por HTTP síncrono, Alternativas consideradas, Consequências, Contexto, Decisão, 0017 — `notification` com banco próprio e consumo SQS com Spring Cloud AWS, Alternativas consideradas, Consequências (+73 more)
 
-### Community 527 - "Bloco 1 — preparação para o 2º serviço (branch `etapa-2-transfers`, PR 1)"
-Cohesion: 0.29
-Nodes (6): Bloco 1 — preparação para o 2º serviço (branch `etapa-2-transfers`, PR 1), Task 1: Gradle para vários serviços (Rafael, `infra`) — cartão #37, Task 3: Regras ArchUnit compartilhadas (Marina, `dev-kotlin`) — cartão #32, Task 4: Consulta de lançamento pela chave no `accounts` (Marina, `dev-kotlin`), Task 5: PostgreSQL com um banco por serviço (Rafael, `infra`) — cartão #38, Task 6: Build seletivo no CI (Rafael, `infra`)
+### Community 521 - "critique.md"
+Cohesion: 0.17
+Nodes (11): Action Summary, Ask the User, Assessment A: Design Review, Assessment B: Detector + Browser Evidence, Assessment Orchestration, Deliver the Report, Hard Invariants, Persist the Snapshot (+3 more)
+
+### Community 522 - "Simplify the Design"
+Cohesion: 0.17
+Nodes (11): Assess Current State, Code Simplification, Content Simplification, Document Removed Complexity, Information Architecture, Interaction Simplification, Layout Simplification, Plan Simplification (+3 more)
+
+### Community 523 - "Hardening Dimensions"
+Cohesion: 0.17
+Nodes (11): Accessibility Resilience, Assess Hardening Needs, Edge Cases & Boundary Conditions, Error Handling, Hardening Dimensions, Input Validation & Sanitization, Internationalization (i18n), Performance Resilience (+3 more)
+
+### Community 525 - "notification-days.ts"
+Cohesion: 0.32
+Nodes (10): DAY_KEY, dayKey(), dayLabel(), groupByDay(), keyToUtc(), NotificationDay, notificationTime(), TIME (+2 more)
+
+### Community 527 - "clarify.md"
+Cohesion: 0.18
+Nodes (10): Actions and navigation, Audit the language, Errors and permissions, Forms, Help and instructional text, Loading, empty, and success states, Rewrite by function, Set the message hierarchy (+2 more)
+
+### Community 528 - "Nielsen's 10 Heuristics"
+Cohesion: 0.18
+Nodes (11): 10. Help and Documentation, 1. Visibility of System Status, 2. Match Between System and Real World, 3. User Control and Freedom, 4. Consistency and Standards, 5. Error Prevention, 6. Recognition Rather Than Recall, 7. Flexibility and Efficiency of Use (+3 more)
+
+### Community 529 - "polish.md"
+Cohesion: 0.18
+Nodes (10): 1. Establish the system, 2. Gather the evidence, 3. Triage, 4. Polish the whole path, 5. Verify and finish, Color, imagery, and icons, Content and code, Flow and hierarchy (+2 more)
+
+### Community 530 - "quieter.md"
+Cohesion: 0.18
+Nodes (10): Assess Current State, Color Refinement, Composition Refinement, Motion Reduction, Plan Refinement, Refine the Design, Simplification, Verify Quality (+2 more)
+
+### Community 531 - "sheet.tsx"
+Cohesion: 0.22
+Nodes (3): SheetContent(), SheetOverlay(), SheetPortal()
+
+### Community 532 - "RequestTransferOutcome"
+Cohesion: 0.24
+Nodes (10): AccountNotFound, AccountsUnavailable, Created, CustomerBlocked, CustomerNotFound, CustomersUnavailable, Existing, RequestTransferOutcome (+2 more)
 
 ### Community 534 - "TransfersIntegrationTest"
-Cohesion: 0.09
-Nodes (4): ClockWiringIntegrationTest, DeleteTransfersIntegrationTest, TransfersIntegrationTest, PendingTransfersApiIntegrationTest
+Cohesion: 0.13
+Nodes (3): ClockWiringIntegrationTest, DeleteTransfersIntegrationTest, TransfersIntegrationTest
+
+### Community 535 - "Generate Combined Critique Report"
+Cohesion: 0.20
+Nodes (10): Design Health Score, Design Specificity Verdict, Generate Combined Critique Report, Minor Observations, Overall Impression, Persona Red Flags, Priority Issues, Questions to Consider (+2 more)
+
+### Community 536 - "Cognitive Load Assessment"
+Cohesion: 0.20
+Nodes (9): Cognitive Load Assessment, Cognitive Load Checklist, Critique rubric, Extraneous Load: Bad Design, Germane Load: Learning Effort, Heuristics Scoring Guide, Intrinsic Load: The Task Itself, The Working Memory Rule (+1 more)
+
+### Community 537 - "Init flow"
+Cohesion: 0.20
+Nodes (10): Completion gate, Init flow, Step 1: Load current state, Step 2: Explore the project, Step 3: Interview for product truth, Step 4: Write PRODUCT.md, Step 5: Record workflow defaults, Step 6: Wrap up or resume (+2 more)
+
+### Community 540 - "enableInlineEdit"
+Cohesion: 0.22
+Nodes (10): collectEditableTextRows(), visit(), own(), pickable(), stopFocusOutIntoChrome(), enableInlineEdit(), layoutFlowChildren(), onInlineInput() (+2 more)
+
+### Community 546 - "Common Cognitive Load Violations"
+Cohesion: 0.22
+Nodes (9): 1. The Wall of Options, 2. The Memory Bridge, 3. The Hidden Navigation, 4. The Jargon Barrier, 5. The Visual Noise Floor, 6. The Inconsistent Pattern, 7. The Multi-Task Demand, 8. The Context Switch (+1 more)
+
+### Community 547 - "iOS platform"
+Cohesion: 0.22
+Nodes (9): Color & materials, Components & controls, iOS platform, Layout & structure, Motion, The iOS slop test, Touch targets, Typography (+1 more)
+
+### Community 548 - "Operate mode depth (and Read notes)"
+Cohesion: 0.22
+Nodes (9): Color, Components, Layout, Motion, Operate mode depth (and Read notes), Product constraints, Product permissions, The product slop test (+1 more)
+
+### Community 549 - "Shape"
+Cohesion: 0.22
+Nodes (8): Cadence, Confirm and stop, Phase 1: Discovery interview, Phase 2: Resolve the design direction, Phase 3: Write the brief, Round 1: purpose, people, and outcome, Round 2: material, behavior, and boundaries, Shape
+
+### Community 550 - "Android platform"
+Cohesion: 0.25
+Nodes (8): Android platform, Color & theming, Components & motion, Layout & structure, The Android slop test, Touch targets, Typography, Verifying the build
+
+### Community 551 - "Persona-Based Design Testing"
+Cohesion: 0.25
+Nodes (8): 1. Impatient Power User: "Alex", 2. Confused First-Timer: "Jordan", 3. Accessibility-Dependent User: "Sam", 4. Deliberate Stress Tester: "Riley", 5. Distracted Mobile User: "Casey", Persona-Based Design Testing, Project-Specific Personas, Selecting Personas
+
+### Community 552 - "Extract Flow"
+Cohesion: 0.25
+Nodes (7): Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns, Step 3: Plan Extraction, Step 4: Extract & Enrich, Step 5: Migrate, Step 6: Document
+
+### Community 554 - "Impeccable Finish Reviewer"
+Cohesion: 0.29
+Nodes (6): Checks, in order, Disposition, Impeccable Finish Reviewer, Input Contract, Output Contract, Verdict Pass
+
+### Community 555 - "Impeccable Manual Edit Applier"
+Cohesion: 0.29
+Nodes (6): Checks, Entry Atomicity, Impeccable Manual Edit Applier, Input Contract, Output Contract, Workflow
+
+### Community 556 - "Impeccable Manual Edit Applier"
+Cohesion: 0.29
+Nodes (6): Checks, Entry Atomicity, Impeccable Manual Edit Applier, Input Contract, Output Contract, Workflow
+
+### Community 557 - "live-browser-ignores.js"
+Cohesion: 0.52
+Nodes (6): globToRegex(), matchesScope(), normalizeIgnoreRule(), normalizeIgnoreValue(), pageCandidates(), resolveDetectIgnores()
+
+### Community 564 - "Impeccable Motion Reviewer"
+Cohesion: 0.33
+Nodes (5): Checks, in order, Impeccable Motion Reviewer, Input Contract, Output Contract, Verdict Pass
+
+### Community 566 - "Impeccable Documenter"
+Cohesion: 0.40
+Nodes (4): Impeccable Documenter, Input Contract, Output Contract, Workflow
+
+### Community 567 - "0029 — Frontend em React, Tailwind e shadcn/ui"
+Cohesion: 0.40
+Nodes (5): 0029 — Frontend em React, Tailwind e shadcn/ui, Alternativas consideradas, Consequências, Contexto, Decisão
+
+### Community 570 - "Scoring the report"
+Cohesion: 0.50
+Nodes (4): Issue Severity (P0–P3), Reference Material, Score Summary, Scoring the report
 
 ## Knowledge Gaps
-- **122 isolated node(s):** `PGDATABASE`, `@nestjs/platform-express`, `reflect-metadata`, `rxjs`, `@nestjs/cli` (+117 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1846 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **286 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **125 isolated node(s):** `npx`, `PGDATABASE`, `@nestjs/platform-express`, `reflect-metadata`, `rxjs` (+120 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2404 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **279 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `transfers()` connect `transfers` to `Ligações entre as partes`, `Frente A — `notification``, `RedisDailyLimitGatewayIntegrationTest`, `Bloco 1 — preparação para o 2º serviço (branch `etapa-2-transfers`, PR 1)`, `OverdraftLimit`, `Decisões tomadas`, `ConsumeEventUseCase`, `Terraform`, `Rodando o projeto localmente (macOS)`, `SecurityRules`, `Bloqueio e encerramento de conta: design`, `Status do projeto`, `Etapa 8 — acabamento: design`, `Etapa 10 — observabilidade: design`, `Transfer`, `ServiceTokenClient`, `Banco digital em microsserviços`, `Ordem e paralelismo`, `Ordem e paralelismo`, `Etapa 7 — borda e identidade: design`, `Frontend`, `OtlpExportUnavailableIntegrationTest.kt`, `StatementEntry`, `OutboxRelay`, `project_gate_revisao_task.md`, `0010 — Limite diário com Redis + Lua`, `0020 — Identidade e autorização`, `LedgerEntry`, `Frente B — débitos técnicos`, `ApiClient`, `Etapa 3 — Mensageria e `notification`: design`, `Etapa 6 — limite diário: design`, `customer/bootstrap/contract/MessagingContractBase.kt`, `0016 — Saga de transferência orquestrada por HTTP síncrono`, `CorrelationIdSpanAttributeTest.kt`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+- **Why does `init()` connect `init` to `syncPageChatFocus`, `Etapa 11 — Frontend do capzzPay em React, com redesenho`, `Init flow`, `SKILL.md`, `setLiveState`, `live.md`, `showToast`, `onAnnotDown`, `LedgerEntry`, `new-work.md`, `enableInlineEdit`, `live-browser.js`, `connectSSE`?**
+  _High betweenness centrality (0.169) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `Transfer` (e.g. with `Transferências` and `Global Constraints`) actually correct?**
   _`Transfer` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `PGDATABASE`, `@nestjs/platform-express`, `reflect-metadata` to the rest of the system?**
-  _122 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `npx`, `PGDATABASE`, `@nestjs/platform-express` to the rest of the system?**
+  _125 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SqsListenerFifoIntegrationTest.kt` be split into smaller, more focused modules?**
   _Cohesion score 0.14039408866995073 - nodes in this community are weakly interconnected._
-- **Why does `Ondas de execução (paralelismo)` connect `Ondas de execução (paralelismo)` to `PhoneNumberTest.kt`, `@angular/core`, `customer/bootstrap/contract/MessagingContractBase.kt`, `LedgerEntryRecorded`, `SecurityRules`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
-- **Are the 120 inferred relationships involving `transfers()` (e.g. with `project_gate_revisao_task.md` and `project_revisao_final_bloco.md`) actually correct?**
-  _`transfers()` has 120 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `LedgerEntry` connect `LedgerEntry` to `0012 — Saldo no lançamento e trava pessimista por conta`, `uuid`, `.entry`, `Balance`, `AccountTypeAdminController.kt`, `Account`, `project_gate_revisao_task.md`, `Etapa 10 — observabilidade: design`, `Caller`, `CloseAccountUseCaseTest`, `Caller`, `JdbcRepositoriesIntegrationTest`, `LedgerEntryRecorded`, `AccountController.kt`, `accounts/bootstrap/contract/MessagingContractBase.kt`, `OpenAccountUseCaseTest`, `AccountStatusAdminController.kt`, `LedgerEntryRepository`?**
+  _High betweenness centrality (0.164) - this node is a cross-community bridge._
+- **Are the 119 inferred relationships involving `transfers()` (e.g. with `project_gate_revisao_task.md` and `project_revisao_final_bloco.md`) actually correct?**
+  _`transfers()` has 119 INFERRED edges - model-reasoned connections that need verification._
 - **Should `AccountApiIntegrationTest` be split into smaller, more focused modules?**
   _Cohesion score 0.11153846153846154 - nodes in this community are weakly interconnected._
