@@ -18,7 +18,7 @@ export default defineConfig({
       output: {
         // Few requests per screen: the edge speaks HTTP/1.1, so a dozen small chunks queue on six
         // connections. The entry keeps what the first render needs (React, the router, the session
-        // and the guards); everything else shared by the screens (shell, design, components, Motion,
+        // and the guards); everything else shared by the screens (shell, design, components,
         // Radix) goes into one chunk loaded on demand, and each screen keeps its own chunk.
         codeSplitting: {
           groups: [
