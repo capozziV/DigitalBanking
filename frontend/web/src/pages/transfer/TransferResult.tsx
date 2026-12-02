@@ -1,9 +1,8 @@
-import { domAnimation, LazyMotion, m } from 'motion/react';
 import { Check, Loader, Undo2, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { CountUp, EASE_OUT_EXPO, Reveal, usePrefersReducedMotion } from '@/design/motion';
+import { CountUp, Reveal, usePrefersReducedMotion } from '@/design/motion';
 import { GlassPanel } from '@/design/GlassPanel';
 import { bff } from '@/lib/bff-client';
 import { formatCents } from '@/lib/money';
@@ -192,17 +191,14 @@ function StatusBadge({ status }: { status: string }) {
   );
   const classes = `grid size-[5.5rem] place-items-center rounded-full border ${ring}`;
   if (reduced) return <div className={classes}>{icon}</div>;
+  // `key` replays the entrance when the status changes; the animation is CSS (`effects.css`).
   return (
-    <LazyMotion features={domAnimation} strict>
-      <m.div
-        key={status}
-        className={classes}
-        initial={{ scale: pending ? 0.9 : 0.55, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
-      >
-        {icon}
-      </m.div>
-    </LazyMotion>
+    <div
+      key={status}
+      className={`${classes} status-badge-in`}
+      style={{ '--badge-from-scale': pending ? 0.9 : 0.55 } as CSSProperties}
+    >
+      {icon}
+    </div>
   );
 }

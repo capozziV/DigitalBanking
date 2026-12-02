@@ -1,11 +1,16 @@
-import { domAnimation, LazyMotion, m } from 'motion/react';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useLocation } from 'react-router';
+import { cn } from 'cn';
 import { formatCents } from '@/lib/money';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-/** Exponential ease-out: fast start, long settle. Shared by every entrance. */
-export const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const COUNT_UP_MS = 900;
 
 const mediaQuery = (): MediaQueryList | null =>
@@ -38,17 +43,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const [navigated, setNavigated] = useState(false);
   if (!navigated && pathname !== firstPathname) setNavigated(true);
   if (reduced) return <div>{children}</div>;
+  // Entrances are CSS animations (`effects.css`): they run on the compositor and ship no script.
   return (
-    <LazyMotion features={domAnimation} strict>
-      <m.div
-        key={pathname}
-        initial={navigated ? { opacity: 0, y: 10 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
-      >
-        {children}
-      </m.div>
-    </LazyMotion>
+    <div key={pathname} className={navigated ? 'page-enter' : undefined}>
+      {children}
+    </div>
   );
 }
 
@@ -65,16 +64,12 @@ export function Reveal({
   const reduced = usePrefersReducedMotion();
   if (reduced) return <div className={className}>{children}</div>;
   return (
-    <LazyMotion features={domAnimation} strict>
-      <m.div
-        className={className}
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay, ease: EASE_OUT_EXPO }}
-      >
-        {children}
-      </m.div>
-    </LazyMotion>
+    <div
+      className={cn('reveal', className)}
+      style={{ '--reveal-delay': `${delay}s` } as CSSProperties}
+    >
+      {children}
+    </div>
   );
 }
 

@@ -112,24 +112,25 @@ describe('motion', () => {
     expect(container.textContent).toBe(formatCents(Number.MAX_SAFE_INTEGER));
   });
 
-  const moving = (element: HTMLElement): boolean =>
-    /opacity|transform/.test(element.getAttribute('style') ?? '');
-
   it.each([
     ['PageTransition', (child: ReactNode) => <PageTransition>{child}</PageTransition>],
     ['Reveal', (child: ReactNode) => <Reveal>{child}</Reveal>],
   ])('%s renders without motion when motion is reduced', (_name, wrap) => {
     emulateReducedMotion(true);
     render(<MemoryRouter>{wrap(<p>conteúdo</p>)}</MemoryRouter>);
-    expect(moving(screen.getByText('conteúdo').parentElement!)).toBe(false);
+    expect(screen.getByText('conteúdo').parentElement!.className).toBe('');
   });
 
-  it('Reveal starts transparent with full motion', () => {
+  it('Reveal enters with the entrance animation and its delay, with full motion', () => {
     emulateReducedMotion(false);
-    render(<Reveal>{<p>conteúdo</p>}</Reveal>);
+    render(
+      <Reveal delay={0.06} className="extra">
+        <p>conteúdo</p>
+      </Reveal>,
+    );
     const wrapper = screen.getByText('conteúdo').parentElement!;
-    expect(moving(wrapper)).toBe(true);
-    expect(wrapper.style.opacity).toBe('0');
+    expect(wrapper).toHaveClass('reveal', 'extra');
+    expect(wrapper.style.getPropertyValue('--reveal-delay')).toBe('0.06s');
   });
 
   it('PageTransition shows the first screen at once and fades in the next ones', async () => {
@@ -151,17 +152,15 @@ describe('motion', () => {
       { initialEntries: ['/a'] },
     );
     render(<RouterProvider router={router} />);
-    // A fading screen may already be a frame into the fade when read: below full opacity is enough.
-    const fading = (text: string): boolean =>
-      Number(screen.getByText(text).parentElement!.style.opacity) < 1;
+    const wrapperOf = (text: string) => screen.getByText(text).parentElement!;
     await screen.findByText('primeira');
-    expect(screen.getByText('primeira').parentElement!.style.opacity).toBe('1');
+    expect(wrapperOf('primeira')).not.toHaveClass('page-enter');
 
     await act(() => router.navigate('/b'));
-    expect(fading('segunda')).toBe(true);
+    expect(wrapperOf('segunda')).toHaveClass('page-enter');
 
     await act(() => router.navigate('/a'));
-    expect(fading('primeira')).toBe(true);
+    expect(wrapperOf('primeira')).toHaveClass('page-enter');
   });
 
   it('formats negative amounts exactly', () => {
