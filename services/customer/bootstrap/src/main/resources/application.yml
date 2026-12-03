@@ -30,6 +30,14 @@ spring:
         # Each message is consumed in a span that continues the trace of its traceparent attribute (set by the outbox
         # relay); off by default in Spring Cloud AWS.
         observation-enabled: true
+  data:
+    redis:
+      # The source of the contact suggestions (RedisRecentCounterpartStore), not a cache. A command fails fast with
+      # Redis down: the consumption of TransferCompleted fails and the message comes back; the read answers empty.
+      host: ${CUSTOMER_REDIS_HOST:localhost}
+      port: ${CUSTOMER_REDIS_PORT:6379}
+      timeout: ${CUSTOMER_REDIS_TIMEOUT:100ms}
+      connect-timeout: ${CUSTOMER_REDIS_TIMEOUT:100ms}
 
 digitalbanking:
   observability:
@@ -93,6 +101,10 @@ management:
       export:
         url: ${digitalbanking.observability.otlp-endpoint}/v1/metrics
         step: 10s
+  health:
+    redis:
+      # Only the suggestions depend on Redis, and they degrade to an empty list: an outage must not turn the service DOWN.
+      enabled: false
   endpoints:
     web:
       exposure:

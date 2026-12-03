@@ -25,5 +25,6 @@ class CustomerSecurityConfiguration {
             authorize(HttpMethod.POST, "/customers/me/contacts", hasAnyRole(CUSTOMER, ADMIN))
             authorize(HttpMethod.PATCH, "/customers/me/contacts/{id}", hasAnyRole(CUSTOMER, ADMIN))
             authorize(HttpMethod.DELETE, "/customers/me/contacts/{id}", hasAnyRole(CUSTOMER, ADMIN))
+            authorize(HttpMethod.GET, "/customers/me/suggestions", hasAnyRole(CUSTOMER, ADMIN))
         }
 }

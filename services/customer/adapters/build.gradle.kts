@@ -24,6 +24,9 @@ dependencies {
     implementation(platform(libs.spring.cloud.aws.bom))
     implementation(platform(libs.aws.sdk.bom))
     implementation(libs.spring.cloud.aws.starter.sqs)
+    // The contact suggestions live in a sorted set per customer (RedisRecentCounterpartStore).
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
+    implementation("io.micrometer:micrometer-core")
 
     // EventContractsTest delivers the messages of the contracts of accounts and transfers to the listener.
     contractStubs(project(":services:accounts:bootstrap"))

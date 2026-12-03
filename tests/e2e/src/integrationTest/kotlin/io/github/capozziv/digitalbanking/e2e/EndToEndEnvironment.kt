@@ -20,8 +20,8 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Everything the end-to-end tests run against, as in the local environment: one Redis (the `statement` first-page cache
- * and the `transfers` daily limit), one PostgreSQL with the `accounts`, `transfers`, `notification` and `customer`
+ * Everything the end-to-end tests run against, as in the local environment: one Redis (the `statement` first-page cache,
+ * the `transfers` daily limit and the `customer` contact suggestions), one PostgreSQL with the `accounts`, `transfers`, `notification` and `customer`
  * databases and their owner/app users (created by the compose init script itself), LocalStack with the topics,
  * inspection queues, notification queues, statement queue and customer queues of the compose init scripts, DynamoDB Local with the
  * statement table (created by the compose script itself), the
@@ -196,6 +196,8 @@ class EndToEndEnvironment(
             "CUSTOMER_TRANSFERS_QUEUE" to "customer-transfers.fifo",
             "CUSTOMER_ACCOUNTS_DLQ" to "customer-accounts-dlq.fifo",
             "CUSTOMER_TRANSFERS_DLQ" to "customer-transfers-dlq.fifo",
+            "CUSTOMER_REDIS_HOST" to redis.host,
+            "CUSTOMER_REDIS_PORT" to redis.getMappedPort(REDIS_PORT).toString(),
             "CUSTOMER_JWT_ISSUER_URI" to issuer(),
         )
 

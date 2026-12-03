@@ -3,11 +3,14 @@ package io.github.capozziv.digitalbanking.customer.application.fake
 import io.github.capozziv.digitalbanking.customer.application.ContactAlreadyExistsException
 import io.github.capozziv.digitalbanking.customer.application.ContactNotFoundException
 import io.github.capozziv.digitalbanking.customer.application.PhoneAlreadyInUseException
+import io.github.capozziv.digitalbanking.customer.application.RecentCounterpartsUnavailableException
 import io.github.capozziv.digitalbanking.customer.application.port.AccountOwnerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.ContactRepository
 import io.github.capozziv.digitalbanking.customer.application.port.ContactView
 import io.github.capozziv.digitalbanking.customer.application.port.CustomerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.EventOutbox
+import io.github.capozziv.digitalbanking.customer.application.port.RecentCounterpartStore
+import io.github.capozziv.digitalbanking.customer.application.port.SuggestionMetrics
 import io.github.capozziv.digitalbanking.customer.application.port.TransactionRunner
 import io.github.capozziv.digitalbanking.customer.domain.Contact
 import io.github.capozziv.digitalbanking.customer.domain.Customer
@@ -169,4 +172,72 @@ class InMemoryAccountOwnerRepository : AccountOwnerRepository {
     override fun ownerOf(accountId: UUID): UUID? = rows[accountId]?.customerId
 
     override fun hasOpenAccount(customerId: UUID): Boolean = rows.values.any { it.customerId == customerId && it.closedAt == null }
+
+    override fun withOpenAccount(customerIds: Collection<UUID>): Set<UUID> = customerIds.filter(::hasOpenAccount).toSet()
+}
+
+/**
+ * The sorted sets of the recent counterparts in memory, with the semantics the Redis store promises: a score only
+ * grows (`ZADD GT`), the [RecentCounterpartStore.KEPT] highest scores are kept, the highest score comes first.
+ */
+class InMemoryRecentCounterpartStore : RecentCounterpartStore {
+    private val sets = mutableMapOf<UUID, MutableMap<UUID, Instant>>()
+
+    /** While true, every call throws [RecentCounterpartsUnavailableException], as the store does with Redis down. */
+    var unavailable = false
+
+    /** While true, only [remove] throws. */
+    var removeUnavailable = false
+
+    val removed = mutableListOf<Pair<UUID, Set<UUID>>>()
+
+    override fun record(
+        customerId: UUID,
+        counterpartId: UUID,
+        at: Instant,
+    ) {
+        checkAvailable()
+        val set = sets.getOrPut(customerId) { mutableMapOf() }
+        set.merge(counterpartId, at) { old, new -> maxOf(old, new) }
+        set.entries
+            .sortedByDescending { it.value }
+            .drop(RecentCounterpartStore.KEPT)
+            .forEach { set.remove(it.key) }
+    }
+
+    override fun latest(
+        customerId: UUID,
+        limit: Int,
+    ): List<UUID> {
+        checkAvailable()
+        return sets[customerId]
+            .orEmpty()
+            .entries
+            .sortedByDescending { it.value }
+            .take(limit)
+            .map { it.key }
+    }
+
+    override fun remove(
+        customerId: UUID,
+        counterpartIds: Collection<UUID>,
+    ) {
+        checkAvailable()
+        if (removeUnavailable) throw RecentCounterpartsUnavailableException(IllegalStateException("redis is down"))
+        removed += customerId to counterpartIds.toSet()
+        counterpartIds.forEach { sets[customerId]?.remove(it) }
+    }
+
+    private fun checkAvailable() {
+        if (unavailable) throw RecentCounterpartsUnavailableException(IllegalStateException("redis is down"))
+    }
+}
+
+class CountingSuggestionMetrics : SuggestionMetrics {
+    var unavailable = 0
+        private set
+
+    override fun suggestionsUnavailable() {
+        unavailable++
+    }
 }

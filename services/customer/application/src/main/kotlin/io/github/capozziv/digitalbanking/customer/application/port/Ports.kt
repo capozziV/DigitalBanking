@@ -90,4 +90,47 @@ interface AccountOwnerRepository {
     fun ownerOf(accountId: UUID): UUID?
 
     fun hasOpenAccount(customerId: UUID): Boolean
+
+    /** Which of [customerIds] have an open account, in one read. */
+    fun withOpenAccount(customerIds: Collection<UUID>): Set<UUID>
+}
+
+/**
+ * The people each customer transacted with last, the source of the contact suggestions (not a cache: losing it loses
+ * the suggestions until the next transfers). One ordered set per customer: the member is the other customer, the score
+ * the instant of their last completed transfer. Every call throws [RecentCounterpartsUnavailableException] when the
+ * store does not answer.
+ */
+interface RecentCounterpartStore {
+    /**
+     * Records [counterpartId] as transacted with [customerId] at [at], idempotent and order-proof: the instant of a
+     * counterpart only moves forward (a repeated or older event changes nothing), and only the [KEPT] most recent
+     * counterparts are kept, in one atomic step.
+     */
+    fun record(
+        customerId: UUID,
+        counterpartId: UUID,
+        at: Instant,
+    )
+
+    /** Up to [limit] counterparts of [customerId], the most recent first. */
+    fun latest(
+        customerId: UUID,
+        limit: Int,
+    ): List<UUID>
+
+    fun remove(
+        customerId: UUID,
+        counterpartIds: Collection<UUID>,
+    )
+
+    companion object {
+        /** How many counterparts are kept per customer. */
+        const val KEPT = 20
+    }
+}
+
+interface SuggestionMetrics {
+    /** The suggestions were answered empty because the store did not answer. */
+    fun suggestionsUnavailable()
 }
