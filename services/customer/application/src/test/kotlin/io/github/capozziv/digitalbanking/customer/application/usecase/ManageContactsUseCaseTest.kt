@@ -64,11 +64,13 @@ class ManageContactsUseCaseTest {
 
     @Test
     fun `renames an own contact and keeps the recipient`() {
-        val saved = save.execute(Caller.Customer(me), other, "Old")
+        val saved = save.execute(Caller.Customer(me), other, "Old").view.contact
         clock.advance(60)
 
-        val renamed = rename.execute(Caller.Customer(me), saved.id, " New ")
+        val view = rename.execute(Caller.Customer(me), saved.id, " New ")
+        val renamed = view.contact
 
+        assertThat(view.recipientName).isEqualTo("Other")
         assertThat(renamed.name).isEqualTo(ContactName("New"))
         assertThat(renamed.updatedAt).isEqualTo(clock.instant())
         assertThat(renamed.createdAt).isEqualTo(saved.createdAt)
@@ -77,7 +79,7 @@ class ManageContactsUseCaseTest {
 
     @Test
     fun `renaming a contact of another owner or an unknown one is not found and changes nothing`() {
-        val saved = save.execute(Caller.Customer(me), other, "Mine")
+        val saved = save.execute(Caller.Customer(me), other, "Mine").view.contact
 
         assertThatThrownBy { rename.execute(Caller.Customer(other), saved.id, "Stolen") }.isInstanceOf(ContactNotFoundException::class.java)
         assertThatThrownBy {
@@ -92,14 +94,14 @@ class ManageContactsUseCaseTest {
 
     @Test
     fun `renaming a contact of another owner with an invalid name is not found rather than a bad name`() {
-        val saved = save.execute(Caller.Customer(me), other, "Mine")
+        val saved = save.execute(Caller.Customer(me), other, "Mine").view.contact
 
         assertThatThrownBy { rename.execute(Caller.Customer(other), saved.id, "   ") }.isInstanceOf(ContactNotFoundException::class.java)
     }
 
     @Test
     fun `deletes an own contact and deleting again is not found`() {
-        val saved = save.execute(Caller.Customer(me), other, "Mine")
+        val saved = save.execute(Caller.Customer(me), other, "Mine").view.contact
 
         delete.execute(Caller.Customer(me), saved.id)
 
@@ -109,7 +111,7 @@ class ManageContactsUseCaseTest {
 
     @Test
     fun `deleting a contact of another owner is not found and keeps it`() {
-        val saved = save.execute(Caller.Customer(me), other, "Mine")
+        val saved = save.execute(Caller.Customer(me), other, "Mine").view.contact
 
         assertThatThrownBy { delete.execute(Caller.Customer(other), saved.id) }.isInstanceOf(ContactNotFoundException::class.java)
         assertThat(contacts.findById(saved.id)).isNotNull()

@@ -1,0 +1,45 @@
+meta {
+  name: Salvar destinatario sem conta aberta
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/customers/me/contacts
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "recipientCustomerId": "{{recipientId}}",
+    "name": "Destinatario"
+  }
+}
+
+script:pre-request {
+  // Um segundo cliente, cadastrado agora e ainda sem conta: o destinatario dos contatos desta colecao.
+  const axios = require("axios");
+  const sub = bru.interpolate("{{$guid}}");
+  const form = `grant_type=password&username=${encodeURIComponent(sub)}&password=unused`;
+  const r = await axios.post(bru.getEnvVar("tokenUrl"), form, {
+    auth: { username: "web", password: "local-secret" },
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  });
+  const token = r.data.access_token;
+  const phone = "+55119" + String(Math.floor(Math.random() * 100000000)).padStart(8, "0");
+  await axios.post(`${bru.getEnvVar("baseUrl")}/customers`,
+    { name: "Destinatario Bruno", email: `bruno-dest-${sub}@example.test`, phone },
+    { headers: { Authorization: `Bearer ${token}` } });
+  bru.setVar("recipientId", sub);
+  bru.setVar("recipientToken", token);
+  bru.setVar("recipientPhone", phone);
+}
+
+tests {
+  test("422 invalid-contact-recipient com reason no_open_account", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.type).to.contain("invalid-contact-recipient");
+    expect(res.body.reason).to.equal("no_open_account");
+  });
+}

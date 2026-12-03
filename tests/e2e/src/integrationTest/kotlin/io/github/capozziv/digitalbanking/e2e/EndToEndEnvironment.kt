@@ -23,7 +23,7 @@ import java.time.Instant
  * Everything the end-to-end tests run against, as in the local environment: one Redis (the `statement` first-page cache
  * and the `transfers` daily limit), one PostgreSQL with the `accounts`, `transfers`, `notification` and `customer`
  * databases and their owner/app users (created by the compose init script itself), LocalStack with the topics,
- * inspection queues, notification queues and statement queue of the compose init scripts, DynamoDB Local with the
+ * inspection queues, notification queues, statement queue and customer queues of the compose init scripts, DynamoDB Local with the
  * statement table (created by the compose script itself), the
  * `mock-oauth2-server` with the issuer config of the compose (every service validates its tokens, and `accounts` and
  * `transfers` get their machine tokens from it), the five services as `java -jar` processes, and [AccountsProxy]
@@ -191,6 +191,11 @@ class EndToEndEnvironment(
             "CUSTOMER_AWS_ENDPOINT" to localStack.endpoint.toString(),
             "CUSTOMER_AWS_REGION" to localStack.region,
             "CUSTOMER_TOPIC_ARN" to topicArn("customer-events.fifo"),
+            // The queues of the customer init script (account owners for the contacts; the transfers one for the suggestions).
+            "CUSTOMER_ACCOUNTS_QUEUE" to "customer-accounts.fifo",
+            "CUSTOMER_TRANSFERS_QUEUE" to "customer-transfers.fifo",
+            "CUSTOMER_ACCOUNTS_DLQ" to "customer-accounts-dlq.fifo",
+            "CUSTOMER_TRANSFERS_DLQ" to "customer-transfers-dlq.fifo",
             "CUSTOMER_JWT_ISSUER_URI" to issuer(),
         )
 

@@ -1,6 +1,7 @@
 package io.github.capozziv.digitalbanking.customer.application.port
 
 import io.github.capozziv.digitalbanking.customer.application.ContactAlreadyExistsException
+import io.github.capozziv.digitalbanking.customer.application.ContactNotFoundException
 import io.github.capozziv.digitalbanking.customer.application.PhoneAlreadyInUseException
 import io.github.capozziv.digitalbanking.customer.domain.Contact
 import io.github.capozziv.digitalbanking.customer.domain.Customer
@@ -58,12 +59,16 @@ interface ContactRepository {
     /** Inserts the contact; throws [ContactAlreadyExistsException] when the owner already has one for the recipient. */
     fun insert(contact: Contact)
 
+    /** Writes the name and the update time; throws [ContactNotFoundException] when the contact no longer exists. */
     fun updateName(contact: Contact)
 
     fun delete(id: UUID)
 
     /** Deletes every contact whose recipient is the customer; returns how many. */
     fun deleteByRecipient(recipient: UUID): Int
+
+    /** The contact with the current name and phone of its recipient, or null when it does not exist. */
+    fun findViewById(id: UUID): ContactView?
 
     /** The contacts of the owner ordered by name, ignoring case. */
     fun listViewsByOwner(owner: UUID): List<ContactView>

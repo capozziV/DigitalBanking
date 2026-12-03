@@ -1,4 +1,7 @@
-plugins { id("digitalbanking.spring-module") }
+plugins {
+    id("digitalbanking.spring-module")
+    id("digitalbanking.contract-consumer")
+}
 
 dependencies {
     implementation(project(":services:customer:application"))
@@ -16,4 +19,13 @@ dependencies {
     implementation(libs.flyway.postgresql)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.postgresql) // PSQLException names the violated constraint (JdbcContactRepository)
+
+    // The project's AWS SDK BOM sits next to the Spring Cloud AWS one so its (newer) SDK version wins.
+    implementation(platform(libs.spring.cloud.aws.bom))
+    implementation(platform(libs.aws.sdk.bom))
+    implementation(libs.spring.cloud.aws.starter.sqs)
+
+    // EventContractsTest delivers the messages of the contracts of accounts and transfers to the listener.
+    contractStubs(project(":services:accounts:bootstrap"))
+    contractStubs(project(":services:transfers:bootstrap"))
 }
