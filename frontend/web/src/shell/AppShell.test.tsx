@@ -11,6 +11,7 @@ const LINKS: [string, string][] = [
   ['Início', '/inicio'],
   ['Extrato', '/extrato'],
   ['Transferir', '/transferir'],
+  ['Contatos', '/contatos'],
   ['Notificações', '/notificacoes'],
   ['Minha conta', '/minha-conta'],
 ];
@@ -39,7 +40,7 @@ describe('AppShell', () => {
   });
 
   it.each([['Principal'], ['Abas']])(
-    'lists the five destinations in the %s navigation, the count only on the bell',
+    'lists the six destinations in the %s navigation, the count only on the bell',
     (label) => {
       fakeSession.customer({ unreadCount: 3 });
       renderWithProviders(<AppShell />, { route: '/inicio' });

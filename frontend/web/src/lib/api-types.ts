@@ -52,6 +52,23 @@ export interface NotificationPageDTO {
   nextCursor: string | null;
 }
 
+/** A saved contact: the name the customer gave and the phone they typed. */
+export interface ContactDTO {
+  id: string;
+  name: string;
+  phone: string;
+}
+
+/** Someone the customer sent money to: only a name and an opaque `ref`, never a phone or an id. */
+export interface SuggestionDTO {
+  ref: string;
+  name: string;
+  isContact: boolean;
+}
+
+/** Longest contact name the BFF accepts, after trimming. */
+export const MAX_CONTACT_NAME = 40;
+
 const TYPE_LABELS: Record<string, string> = {
   FREE: 'Free',
   STANDARD: 'Standard',
