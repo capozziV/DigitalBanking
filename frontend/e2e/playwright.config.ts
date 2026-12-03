@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // BASE_URL points at the stack under test (nginx in compose, ALB on AWS).
-// Without it, the skeleton run serves the built web app locally.
+// Without it, the web app is built and served by `vite preview` on 127.0.0.1:4200, which proxies
+// /bff to a BFF on 127.0.0.1:3000 (start the BFF and the services first).
 const externalBaseUrl = process.env['BASE_URL'];
 const onCi = !!process.env['CI'];
 
@@ -24,7 +25,8 @@ export default defineConfig({
   webServer: externalBaseUrl
     ? undefined
     : {
-        command: 'npm run start -w web -- --host 127.0.0.1 --port 4200',
+        command:
+          'npm run build -w web && npm run preview -w web -- --host 127.0.0.1 --port 4200 --strictPort',
         url: 'http://127.0.0.1:4200',
         reuseExistingServer: true,
         timeout: 120_000,

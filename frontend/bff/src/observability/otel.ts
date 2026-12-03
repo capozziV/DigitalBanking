@@ -111,9 +111,9 @@ export function startTracing(options: TracingOptions = {}): Tracing {
   });
   sdk.start();
   return {
+    // Concurrent: a collector that never answers the span export must not hold back the log export.
     forceFlush: async () => {
-      await spanProcessor.forceFlush();
-      await logProcessor.forceFlush();
+      await Promise.all([spanProcessor.forceFlush(), logProcessor.forceFlush()]);
     },
     shutdown: () => sdk.shutdown(),
   };
