@@ -172,13 +172,16 @@ test('a closed account leaves the contacts and the suggestions', async ({ page, 
 
   await counterpart.close();
 
-  // The contact and the suggestion disappear as the closing event is consumed.
-  await eventually(page, () => expect(suggestion).toHaveCount(0, { timeout: 2_000 }));
-  await page.getByRole('link', { name: 'Contatos', exact: true }).first().click();
+  // The contact and the suggestion disappear as the closing event is consumed. The absence only counts once the
+  // list has loaded: while the skeleton (aria-busy) is up, there is nothing to find and the check passes for free.
   await eventually(page, async () => {
-    await expect(page.getByRole('heading', { name: 'Contatos', level: 1 })).toBeVisible({
-      timeout: 2_000,
-    });
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 2_000 });
+    await expect(suggestion).toHaveCount(0, { timeout: 2_000 });
+  });
+  await page.getByRole('link', { name: 'Contatos', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Contatos', level: 1 })).toBeVisible();
+  await eventually(page, async () => {
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 2_000 });
     await expect(page.getByText('Caio encerrado')).toHaveCount(0, { timeout: 2_000 });
   });
 });
