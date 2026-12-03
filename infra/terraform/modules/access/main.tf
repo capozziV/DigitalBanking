@@ -15,6 +15,14 @@ locals {
     }
     customer = {
       sns_publish = [var.topic_arns["customer-events.fifo"]]
+      sqs_consume = [
+        var.queue_arns["customer-accounts.fifo"],
+        var.queue_arns["customer-transfers.fifo"],
+      ]
+      sqs_inspect = [
+        var.queue_arns["customer-accounts-dlq.fifo"],
+        var.queue_arns["customer-transfers-dlq.fifo"],
+      ]
     }
     notification = {
       sqs_consume = [

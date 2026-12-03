@@ -6,7 +6,7 @@ locals {
   topics = { for t in local.spec.topics : t.name => t }
   # Toda fila de consumo tem max_receive_count: o do resources.json ou o padrao; um erro de digitacao no
   # main.tf vira erro no plan (sem try/lookup que esconda).
-  queues = { for q in local.spec.queues : q.name => merge({ max_receive_count = local.spec.max_receive_count }, q) }
+  queues = { for q in local.spec.queues : q.name => merge({ max_receive_count = local.spec.max_receive_count, filter_event_types = null }, q) }
   dlqs   = { for q in local.spec.dead_letter_queues : q.name => q }
   tables = { for t in local.spec.dynamodb_tables : t.name => t }
 }
@@ -100,6 +100,8 @@ resource "aws_sns_topic_subscription" "this" {
   protocol             = "sqs"
   endpoint             = aws_sqs_queue.this[each.key].arn
   raw_message_delivery = true
+  # Sem filter_event_types a fila recebe todos os eventos do topico; com ele, so os eventType listados (atributo da mensagem).
+  filter_policy = each.value.filter_event_types == null ? null : jsonencode({ eventType = each.value.filter_event_types })
 
   depends_on = [aws_sqs_queue_policy.this]
 }

@@ -10,7 +10,7 @@ Confere, contra modules/messaging/resources.json e main.tf:
 - nomes de topicos, filas, DLQs e assinaturas (topico -> fila);
 - topicos com FifoTopic=true e filas com FifoQueue=true, sempre com ContentBasedDeduplication=false;
 - filas de consumo com VisibilityTimeout e RedrivePolicy (DLQ e maxReceiveCount) nos atributos do create-queue;
-- assinaturas com RawMessageDelivery=true;
+- assinaturas com RawMessageDelivery=true e, quando o resources.json tem filter_event_types, FilterPolicy por eventType igual;
 - a tabela DynamoDB do extrato (chaves, tipos e cobranca), definida em infra/local/dynamodb/init/statement-table.json;
   ela nao pode voltar para os scripts do LocalStack, que nao tem persistencia (#234).
 As filas *-inspection.fifo sao so locais (sem consumidor) e ficam de fora da comparacao de nomes.
@@ -333,6 +333,15 @@ def main():
     for script, topic, queue, attrs in local.subs:
         if attrs.get("RawMessageDelivery") != "true":
             errors.append(f"{script}: assinatura {topic} -> {queue} sem RawMessageDelivery=true")
+        if queue in tf_queues:
+            want_types = tf_queues[queue].get("filter_event_types")
+            try:
+                got = json.loads(attrs["FilterPolicy"]) if "FilterPolicy" in attrs else None
+            except ValueError:
+                got = "invalido"
+            want = None if want_types is None else {"eventType": want_types}
+            if got != want:
+                errors.append(f"{script}: assinatura {topic} -> {queue} com FilterPolicy {got}, Terraform {want}")
 
     def diff(label, local_set, tf_set):
         for k in sorted(local_set - tf_set):
@@ -360,11 +369,13 @@ def main():
     this_queue = re.search(r'resource "aws_sqs_queue" "this" \{(.*?)\n\}', tf, re.S)
     if not this_queue or not re.search(r"^\s*maxReceiveCount\s*=\s*each\.value\.max_receive_count\s*$", this_queue.group(1), re.M):
         errors.append("Terraform: aws_sqs_queue.this sem maxReceiveCount = each.value.max_receive_count")
-    if not re.search(r"^\s*queues\s*=.*merge\(\{\s*max_receive_count\s*=\s*local\.spec\.max_receive_count\s*\},\s*q\)", tf, re.M):
+    if not re.search(r"^\s*queues\s*=.*merge\(\{\s*max_receive_count\s*=\s*local\.spec\.max_receive_count,\s*filter_event_types\s*=\s*null\s*\},\s*q\)", tf, re.M):
         errors.append("Terraform: locals.queues sem o padrao max_receive_count (merge com local.spec.max_receive_count)")
     sub = re.search(r'resource "aws_sns_topic_subscription" "this" \{(.*?)\n\}', tf, re.S)
     if not sub or not re.search(r"^\s*raw_message_delivery\s*=\s*true\s*$", sub.group(1), re.M):
         errors.append("Terraform: assinatura sem raw_message_delivery = true")
+    if not sub or not re.search(r"^\s*filter_policy\s*=.*filter_event_types.*eventType", sub.group(1), re.M):
+        errors.append("Terraform: assinatura sem filter_policy por eventType a partir de filter_event_types")
 
     tables = spec["dynamodb_tables"]
     if len(tables) != 1:
