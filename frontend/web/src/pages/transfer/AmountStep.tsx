@@ -21,7 +21,8 @@ export function AmountStep({
   onContinue,
 }: {
   recipientName: string;
-  phone: string;
+  /** The phone the customer typed; `null` for a suggestion, whose phone is never known here. */
+  phone: string | null;
   cents: number;
   onChange: (cents: number) => void;
   /** Cents the account may still send today; `null` while unknown. */
@@ -63,7 +64,9 @@ export function AmountStep({
         </span>
         <div className="min-w-0">
           <p className="truncate font-medium">{recipientName}</p>
-          <p className="text-sm text-muted-foreground tabular-nums">{displayPhone(phone)}</p>
+          {phone ? (
+            <p className="text-sm text-muted-foreground tabular-nums">{displayPhone(phone)}</p>
+          ) : null}
         </div>
       </div>
 

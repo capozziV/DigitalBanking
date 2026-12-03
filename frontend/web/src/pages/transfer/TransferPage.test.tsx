@@ -30,7 +30,7 @@ function deferred<T>(): Deferred<T> {
 }
 
 interface Post {
-  body: { recipientToken: string; amount: number };
+  body: { recipientToken: string; amount: number; saveContact?: { name: string } };
   key: string | undefined;
   reply: Deferred<unknown>;
 }
@@ -40,6 +40,7 @@ let posts: Post[];
 let polls: unknown[];
 let recipientToken: string;
 let recipientFailure: BffError | null;
+let canSaveContact: boolean;
 let dailyLimit: { limit: number; used: number; available: number } | BffError;
 let statusCalls: string[];
 
@@ -54,12 +55,14 @@ beforeEach(() => {
   statusCalls = [];
   recipientToken = 'token-1';
   recipientFailure = null;
+  canSaveContact = false;
   dailyLimit = { limit: 500_000, used: 25_000, available: 475_000 };
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query.includes('reduce'),
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }));
+  bffMock.mockClear();
   bffMock.mockImplementation(((path: string, init?: BffInit) => {
     if (path === '/bff/home') {
       if (dailyLimit instanceof BffError) return Promise.reject(dailyLimit);
@@ -67,7 +70,12 @@ beforeEach(() => {
     }
     if (path.startsWith('/bff/transfers/recipient')) {
       if (recipientFailure) return Promise.reject(recipientFailure);
-      return Promise.resolve({ recipientName: 'Ana Souza', recipientToken });
+      return Promise.resolve({
+        recipientName: 'Ana Souza',
+        recipientToken,
+        isContact: false,
+        canSaveContact,
+      });
     }
     if (path === '/bff/transfers' && init?.method === 'POST') {
       const reply = deferred<unknown>();
@@ -690,6 +698,133 @@ describe('TransferResult', () => {
       'href',
       '/inicio',
     );
+  });
+});
+
+describe('contacts', () => {
+  const amountHeading = () => screen.findByRole('heading', { name: 'Quanto você quer enviar?' });
+
+  describe('arriving from a contact or a suggestion', () => {
+    it('looks up the phone of the contact and goes straight to the amount', async () => {
+      renderWithProviders(<TransferPage />, { state: { phone: '11987654321' } });
+      await amountHeading();
+      expect(bffMock).toHaveBeenCalledWith('/bff/transfers/recipient?phone=11987654321');
+      expect(screen.getByText('Ana Souza')).toBeVisible();
+    });
+
+    it('looks up the suggestion by its ref, never by a phone', async () => {
+      renderWithProviders(<TransferPage />, { state: { suggestion: 'ref/ana+1' } });
+      await amountHeading();
+      expect(bffMock).toHaveBeenCalledWith(
+        `/bff/transfers/recipient?suggestion=${encodeURIComponent('ref/ana+1')}`,
+      );
+      expect(bffMock).not.toHaveBeenCalledWith(expect.stringContaining('phone='));
+    });
+
+    it('stays on the phone step with the message when the lookup fails', async () => {
+      recipientFailure = new BffError(404, { detail: 'Esta pessoa não tem conta para receber.' });
+      renderWithProviders(<TransferPage />, { state: { suggestion: 'ref-ana' } });
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Esta pessoa não tem conta para receber.',
+      );
+      expect(screen.getByLabelText('Celular do destinatário')).toBeVisible();
+    });
+
+    it('looks up once, even when the screen renders again', async () => {
+      renderWithProviders(<TransferPage />, { state: { phone: '11987654321' } });
+      await amountHeading();
+      await user().click(screen.getByRole('button', { name: 'Voltar para 1. Destinatário' }));
+      await screen.findByLabelText('Celular do destinatário');
+      expect(
+        bffMock.mock.calls.filter(([path]) => String(path).startsWith('/bff/transfers/recipient')),
+      ).toHaveLength(1);
+    });
+  });
+
+  describe('save as contact', () => {
+    const toConfirm = async () => {
+      canSaveContact = true;
+      await reachConfirmation();
+    };
+
+    it('is offered, unchecked, only when the BFF says the recipient can be saved', async () => {
+      await toConfirm();
+      expect(screen.getByRole('checkbox', { name: 'Salvar como contato' })).not.toBeChecked();
+      expect(screen.queryByLabelText('Nome do contato')).toBeNull();
+    });
+
+    it('is not offered when the recipient cannot be saved (suggestion or already a contact)', async () => {
+      canSaveContact = false;
+      await reachConfirmation();
+      expect(screen.queryByRole('checkbox', { name: 'Salvar como contato' })).toBeNull();
+    });
+
+    it('sends no saveContact while the option is unchecked', async () => {
+      await toConfirm();
+      const post = await confirm();
+      expect(post.body).toEqual({ recipientToken: 'token-1', amount: 2500 });
+    });
+
+    it('suggests the registered name, editable, and sends it trimmed', async () => {
+      await toConfirm();
+      await user().click(screen.getByRole('checkbox', { name: 'Salvar como contato' }));
+      const name = screen.getByLabelText('Nome do contato');
+      expect(name).toHaveValue('Ana Souza');
+      await user().clear(name);
+      await user().type(name, '  Ana da padaria ');
+      const post = await confirm();
+      expect(post.body).toEqual({
+        recipientToken: 'token-1',
+        amount: 2500,
+        saveContact: { name: 'Ana da padaria' },
+      });
+    });
+
+    it.each([
+      ['empty', '  '],
+      ['over 40 characters', 'a'.repeat(41)],
+    ])('blocks the send while the name is %s', async (_label, typed) => {
+      await toConfirm();
+      await user().click(screen.getByRole('checkbox', { name: 'Salvar como contato' }));
+      const name = screen.getByLabelText('Nome do contato');
+      await user().clear(name);
+      await user().type(name, typed);
+      expect(screen.getByRole('button', { name: 'Confirmar' })).toBeDisabled();
+      await user().click(screen.getByRole('checkbox', { name: 'Salvar como contato' }));
+      expect(screen.getByRole('button', { name: 'Confirmar' })).toBeEnabled();
+    });
+
+    it('keeps the same Idempotency-Key whether or not the contact is saved', async () => {
+      await toConfirm();
+      const first = await confirm();
+      await fail(first);
+      await user().click(screen.getByRole('checkbox', { name: 'Salvar como contato' }));
+      const second = await confirm();
+      expect(second.key).toBe(first.key);
+    });
+
+    it('says the contact was saved', async () => {
+      await toConfirm();
+      await user().click(screen.getByRole('checkbox', { name: 'Salvar como contato' }));
+      await answer(await confirm(), { id: 't1', status: 'PENDING', contactSaved: true });
+      expect(await screen.findByText('Contato salvo.')).toBeVisible();
+    });
+
+    it('warns that the contact was not saved, and the transfer goes on', async () => {
+      await toConfirm();
+      await user().click(screen.getByRole('checkbox', { name: 'Salvar como contato' }));
+      await answer(await confirm(), { id: 't1', status: 'PENDING', contactSaved: false });
+      expect(await screen.findByText(/não conseguimos salvar o contato/i)).toBeVisible();
+      expect(screen.getByRole('region', { name: 'Resultado da transferência' })).toBeVisible();
+    });
+
+    it('shows no contact notice when the option was not used', async () => {
+      await toConfirm();
+      await answer(await confirm(), { id: 't1', status: 'PENDING' });
+      await screen.findByRole('region', { name: 'Resultado da transferência' });
+      expect(screen.queryByText('Contato salvo.')).toBeNull();
+      expect(screen.queryByText(/não conseguimos salvar o contato/i)).toBeNull();
+    });
   });
 });
 

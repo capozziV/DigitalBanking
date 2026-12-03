@@ -69,6 +69,25 @@ describe('RecipientTokenService', () => {
     expect(await service.resolveRecipient(token, 'session-2')).toBeNull();
   });
 
+  it('treats a legacy token without origin as a suggestion, so it can never save a contact', async () => {
+    const customer = '9c1d4a52-3b7e-4e0f-8a31-6d2f5b8e7c90';
+    await store.set(
+      'bff:recipient:legacy-token',
+      JSON.stringify({
+        accountId: ACCOUNT,
+        recipientName: 'Bruno Lima',
+        sessionId: 'session-1',
+        recipientCustomerId: customer,
+      }),
+      RECIPIENT_TOKEN_TTL_SECONDS,
+    );
+    expect(await service.resolveRecipient('legacy-token', 'session-1')).toEqual({
+      accountId: ACCOUNT,
+      recipientCustomerId: customer,
+      origin: 'suggestion',
+    });
+  });
+
   it('resolves without a customer when the token was issued without one', async () => {
     const token = await service.issue(ACCOUNT, 'Bruno Lima', 'session-1');
     expect(await service.resolveRecipient(token, 'session-1')).toEqual({

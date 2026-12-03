@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { UserRound } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AccountCard } from '@/design/AccountCard';
@@ -21,6 +22,7 @@ const usedPercent = (limit: DailyLimit | null): number =>
 /** Home: balance, the card of the account type, shortcuts, daily limit and latest entries. */
 export function HomePage() {
   const session = useSession();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hasAccount = session.account !== null;
@@ -48,6 +50,7 @@ export function HomePage() {
   const account = home?.account ?? null;
   const limit = home?.dailyLimit ?? null;
   const percent = usedPercent(limit);
+  const suggestions = home?.suggestions ?? [];
 
   return (
     <div>
@@ -111,6 +114,34 @@ export function HomePage() {
                         style={{ width: `${percent}%` }}
                       />
                     </div>
+                  </GlassPanel>
+                </Reveal>
+              ) : null}
+              {suggestions.length > 0 ? (
+                <Reveal delay={0.2} className="lg:col-span-2">
+                  <GlassPanel className="px-5 py-4">
+                    <h2 className="mb-3 font-heading text-base font-semibold">Enviar de novo</h2>
+                    <ul className="flex gap-4 overflow-x-auto pb-1">
+                      {suggestions.map((suggestion) => (
+                        <li key={suggestion.ref} className="shrink-0">
+                          <button
+                            type="button"
+                            aria-label={`Transferir para ${suggestion.name}`}
+                            onClick={() =>
+                              void navigate('/transferir', {
+                                state: { suggestion: suggestion.ref },
+                              })
+                            }
+                            className="flex w-20 flex-col items-center gap-2 rounded-xl p-1 text-center"
+                          >
+                            <span className="grid size-12 place-items-center rounded-full bg-glass-strong">
+                              <UserRound aria-hidden="true" className="size-6" strokeWidth={1.8} />
+                            </span>
+                            <span className="w-full truncate text-xs">{suggestion.name}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </GlassPanel>
                 </Reveal>
               ) : null}
