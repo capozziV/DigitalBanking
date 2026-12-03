@@ -44,12 +44,16 @@ describe('tracing with the collector down', () => {
     );
     expect(answers).toEqual(Array.from({ length: 20 }, () => ({})));
 
-    // ...and that the exporter was in fact driven: the exports are pending, not skipped.
+    // ...and that the exporter was in fact driven: the exports are pending, not skipped. The flush alone has to
+    // start both exports; the 500 ms deadline is below the 1 s batch timer, so waiting for the timer fails it.
     void tracing.forceFlush();
-    await vi.waitFor(() => {
-      expect(spans.exported.flat().filter((span) => span.name === 'request')).toHaveLength(20);
-      expect(logs.exported.flat().length).toBeGreaterThan(0);
-    });
+    await vi.waitFor(
+      () => {
+        expect(spans.exported.flat().filter((span) => span.name === 'request')).toHaveLength(20);
+        expect(logs.exported.flat().length).toBeGreaterThan(0);
+      },
+      { timeout: 500 },
+    );
 
     spans.release();
     logs.release();
