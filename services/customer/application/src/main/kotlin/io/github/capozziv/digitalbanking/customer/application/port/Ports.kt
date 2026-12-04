@@ -125,12 +125,6 @@ interface RecentCounterpartStore {
         limit: Int,
     ): List<RecentCounterpart>
 
-    /** Up to [limit] counterparts of [customerId], the most recent first. */
-    fun latest(
-        customerId: UUID,
-        limit: Int,
-    ): List<UUID> = recent(customerId, limit).map { it.customerId }
-
     /**
      * Removes each of [counterparts] only if its instant in the store is still no later than the one given, the one
      * that was read: a counterpart that transacted again in the meantime (a new, later instant) stays.
@@ -149,4 +143,7 @@ interface RecentCounterpartStore {
 interface SuggestionMetrics {
     /** The suggestions were answered empty because the store did not answer. */
     fun suggestionsUnavailable()
+
+    /** The counterparts without an open account were not removed because the store did not answer; the suggestions were. */
+    fun suggestionsCleanupFailed()
 }

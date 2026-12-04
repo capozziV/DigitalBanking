@@ -39,8 +39,8 @@ class RecordTransferCounterpartsUseCaseTest {
 
         record.execute(completed(anaAccount, biaAccount, start))
 
-        assertThat(store.latest(ana, 20)).containsExactly(bia)
-        assertThat(store.latest(bia, 20)).containsExactly(ana)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(bia)
+        assertThat(store.recent(bia, 20).map { it.customerId }).containsExactly(ana)
     }
 
     @Test
@@ -51,7 +51,7 @@ class RecordTransferCounterpartsUseCaseTest {
         assertThatThrownBy { record.execute(completed(anaAccount, unknownAccount, start)) }
             .isInstanceOf(UnknownAccountOwnerException::class.java)
             .hasMessageContaining(unknownAccount.toString())
-        assertThat(store.latest(ana, 20)).isEmpty()
+        assertThat(store.recent(ana, 20).map { it.customerId }).isEmpty()
     }
 
     @Test
@@ -60,7 +60,7 @@ class RecordTransferCounterpartsUseCaseTest {
 
         assertThatThrownBy { record.execute(completed(UUID.randomUUID(), biaAccount, start)) }
             .isInstanceOf(UnknownAccountOwnerException::class.java)
-        assertThat(store.latest(bia, 20)).isEmpty()
+        assertThat(store.recent(bia, 20).map { it.customerId }).isEmpty()
     }
 
     @Test
@@ -72,7 +72,7 @@ class RecordTransferCounterpartsUseCaseTest {
 
         record.execute(completed(first, second, start))
 
-        assertThat(store.latest(ana, 20)).isEmpty()
+        assertThat(store.recent(ana, 20).map { it.customerId }).isEmpty()
     }
 
     @Test
@@ -86,7 +86,7 @@ class RecordTransferCounterpartsUseCaseTest {
 
         record.execute(toBia)
 
-        assertThat(store.latest(ana, 20)).containsExactly(caio, bia)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(caio, bia)
     }
 
     @Test
@@ -100,7 +100,7 @@ class RecordTransferCounterpartsUseCaseTest {
         // An old transfer with Bia, consumed late (another message group).
         record.execute(completed(anaAccount, biaAccount, start))
 
-        assertThat(store.latest(ana, 20)).containsExactly(bia, caio)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(bia, caio)
     }
 
     @Test
@@ -112,7 +112,7 @@ class RecordTransferCounterpartsUseCaseTest {
         record.execute(completed(anaAccount, biaAccount, start.plusSeconds(60)))
         record.execute(completed(anaAccount, caioAccount, start))
 
-        assertThat(store.latest(ana, 20)).containsExactly(bia, caio)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(bia, caio)
     }
 
     @Test
@@ -126,14 +126,14 @@ class RecordTransferCounterpartsUseCaseTest {
         store.failOnRecordCall = 4
 
         assertThatThrownBy { record.execute(toBia) }.isInstanceOf(RecentCounterpartsUnavailableException::class.java)
-        assertThat(store.latest(ana, 20)).containsExactly(bia, caio)
-        assertThat(store.latest(bia, 20)).isEmpty()
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(bia, caio)
+        assertThat(store.recent(bia, 20).map { it.customerId }).isEmpty()
 
         record.execute(toBia)
 
-        assertThat(store.latest(ana, 20)).containsExactly(bia, caio)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(bia, caio)
         assertThat(store.recent(ana, 20).map { it.at }).containsExactly(start.plusSeconds(60), start)
-        assertThat(store.latest(bia, 20)).containsExactly(ana)
+        assertThat(store.recent(bia, 20).map { it.customerId }).containsExactly(ana)
         assertThat(store.recent(bia, 20).map { it.at }).containsExactly(start.plusSeconds(60))
     }
 
