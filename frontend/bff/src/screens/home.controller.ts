@@ -69,6 +69,7 @@ export class HomeController {
       return await Promise.all(
         found.map(async ({ customerId, name, isContact }) => ({
           ref: await this.suggestionTokens.issue(customerId, name, session.id),
+          intentRef: await this.suggestionTokens.intentRef(session.email, customerId),
           name,
           isContact,
         })),

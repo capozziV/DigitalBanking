@@ -60,12 +60,23 @@ describe('contacts in the screens', () => {
       { customerId: '88888888-8888-4888-8888-888888888888', name: 'Carla Dias', isContact: false },
     ];
 
+    it('keeps the intentRef across loads while the ref changes, and tells recipients apart', async () => {
+      t.backend.on('GET', SUGGESTIONS, { body: suggestions });
+      const first = (await user.get('/bff/home').expect(200)).body.suggestions;
+      const second = (await user.get('/bff/home').expect(200)).body.suggestions;
+      expect(second[0].ref).not.toBe(first[0].ref);
+      expect(second[0].intentRef).toBe(first[0].intentRef);
+      expect(first[0].intentRef).not.toBe(first[1].intentRef);
+      expect(first[0].intentRef).not.toContain(IDS.otherCustomer);
+    });
+
     it('brings an opaque ref, the name and isContact, with no id and no phone', async () => {
       t.backend.on('GET', SUGGESTIONS, { body: suggestions });
       const response = await user.get('/bff/home').expect(200);
       expect(response.body.suggestions).toHaveLength(2);
       expect(response.body.suggestions[0]).toEqual({
         ref: expect.any(String),
+        intentRef: expect.any(String),
         name: 'Bruno Lima',
         isContact: true,
       });

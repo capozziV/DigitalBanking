@@ -129,7 +129,10 @@ export function HomePage() {
                             aria-label={`Transferir para ${suggestion.name}`}
                             onClick={() =>
                               void navigate('/transferir', {
-                                state: { suggestion: suggestion.ref },
+                                state: {
+                                  suggestion: suggestion.ref,
+                                  intentRef: suggestion.intentRef,
+                                },
                               })
                             }
                             className="flex w-20 flex-col items-center gap-2 rounded-xl p-1 text-center"

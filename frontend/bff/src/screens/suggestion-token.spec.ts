@@ -14,6 +14,31 @@ describe('SuggestionTokenService', () => {
     service = new SuggestionTokenService(store);
   });
 
+  describe('intentRef', () => {
+    const OTHER = '11111111-1111-4111-8111-111111111111';
+
+    it('is stable for the same user and recipient, whatever the session or the load', async () => {
+      const first = await service.intentRef('ana@example.test', CUSTOMER);
+      expect(await service.intentRef('ana@example.test', CUSTOMER)).toBe(first);
+      expect(await new SuggestionTokenService(store).intentRef('ana@example.test', CUSTOMER)).toBe(
+        first,
+      );
+    });
+
+    it('differs per user and per recipient', async () => {
+      const base = await service.intentRef('ana@example.test', CUSTOMER);
+      expect(await service.intentRef('bia@example.test', CUSTOMER)).not.toBe(base);
+      expect(await service.intentRef('ana@example.test', OTHER)).not.toBe(base);
+    });
+
+    it('does not expose the customer or the email', async () => {
+      const ref = await service.intentRef('ana@example.test', CUSTOMER);
+      expect(ref).not.toContain(CUSTOMER);
+      expect(ref).not.toContain('ana');
+      expect(ref).toMatch(/^[A-Za-z0-9_-]+$/);
+    });
+  });
+
   it('round-trips the customer, with the name, for the same session', async () => {
     const ref = await service.issue(CUSTOMER, 'Bruno Lima', 'session-1');
     expect(await service.resolve(ref, 'session-1')).toEqual({
