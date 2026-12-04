@@ -285,14 +285,16 @@ check_notification "$destination_customer" "$destination_token" TRANSFER_RECEIVE
 # O customer consome TransferCompleted (fila customer-transfers.fifo) e grava a contraparte no Redis; espera ate 30 s.
 suggested=""
 for _ in $(seq 1 30); do
-  suggested=$(call 200 "$source_token" GET /customers/me/suggestions | jq -r --arg c "$destination_customer" '[.[] | select(.customerId == $c)] | length')
+  suggested=$(call 200 "$source_token" GET /customers/me/suggestions 2>/dev/null | jq -r --arg c "$destination_customer" '[.[] | select(.customerId == $c)] | length')
   [ "$suggested" != "1" ] || break
   sleep 1
 done
 if [ "$suggested" != "1" ]; then
   echo "FALHA: sugestao do destinatario $destination_customer ausente para o remetente $source_customer" >&2
+  call 200 "$source_token" GET /customers/me/suggestions >&2 || true
   exit 1
 fi
+call 200 "$source_token" GET /customers/me/suggestions > /dev/null
 echo "OK: sugestao de contato do remetente traz o destinatario da transferencia $transfer_id"
 
 # --- statement ---

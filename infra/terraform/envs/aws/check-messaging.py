@@ -374,7 +374,7 @@ def main():
     sub = re.search(r'resource "aws_sns_topic_subscription" "this" \{(.*?)\n\}', tf, re.S)
     if not sub or not re.search(r"^\s*raw_message_delivery\s*=\s*true\s*$", sub.group(1), re.M):
         errors.append("Terraform: assinatura sem raw_message_delivery = true")
-    if not sub or not re.search(r"^\s*filter_policy\s*=.*filter_event_types.*eventType", sub.group(1), re.M):
+    if not sub or not re.search(r"^\s*filter_policy\s*=.*jsonencode\(\{\s*eventType\s*=\s*each\.value\.filter_event_types\s*\}\)", sub.group(1), re.M):
         errors.append("Terraform: assinatura sem filter_policy por eventType a partir de filter_event_types")
 
     tables = spec["dynamodb_tables"]
