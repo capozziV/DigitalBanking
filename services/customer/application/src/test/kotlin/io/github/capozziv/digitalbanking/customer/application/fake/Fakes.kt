@@ -9,6 +9,7 @@ import io.github.capozziv.digitalbanking.customer.application.port.ContactReposi
 import io.github.capozziv.digitalbanking.customer.application.port.ContactView
 import io.github.capozziv.digitalbanking.customer.application.port.CustomerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.EventOutbox
+import io.github.capozziv.digitalbanking.customer.application.port.RecentCounterpart
 import io.github.capozziv.digitalbanking.customer.application.port.RecentCounterpartStore
 import io.github.capozziv.digitalbanking.customer.application.port.SuggestionMetrics
 import io.github.capozziv.digitalbanking.customer.application.port.TransactionRunner
@@ -191,12 +192,20 @@ class InMemoryRecentCounterpartStore : RecentCounterpartStore {
 
     val removed = mutableListOf<Pair<UUID, Set<UUID>>>()
 
+    /** Runs right before [removeIfUnchanged] looks at the store: a transfer that lands between the read and the removal. */
+    var beforeRemove: () -> Unit = {}
+
+    /** The 1-based call of [record] that throws, once, as a store that fails halfway through a pair of recordings. */
+    var failOnRecordCall: Int? = null
+    private var recordCalls = 0
+
     override fun record(
         customerId: UUID,
         counterpartId: UUID,
         at: Instant,
     ) {
         checkAvailable()
+        if (++recordCalls == failOnRecordCall) throw RecentCounterpartsUnavailableException(IllegalStateException("redis blinked"))
         val set = sets.getOrPut(customerId) { mutableMapOf() }
         set.merge(counterpartId, at) { old, new -> maxOf(old, new) }
         set.entries
@@ -205,27 +214,31 @@ class InMemoryRecentCounterpartStore : RecentCounterpartStore {
             .forEach { set.remove(it.key) }
     }
 
-    override fun latest(
+    override fun recent(
         customerId: UUID,
         limit: Int,
-    ): List<UUID> {
+    ): List<RecentCounterpart> {
         checkAvailable()
         return sets[customerId]
             .orEmpty()
             .entries
             .sortedByDescending { it.value }
             .take(limit)
-            .map { it.key }
+            .map { RecentCounterpart(it.key, it.value) }
     }
 
-    override fun remove(
+    override fun removeIfUnchanged(
         customerId: UUID,
-        counterpartIds: Collection<UUID>,
+        counterparts: Collection<RecentCounterpart>,
     ) {
         checkAvailable()
         if (removeUnavailable) throw RecentCounterpartsUnavailableException(IllegalStateException("redis is down"))
-        removed += customerId to counterpartIds.toSet()
-        counterpartIds.forEach { sets[customerId]?.remove(it) }
+        beforeRemove()
+        removed += customerId to counterparts.map { it.customerId }.toSet()
+        counterparts.forEach { read ->
+            val current = sets[customerId]?.get(read.customerId)
+            if (current != null && current <= read.at) sets[customerId]?.remove(read.customerId)
+        }
     }
 
     private fun checkAvailable() {

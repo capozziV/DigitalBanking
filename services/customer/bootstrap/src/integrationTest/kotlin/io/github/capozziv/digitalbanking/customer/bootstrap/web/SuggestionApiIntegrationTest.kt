@@ -34,8 +34,8 @@ class SuggestionApiIntegrationTest : CustomerIntegrationTest() {
 
     private val api by lazy { ApiClient(port) }
 
-    private val me = insertCustomer("Me")
-    private val token = JwtTestSupport.customerToken(me)
+    private val me by lazy { insertCustomer("Me") }
+    private val token by lazy { JwtTestSupport.customerToken(me) }
     private var at = Instant.parse("2026-12-01T10:00:00Z")
 
     /** A customer with an account, open unless [closed]. */
@@ -105,6 +105,20 @@ class SuggestionApiIntegrationTest : CustomerIntegrationTest() {
         assertThat(response.status).describedAs(response.rawBody).isEqualTo(200)
         assertThat(response.body!!.size()).isZero()
         assertThat(unavailableCount()).isEqualTo(before + 1)
+    }
+
+    @Test
+    fun `with Redis frozen the health stays UP`() {
+        RedisTestSupport.pause(redis)
+        val response =
+            try {
+                api.get("/actuator/health")
+            } finally {
+                RedisTestSupport.unpause(redis)
+            }
+
+        assertThat(response.status).describedAs(response.rawBody).isEqualTo(200)
+        assertThat(response.body!!.get("status").asString()).isEqualTo("UP")
     }
 
     @Test

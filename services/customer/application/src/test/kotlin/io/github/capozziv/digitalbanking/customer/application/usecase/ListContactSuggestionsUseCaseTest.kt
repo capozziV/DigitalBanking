@@ -91,6 +91,19 @@ class ListContactSuggestionsUseCaseTest {
     }
 
     @Test
+    fun `a counterpart that transacted again between the read and the removal is not removed`() {
+        val reopened = customer("Reopened", openAccount = false)
+        val ana = customer("Ana")
+        transactedWith(reopened, ana)
+        store.beforeRemove = { store.record(me, reopened, at.plusSeconds(60)) }
+
+        val suggestions = list.execute(Caller.Customer(me))
+
+        assertThat(suggestions.map { it.customerId }).containsExactly(ana)
+        assertThat(store.latest(me, 20)).containsExactly(reopened, ana)
+    }
+
+    @Test
     fun `no counterpart yet is an empty list`() {
         assertThat(list.execute(Caller.Customer(me))).isEmpty()
         assertThat(metrics.unavailable).isZero()
