@@ -27,18 +27,23 @@ script:pre-request {
   });
   const headers = { Authorization: `Bearer ${bru.getVar("customerToken")}` };
   let saved = false;
+  let lastStatus;
+  let lastData;
   for (let i = 0; i < 30 && !saved; i++) {
-    const r = await axios.post(`${base}/customers/me/contacts`,
-      { recipientCustomerId: bru.getVar("recipientId"), name: "  Destinatario  " },
-      { headers, validateStatus: () => true });
-    if (r.status === 201) {
+    // O axios do Bruno lanca erro em qualquer status >= 400 (ignora validateStatus): o 422 de antes do consumo cai no catch.
+    try {
+      const r = await axios.post(`${base}/customers/me/contacts`,
+        { recipientCustomerId: bru.getVar("recipientId"), name: "  Destinatario  " },
+        { headers });
       bru.setVar("contactId", r.data.id);
       saved = true;
-    } else {
+    } catch (e) {
+      lastStatus = e.response?.status;
+      lastData = e.response?.data;
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   }
-  if (!saved) throw new Error("o contato nao foi salvo em 30 s: o customer consumiu o AccountOpened?");
+  if (!saved) throw new Error(`o contato nao foi salvo em 30 s (ultimo status ${lastStatus}, corpo ${JSON.stringify(lastData)}): o customer consumiu o AccountOpened?`);
 }
 
 tests {
