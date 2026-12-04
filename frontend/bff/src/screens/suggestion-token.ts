@@ -1,9 +1,10 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { KEY_VALUE_STORE, type KeyValueStore } from '../redis/key-value-store.js';
 
 export const SUGGESTION_TOKEN_TTL_SECONDS = 600;
 const PREFIX = 'bff:suggestion:';
+const INTENT_KEY = 'bff:intent-ref-key';
 
 interface Stored {
   customerId: string;
@@ -29,6 +30,23 @@ export class SuggestionTokenService {
     const stored: Stored = { customerId, name, sessionId };
     await this.store.set(PREFIX + ref, JSON.stringify(stored), SUGGESTION_TOKEN_TTL_SECONDS);
     return ref;
+  }
+
+  /**
+   * A stable, opaque handle of "this user paying this customer", unlike the ref, which changes on every load. The web
+   * uses it as the intention of the Idempotency-Key, so a retry after a lost answer reuses the key. It is an HMAC with
+   * a key shared through Redis, so it cannot be reversed to the customer or the email.
+   */
+  async intentRef(email: string, customerId: string): Promise<string> {
+    const key = await this.intentKey();
+    return createHmac('sha256', key).update(`${email}\n${customerId}`).digest('base64url');
+  }
+
+  private async intentKey(): Promise<Buffer> {
+    await this.store.setIfAbsent(INTENT_KEY, randomBytes(32).toString('base64url'));
+    const stored = await this.store.get(INTENT_KEY);
+    if (stored === null) throw new Error('intent key vanished');
+    return Buffer.from(stored, 'base64url');
   }
 
   /** The customer behind the ref, or null when it is unknown, expired or of another session. */

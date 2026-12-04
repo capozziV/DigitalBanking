@@ -721,6 +721,26 @@ describe('contacts', () => {
       expect(bffMock).not.toHaveBeenCalledWith(expect.stringContaining('phone='));
     });
 
+    it('keeps the key when the user comes back to the same suggestion with a new ref after a lost answer', async () => {
+      const first = await (async () => {
+        const view = renderWithProviders(<TransferPage />, {
+          state: { suggestion: 'ref-load-1', intentRef: 'intent-ana' },
+        });
+        await amountHeading();
+        await enterAmount();
+        const post = await confirm();
+        await fail(post);
+        view.unmount();
+        return post;
+      })();
+      renderWithProviders(<TransferPage />, {
+        state: { suggestion: 'ref-load-2', intentRef: 'intent-ana' },
+      });
+      await amountHeading();
+      await enterAmount();
+      expect((await confirm()).key).toBe(first.key);
+    });
+
     it('stays on the phone step with the message when the lookup fails', async () => {
       recipientFailure = new BffError(404, { detail: 'Esta pessoa não tem conta para receber.' });
       renderWithProviders(<TransferPage />, { state: { suggestion: 'ref-ana' } });

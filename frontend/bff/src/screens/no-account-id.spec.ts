@@ -203,7 +203,12 @@ describe('no account or customer id reaches the browser', () => {
     const home = await user.get('/bff/home').expect(200);
     expectNoIds(home.text);
     expect(home.body.suggestions).toEqual([
-      { ref: expect.any(String), name: 'Bruno Lima', isContact: false },
+      {
+        ref: expect.any(String),
+        intentRef: expect.any(String),
+        name: 'Bruno Lima',
+        isContact: false,
+      },
     ]);
     const found = await user
       .get('/bff/transfers/recipient')

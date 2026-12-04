@@ -62,6 +62,8 @@ export interface ContactDTO {
 /** Someone the customer sent money to: only a name and an opaque `ref`, never a phone or an id. */
 export interface SuggestionDTO {
   ref: string;
+  /** Stable across loads, unlike `ref`: the intention in the Idempotency-Key. */
+  intentRef: string;
   name: string;
   isContact: boolean;
 }

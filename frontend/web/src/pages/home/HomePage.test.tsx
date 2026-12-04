@@ -98,8 +98,8 @@ describe('HomePage', () => {
 
   describe('suggestions', () => {
     const suggestions = [
-      { ref: 'ref-ana', name: 'Ana Souza', isContact: false },
-      { ref: 'ref-bia', name: 'Bia Lima', isContact: true },
+      { ref: 'ref-ana', intentRef: 'intent-ana', name: 'Ana Souza', isContact: false },
+      { ref: 'ref-bia', intentRef: 'intent-bia', name: 'Bia Lima', isContact: true },
     ];
     const home = { account, dailyLimit: null, latestEntries: [] };
 
@@ -117,7 +117,7 @@ describe('HomePage', () => {
       expect(screen.getByRole('button', { name: 'Transferir para Bia Lima' })).toBeVisible();
       await user.click(screen.getByRole('button', { name: 'Transferir para Ana Souza' }));
       expect(await screen.findByTestId('where')).toHaveTextContent(
-        '/transferir {"suggestion":"ref-ana"}',
+        '/transferir {"suggestion":"ref-ana","intentRef":"intent-ana"}',
       );
     });
 

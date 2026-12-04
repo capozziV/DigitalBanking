@@ -20,6 +20,8 @@ import type { Recipient, TransferStatus, TransferStep } from './transfer-types';
 interface Arrival {
   phone?: string;
   suggestion?: string;
+  /** Stable handle of the suggestion (its ref changes on every Home load): the key's intention. */
+  intentRef?: string;
 }
 
 interface FoundRecipient {
@@ -34,8 +36,13 @@ interface FoundRecipient {
 
 const readArrival = (state: unknown): Arrival => {
   if (typeof state !== 'object' || state === null) return {};
-  const { phone, suggestion } = state as Record<string, unknown>;
-  if (typeof suggestion === 'string' && suggestion !== '') return { suggestion };
+  const { phone, suggestion, intentRef } = state as Record<string, unknown>;
+  if (typeof suggestion === 'string' && suggestion !== '') {
+    return {
+      suggestion,
+      intentRef: typeof intentRef === 'string' && intentRef !== '' ? intentRef : suggestion,
+    };
+  }
   if (typeof phone === 'string' && phoneDigits(phone) !== '') return { phone: phoneDigits(phone) };
   return {};
 };
@@ -113,9 +120,13 @@ export function TransferPage() {
   useEffect(() => {
     if (arrived.current) return;
     arrived.current = true;
-    const { phone: contactPhone, suggestion } = arrival.current;
+    const { phone: contactPhone, suggestion, intentRef } = arrival.current;
     if (suggestion) {
-      void find(`suggestion=${encodeURIComponent(suggestion)}`, null, `suggestion:${suggestion}`);
+      void find(
+        `suggestion=${encodeURIComponent(suggestion)}`,
+        null,
+        `suggestion:${intentRef ?? suggestion}`,
+      );
     } else if (contactPhone) {
       setPhone(formatPhone(contactPhone));
       void find(`phone=${contactPhone}`, contactPhone, contactPhone);
