@@ -10,7 +10,7 @@ A Home mostra as pessoas com quem o cliente transferiu por último, enviando ou 
 - **Fonte, não cache:** as sugestões vivem só num sorted set do Redis por cliente, chave `customer:recent:v1:{customerId}`; membro = id do outro cliente, score = instante do evento (do envelope, nunca a hora do consumo).
 - **Idempotência e ordem:** `ZADD GT`. Reprocessar o evento, ou receber um mais antigo, não muda nada nem faz a pessoa descer.
 - **Corte em 20** por cliente, aplicado a cada escrita; a Home mostra 5.
-- **Conta encerrada sai na leitura:** a leitura descarta quem ficou sem conta aberta e faz `ZREM`. Remover no evento exigiria um índice reverso (em quais sets a pessoa aparece).
+- **Conta encerrada sai na leitura:** a leitura descarta quem ficou sem conta aberta e a remoção é condicional: um script Lua tira o membro só se o score ainda é o lido (score ≤ o lido), para não apagar quem reabriu a conta e transferiu entre a leitura e a remoção. Remover no evento exigiria um índice reverso (em quais sets a pessoa aparece).
 - **Redis fora:** no consumo, a mensagem falha e volta pela retentativa; na leitura, a lista vem vazia e a Home abre normalmente.
 
 ## Consequências

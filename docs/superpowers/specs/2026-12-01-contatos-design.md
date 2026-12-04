@@ -42,7 +42,7 @@ Para as sugestões (decisão do usuário, 2026-12-01):
 - **Redis fora no consumo:** a mensagem falha e volta pela retentativa (o Redis é a fonte das sugestões, não um cache).
 
 ### 4.3 Leitura das sugestões
-- Lê os 20 do sorted set, descarta quem está sem conta aberta e os remove do set (`ZREM`), devolve os 5 primeiros com o nome cadastrado e se já é contato, **sem telefone** (§4.5).
+- Lê os 20 do sorted set, descarta quem está sem conta aberta e os remove do set, mas só se o score ainda for o lido (script Lua: `ZREM` se score ≤ o lido), para não apagar quem reabriu a conta e transferiu entre a leitura e a remoção; devolve os 5 primeiros com o nome cadastrado e se já é contato, **sem telefone** (§4.5).
 - **Redis fora na leitura:** devolve lista vazia e registra métrica; a Home abre normalmente.
 - **Trade-off aceito:** se o Redis perder os dados, as sugestões ficam vazias até as próximas transferências. Os contatos salvos não dependem do Redis.
 
