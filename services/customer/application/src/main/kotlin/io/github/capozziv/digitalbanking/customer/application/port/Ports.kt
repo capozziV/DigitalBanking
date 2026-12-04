@@ -95,6 +95,12 @@ interface AccountOwnerRepository {
     fun withOpenAccount(customerIds: Collection<UUID>): Set<UUID>
 }
 
+/** A counterpart as stored: the other customer and the instant of their last completed transfer. */
+data class RecentCounterpart(
+    val customerId: UUID,
+    val at: Instant,
+)
+
 /**
  * The people each customer transacted with last, the source of the contact suggestions (not a cache: losing it loses
  * the suggestions until the next transfers). One ordered set per customer: the member is the other customer, the score
@@ -113,15 +119,25 @@ interface RecentCounterpartStore {
         at: Instant,
     )
 
+    /** Up to [limit] counterparts of [customerId] with the instant of their last transfer, the most recent first. */
+    fun recent(
+        customerId: UUID,
+        limit: Int,
+    ): List<RecentCounterpart>
+
     /** Up to [limit] counterparts of [customerId], the most recent first. */
     fun latest(
         customerId: UUID,
         limit: Int,
-    ): List<UUID>
+    ): List<UUID> = recent(customerId, limit).map { it.customerId }
 
-    fun remove(
+    /**
+     * Removes each of [counterparts] only if its instant in the store is still no later than the one given, the one
+     * that was read: a counterpart that transacted again in the meantime (a new, later instant) stays.
+     */
+    fun removeIfUnchanged(
         customerId: UUID,
-        counterpartIds: Collection<UUID>,
+        counterparts: Collection<RecentCounterpart>,
     )
 
     companion object {

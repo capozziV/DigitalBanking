@@ -116,6 +116,28 @@ class RecordTransferCounterpartsUseCaseTest {
     }
 
     @Test
+    fun `a failure after the first direction is recorded is safe to retry, both directions end right and the order holds`() {
+        val (ana, anaAccount) = customerWithAccount()
+        val (bia, biaAccount) = customerWithAccount()
+        val (caio, caioAccount) = customerWithAccount()
+        record.execute(completed(anaAccount, caioAccount, start))
+        val toBia = completed(anaAccount, biaAccount, start.plusSeconds(60))
+        // The 3rd and 4th calls of record are the two directions of the transfer with Bia; the 2nd is Caio's other side.
+        store.failOnRecordCall = 4
+
+        assertThatThrownBy { record.execute(toBia) }.isInstanceOf(RecentCounterpartsUnavailableException::class.java)
+        assertThat(store.latest(ana, 20)).containsExactly(bia, caio)
+        assertThat(store.latest(bia, 20)).isEmpty()
+
+        record.execute(toBia)
+
+        assertThat(store.latest(ana, 20)).containsExactly(bia, caio)
+        assertThat(store.recent(ana, 20).map { it.at }).containsExactly(start.plusSeconds(60), start)
+        assertThat(store.latest(bia, 20)).containsExactly(ana)
+        assertThat(store.recent(bia, 20).map { it.at }).containsExactly(start.plusSeconds(60))
+    }
+
+    @Test
     fun `the store down fails the consumption, so the message comes back`() {
         val (_, anaAccount) = customerWithAccount()
         val (_, biaAccount) = customerWithAccount()
