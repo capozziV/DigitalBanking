@@ -79,7 +79,7 @@ class ListContactSuggestionsUseCaseTest {
 
         assertThat(suggestions.map { it.customerId }).containsExactly(people[0], people[2], people[4], people[5], people[6])
         assertThat(store.removed).containsExactly(me to setOf(people[1], people[3]))
-        assertThat(store.latest(me, 20)).doesNotContain(people[1], people[3])
+        assertThat(store.recent(me, 20).map { it.customerId }).doesNotContain(people[1], people[3])
     }
 
     @Test
@@ -100,7 +100,7 @@ class ListContactSuggestionsUseCaseTest {
         val suggestions = list.execute(Caller.Customer(me))
 
         assertThat(suggestions.map { it.customerId }).containsExactly(ana)
-        assertThat(store.latest(me, 20)).containsExactly(reopened, ana)
+        assertThat(store.recent(me, 20).map { it.customerId }).containsExactly(reopened, ana)
     }
 
     @Test
@@ -126,7 +126,8 @@ class ListContactSuggestionsUseCaseTest {
         store.removeUnavailable = true
 
         assertThat(list.execute(Caller.Customer(me)).map { it.customerId }).containsExactly(ana)
-        assertThat(metrics.unavailable).isEqualTo(1)
+        assertThat(metrics.cleanupFailures).isEqualTo(1)
+        assertThat(metrics.unavailable).describedAs("the suggestions were answered").isZero()
     }
 
     @Test

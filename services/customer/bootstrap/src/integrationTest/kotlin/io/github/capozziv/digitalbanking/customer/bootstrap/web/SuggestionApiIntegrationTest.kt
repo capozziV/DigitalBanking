@@ -78,7 +78,7 @@ class SuggestionApiIntegrationTest : CustomerIntegrationTest() {
         assertThat(body.get(1).get("isContact").asBoolean()).isFalse()
         assertThat(body.get(0).propertyNames()).containsExactlyInAnyOrder("customerId", "name", "isContact")
         // The closed one was removed from the store on the read.
-        assertThat(store.latest(me, 20)).doesNotContain(gone).hasSize(6)
+        assertThat(store.recent(me, 20).map { it.customerId }).doesNotContain(gone).hasSize(6)
     }
 
     @Test

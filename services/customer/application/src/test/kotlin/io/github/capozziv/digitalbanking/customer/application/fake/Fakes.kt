@@ -28,6 +28,9 @@ class InMemoryCustomerRepository : CustomerRepository {
     var locks = 0
         private set
 
+    /** The ids locked so far, in order. */
+    val lockedIds = mutableListOf<UUID>()
+
     override fun insertIfAbsent(customer: Customer): Boolean {
         if (customer.id in customers) return false
         if (customers.values.any { it.phone == customer.phone }) throw PhoneAlreadyInUseException(customer.phone)
@@ -39,6 +42,7 @@ class InMemoryCustomerRepository : CustomerRepository {
 
     override fun lockById(id: UUID): Customer? {
         locks++
+        lockedIds += id
         return customers[id]
     }
 
@@ -250,7 +254,14 @@ class CountingSuggestionMetrics : SuggestionMetrics {
     var unavailable = 0
         private set
 
+    var cleanupFailures = 0
+        private set
+
     override fun suggestionsUnavailable() {
         unavailable++
+    }
+
+    override fun suggestionsCleanupFailed() {
+        cleanupFailures++
     }
 }

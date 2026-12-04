@@ -60,13 +60,22 @@ class SaveContactUseCaseTest {
     }
 
     @Test
-    fun `saving locks the owner row so concurrent saves respect the limit`() {
+    fun `saving locks the owner and the recipient rows in id order`() {
         val ana = withOpenAccount()
-        val locksBefore = customers.locks
+        customers.lockedIds.clear()
 
         save.execute(Caller.Customer(me), ana, "Ana")
 
-        assertThat(customers.locks - locksBefore).isEqualTo(1)
+        // The owner lock keeps the limit under concurrent saves; the recipient lock keeps the save apart from the closing
+        // of the recipient's last account. Id order avoids a deadlock between A saving B and B saving A.
+        assertThat(customers.lockedIds).containsExactly(*listOf(me, ana).sorted().toTypedArray())
+    }
+
+    @Test
+    fun `saving a recipient that is not a customer is refused as without an open account`() {
+        assertThatThrownBy { save.execute(Caller.Customer(me), UUID.randomUUID(), "Nobody") }
+            .isInstanceOf(InvalidContactRecipientException::class.java)
+            .hasFieldOrPropertyWithValue("reason", "no_open_account")
     }
 
     @Test

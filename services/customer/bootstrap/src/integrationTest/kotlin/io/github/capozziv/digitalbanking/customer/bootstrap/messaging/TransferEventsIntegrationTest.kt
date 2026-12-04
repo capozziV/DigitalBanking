@@ -108,16 +108,16 @@ class TransferEventsIntegrationTest : CustomerIntegrationTest() {
         val biaAccount = UUID.randomUUID()
         val start = Instant.now()
         completeTransfer(anaAccount, caioAccount, start)
-        await { store.latest(ana, 20) == listOf(caio) }
+        await { store.recent(ana, 20).map { it.customerId } == listOf(caio) }
 
         completeTransfer(anaAccount, biaAccount, start.plusSeconds(60))
         await { output.out.contains("the owner of account $biaAccount is not known") }
-        assertThat(store.latest(ana, 20)).containsExactly(caio)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(caio)
         openAccount(biaAccount, bia)
 
-        await { store.latest(ana, 20) == listOf(bia, caio) }
-        assertThat(store.latest(bia, 20)).containsExactly(ana)
-        assertThat(store.latest(caio, 20)).containsExactly(ana)
+        await { store.recent(ana, 20).map { it.customerId } == listOf(bia, caio) }
+        assertThat(store.recent(bia, 20).map { it.customerId }).containsExactly(ana)
+        assertThat(store.recent(caio, 20).map { it.customerId }).containsExactly(ana)
         awaitEmpty(TRANSFERS_QUEUE)
         assertThat(visibleMessages(TRANSFERS_DLQ)).isEqualTo(dlqAtStart)
     }
@@ -135,8 +135,8 @@ class TransferEventsIntegrationTest : CustomerIntegrationTest() {
             RedisTestSupport.unpause(redis)
         }
 
-        await { store.latest(ana, 20) == listOf(bia) }
-        assertThat(store.latest(bia, 20)).containsExactly(ana)
+        await { store.recent(ana, 20).map { it.customerId } == listOf(bia) }
+        assertThat(store.recent(bia, 20).map { it.customerId }).containsExactly(ana)
         awaitEmpty(TRANSFERS_QUEUE)
         assertThat(visibleMessages(TRANSFERS_DLQ)).isEqualTo(dlqAtStart)
     }

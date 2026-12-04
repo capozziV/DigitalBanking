@@ -67,7 +67,8 @@ class ListContactSuggestionsUseCase(
         try {
             store.removeIfUnchanged(owner, gone)
         } catch (e: RecentCounterpartsUnavailableException) {
-            metrics.suggestionsUnavailable()
+            // The suggestions are still answered (filtered by the read above); the next listing retries the removal.
+            metrics.suggestionsCleanupFailed()
         }
     }
 

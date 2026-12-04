@@ -33,10 +33,10 @@ class RedisRecentCounterpartStoreIntegrationTest : CustomerIntegrationTest() {
         store.record(ana, bia, at(1))
         store.record(ana, caio, at(2))
 
-        assertThat(store.latest(ana, 20)).containsExactly(caio, bia)
-        assertThat(store.latest(ana, 1)).containsExactly(caio)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(caio, bia)
+        assertThat(store.recent(ana, 1).map { it.customerId }).containsExactly(caio)
         assertThat(redisTemplate.opsForZSet().score("customer:recent:v1:$ana", bia.toString())).isEqualTo(at(1).toEpochMilli().toDouble())
-        assertThat(store.latest(UUID.randomUUID(), 20)).isEmpty()
+        assertThat(store.recent(UUID.randomUUID(), 20)).isEmpty()
     }
 
     @Test
@@ -47,7 +47,7 @@ class RedisRecentCounterpartStoreIntegrationTest : CustomerIntegrationTest() {
 
         store.record(ana, bia, at(1))
 
-        assertThat(store.latest(ana, 20)).containsExactly(caio, bia)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(caio, bia)
     }
 
     @Test
@@ -58,7 +58,7 @@ class RedisRecentCounterpartStoreIntegrationTest : CustomerIntegrationTest() {
 
         store.record(ana, bia, at(1))
 
-        assertThat(store.latest(ana, 20)).containsExactly(bia, caio)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(bia, caio)
         assertThat(redisTemplate.opsForZSet().score("customer:recent:v1:$ana", bia.toString())).isEqualTo(at(3).toEpochMilli().toDouble())
     }
 
@@ -67,11 +67,11 @@ class RedisRecentCounterpartStoreIntegrationTest : CustomerIntegrationTest() {
         val people = (1..21L).map { second -> UUID.randomUUID().also { store.record(ana, it, at(second)) } }
 
         assertThat(redisTemplate.opsForZSet().size("customer:recent:v1:$ana")).isEqualTo(20)
-        assertThat(store.latest(ana, 50)).containsExactlyElementsOf(people.drop(1).reversed())
+        assertThat(store.recent(ana, 50).map { it.customerId }).containsExactlyElementsOf(people.drop(1).reversed())
 
         // Older than the twenty kept: recorded and cut in the same step.
         store.record(ana, UUID.randomUUID(), at(0))
-        assertThat(store.latest(ana, 50)).containsExactlyElementsOf(people.drop(1).reversed())
+        assertThat(store.recent(ana, 50).map { it.customerId }).containsExactlyElementsOf(people.drop(1).reversed())
     }
 
     @Test
@@ -84,7 +84,7 @@ class RedisRecentCounterpartStoreIntegrationTest : CustomerIntegrationTest() {
         store.removeIfUnchanged(ana, listOf(RecentCounterpart(bia, at(1)), RecentCounterpart(davi, at(3))))
         store.removeIfUnchanged(ana, emptyList())
 
-        assertThat(store.latest(ana, 20)).containsExactly(caio)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(caio)
     }
 
     @Test
@@ -117,7 +117,7 @@ class RedisRecentCounterpartStoreIntegrationTest : CustomerIntegrationTest() {
             // The timeout is 100 ms: each call must give up well under 500 ms, so a 700 ms timeout cannot pass.
             listOf<() -> Unit>(
                 { store.record(ana, bia, at(1)) },
-                { store.latest(ana, 20) },
+                { store.recent(ana, 20).map { it.customerId } },
                 { store.removeIfUnchanged(ana, listOf(RecentCounterpart(bia, at(1)))) },
             ).forEach { call ->
                 val elapsed =
@@ -131,6 +131,6 @@ class RedisRecentCounterpartStoreIntegrationTest : CustomerIntegrationTest() {
         }
 
         store.record(ana, bia, at(1))
-        assertThat(store.latest(ana, 20)).containsExactly(bia)
+        assertThat(store.recent(ana, 20).map { it.customerId }).containsExactly(bia)
     }
 }
