@@ -55,4 +55,16 @@ class JdbcAccountOwnerRepository(
             .param("customerId", customerId)
             .query(Boolean::class.java)
             .single()
+
+    /** One query on the partial index of the open accounts (account_owner_open_customer_idx). */
+    override fun withOpenAccount(customerIds: Collection<UUID>): Set<UUID> {
+        if (customerIds.isEmpty()) return emptySet()
+        return jdbcClient
+            .sql("select distinct customer_id from account_owner where customer_id in (:ids) and closed_at is null")
+            .param("ids", customerIds.toList())
+            .query(UUID::class.java)
+            .list()
+            .filterNotNull()
+            .toSet()
+    }
 }

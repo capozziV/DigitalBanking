@@ -52,7 +52,17 @@ class OpenApiIntegrationTest : CustomerIntegrationTest() {
             "POST /customers/me/contacts",
             "PATCH /customers/me/contacts/{id}",
             "DELETE /customers/me/contacts/{id}",
+            "GET /customers/me/suggestions",
         )
+    }
+
+    @Test
+    fun `the suggestions route documents its answer, without the phone`() {
+        val responses = operations().getValue("GET /customers/me/suggestions").get("responses")
+
+        assertThat(responses.propertyNames()).contains("200")
+        val schema = docs.get("components").get("schemas").get("ContactSuggestionDTO")
+        assertThat(schema.get("properties").propertyNames()).containsExactlyInAnyOrder("customerId", "name", "isContact")
     }
 
     @Test

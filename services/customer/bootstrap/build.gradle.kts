@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":libs:outbox"))
     implementation(project(":libs:outbox-relay"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
     // The project's AWS SDK BOM sits next to the Spring Cloud AWS one so its (newer) SDK version wins.
     implementation(platform(libs.spring.cloud.aws.bom))
@@ -22,6 +23,7 @@ dependencies {
     integrationTestImplementation(testFixtures(project(":libs:outbox")))
     integrationTestImplementation(project(":libs:testing-localstack"))
     integrationTestImplementation(project(":libs:testing-security"))
+    integrationTestImplementation(project(":libs:testing-redis"))
     integrationTestImplementation(project(":libs:security-caller")) // Caller, to run use cases directly in the concurrency tests
     integrationTestImplementation("org.springframework.boot:spring-boot-starter-webmvc")
     integrationTestImplementation("org.springframework.boot:spring-boot-starter-jdbc")

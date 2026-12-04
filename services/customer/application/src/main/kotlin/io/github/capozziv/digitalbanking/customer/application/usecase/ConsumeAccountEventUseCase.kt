@@ -36,6 +36,9 @@ class ConsumeAccountEventUseCase(
         when (event) {
             is ReceivedEvent.AccountOpened -> {
                 tx.inTransaction {
+                    // lockById returns null when the customer row is missing (an account of a customer this service
+                    // never registered). Ignored on purpose, as in close: no contact can point to such a customer
+                    // (foreign key), so there is nothing to serialize against, and the owner is still recorded.
                     customers.lockById(event.customerId)
                     accountOwners.recordOpened(event.accountId, event.customerId)
                 }

@@ -4,6 +4,8 @@ import io.github.capozziv.digitalbanking.customer.application.port.AccountOwnerR
 import io.github.capozziv.digitalbanking.customer.application.port.ContactRepository
 import io.github.capozziv.digitalbanking.customer.application.port.CustomerRepository
 import io.github.capozziv.digitalbanking.customer.application.port.EventOutbox
+import io.github.capozziv.digitalbanking.customer.application.port.RecentCounterpartStore
+import io.github.capozziv.digitalbanking.customer.application.port.SuggestionMetrics
 import io.github.capozziv.digitalbanking.customer.application.port.TransactionRunner
 import io.github.capozziv.digitalbanking.customer.application.usecase.ChangeCustomerStatusUseCase
 import io.github.capozziv.digitalbanking.customer.application.usecase.ChangePhoneUseCase
@@ -12,7 +14,9 @@ import io.github.capozziv.digitalbanking.customer.application.usecase.DeleteCont
 import io.github.capozziv.digitalbanking.customer.application.usecase.FindCustomerByPhoneUseCase
 import io.github.capozziv.digitalbanking.customer.application.usecase.GetCustomerUseCase
 import io.github.capozziv.digitalbanking.customer.application.usecase.GetOwnCustomerUseCase
+import io.github.capozziv.digitalbanking.customer.application.usecase.ListContactSuggestionsUseCase
 import io.github.capozziv.digitalbanking.customer.application.usecase.ListContactsUseCase
+import io.github.capozziv.digitalbanking.customer.application.usecase.RecordTransferCounterpartsUseCase
 import io.github.capozziv.digitalbanking.customer.application.usecase.RegisterCustomerUseCase
 import io.github.capozziv.digitalbanking.customer.application.usecase.RenameContactUseCase
 import io.github.capozziv.digitalbanking.customer.application.usecase.SaveContactUseCase
@@ -105,4 +109,21 @@ class UseCaseConfiguration {
         contacts: ContactRepository,
         tx: TransactionRunner,
     ) = ConsumeAccountEventUseCase(customers, accountOwners, contacts, tx)
+
+    @Bean
+    fun recordTransferCounterpartsUseCase(
+        accountOwners: AccountOwnerRepository,
+        store: RecentCounterpartStore,
+        tx: TransactionRunner,
+    ) = RecordTransferCounterpartsUseCase(accountOwners, store, tx)
+
+    @Bean
+    fun listContactSuggestionsUseCase(
+        customers: CustomerRepository,
+        accountOwners: AccountOwnerRepository,
+        contacts: ContactRepository,
+        store: RecentCounterpartStore,
+        metrics: SuggestionMetrics,
+        tx: TransactionRunner,
+    ) = ListContactSuggestionsUseCase(customers, accountOwners, contacts, store, metrics, tx)
 }

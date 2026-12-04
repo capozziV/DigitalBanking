@@ -102,4 +102,24 @@ class JdbcAccountOwnerRepositoryIntegrationTest : CustomerIntegrationTest() {
         assertThat(owners.hasOpenAccount(onlyClosed)).isFalse()
         assertThat(owners.hasOpenAccount(UUID.randomUUID())).isFalse()
     }
+
+    @Test
+    fun `of a list of customers, only those with an open account are answered, in one read`() {
+        val open = UUID.randomUUID()
+        owners.recordOpened(UUID.randomUUID(), open)
+        val reopened = UUID.randomUUID()
+        val old = UUID.randomUUID()
+        owners.recordOpened(old, reopened)
+        owners.recordClosed(old, closedAt)
+        owners.recordOpened(UUID.randomUUID(), reopened)
+        owners.recordOpened(UUID.randomUUID(), reopened)
+        val closed = UUID.randomUUID()
+        val account = UUID.randomUUID()
+        owners.recordOpened(account, closed)
+        owners.recordClosed(account, closedAt)
+        val unknown = UUID.randomUUID()
+
+        assertThat(owners.withOpenAccount(listOf(open, reopened, closed, unknown))).containsExactlyInAnyOrder(open, reopened)
+        assertThat(owners.withOpenAccount(emptyList())).isEmpty()
+    }
 }

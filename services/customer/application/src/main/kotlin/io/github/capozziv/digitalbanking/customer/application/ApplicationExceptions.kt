@@ -42,3 +42,8 @@ class ContactAlreadyExistsException : RuntimeException("the contact already exis
 class UnknownAccountOwnerException(
     val accountId: UUID,
 ) : RuntimeException("the owner of account $accountId is not known")
+
+/** The store of the recent counterparts (Redis) did not answer. */
+class RecentCounterpartsUnavailableException(
+    cause: Throwable,
+) : RuntimeException("the recent counterparts are unavailable: ${cause.message}", cause)
