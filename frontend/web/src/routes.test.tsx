@@ -28,6 +28,7 @@ describe('routes', () => {
     ['/inicio', 'Início'],
     ['/extrato', 'Extrato'],
     ['/transferir', 'Transferir'],
+    ['/contatos', 'Contatos'],
     ['/notificacoes', 'Notificações'],
     ['/minha-conta', 'Minha conta'],
   ])('opens %s with the title "%s · capzzPay"', async (path, title) => {

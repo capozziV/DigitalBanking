@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import type { AccountSummary, DailyLimit, Entry } from '@/lib/api-types';
+import type { AccountSummary, DailyLimit, Entry, SuggestionDTO } from '@/lib/api-types';
 import { bff, BffError } from '@/lib/bff-client';
 
 export interface HomeDTO {
   account: AccountSummary | null;
   dailyLimit: DailyLimit | null;
   latestEntries: Entry[];
+  /** Who the customer sent money to lately; absent from an older BFF. */
+  suggestions?: SuggestionDTO[];
 }
 
 export const NO_ACCOUNT: HomeDTO = { account: null, dailyLimit: null, latestEntries: [] };

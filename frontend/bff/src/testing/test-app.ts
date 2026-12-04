@@ -27,6 +27,8 @@ export interface SignedIn {
   get(path: string): request.Test;
   post(path: string): request.Test;
   put(path: string): request.Test;
+  patch(path: string): request.Test;
+  delete(path: string): request.Test;
 }
 
 export interface TestApp {
@@ -92,6 +94,8 @@ export async function createTestApp(
         get: (path) => http().get(path).set('Cookie', cookie),
         post: (path) => http().post(path).set('Cookie', cookie).set('X-CSRF-Token', csrf),
         put: (path) => http().put(path).set('Cookie', cookie).set('X-CSRF-Token', csrf),
+        patch: (path) => http().patch(path).set('Cookie', cookie).set('X-CSRF-Token', csrf),
+        delete: (path) => http().delete(path).set('Cookie', cookie).set('X-CSRF-Token', csrf),
       };
     },
     close: () => app.close(),

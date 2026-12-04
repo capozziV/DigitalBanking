@@ -7,6 +7,6 @@ import org.junit.jupiter.api.Test
 class AwsProfileConfigIntegrationTest {
     @Test
     fun `the aws profile resolves the AWS endpoints to blank`() {
-        AwsProfileConfigAssertions.assertEndpointsBlank("customer.aws.endpoint")
+        AwsProfileConfigAssertions.assertEndpointsBlank("customer.aws.endpoint", "spring.cloud.aws.sqs.endpoint")
     }
 }

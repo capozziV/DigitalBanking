@@ -1,8 +1,12 @@
 package io.github.capozziv.digitalbanking.customer.adapters.web
 
 import io.github.capozziv.digitalbanking.customer.application.CallerHasNoCustomerException
+import io.github.capozziv.digitalbanking.customer.application.ContactAlreadyExistsException
+import io.github.capozziv.digitalbanking.customer.application.ContactLimitReachedException
+import io.github.capozziv.digitalbanking.customer.application.ContactNotFoundException
 import io.github.capozziv.digitalbanking.customer.application.CustomerNotFoundByPhoneException
 import io.github.capozziv.digitalbanking.customer.application.CustomerNotFoundException
+import io.github.capozziv.digitalbanking.customer.application.InvalidContactRecipientException
 import io.github.capozziv.digitalbanking.customer.application.PhoneAlreadyInUseException
 import org.slf4j.LoggerFactory
 import org.springframework.beans.TypeMismatchException
@@ -25,6 +29,12 @@ import java.net.URI
 class InvalidPhoneException(
     val field: String,
 ) : RuntimeException("$field is not a valid phone")
+
+/** A body field that bean validation cannot check, such as a contact name (checked by the domain after the trim). */
+class InvalidFieldException(
+    val field: String,
+    val reason: String,
+) : RuntimeException("$field $reason")
 
 /** A field that failed validation, as listed in `errors` of the validation-error problem. */
 data class InvalidField(
@@ -53,6 +63,34 @@ class ProblemDetailsExceptionHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler
     fun handle(e: InvalidPhoneException) =
         badRequest(listOf(InvalidField(e.field, "must be a Brazilian mobile number in E.164, such as +5511987654321")))
+
+    @ExceptionHandler
+    fun handle(e: InvalidFieldException) = badRequest(listOf(InvalidField(e.field, e.reason)))
+
+    @ExceptionHandler
+    fun handle(e: ContactNotFoundException) =
+        problem(HttpStatus.NOT_FOUND, "contact-not-found", "Contact not found", "No contact of the caller has this id")
+
+    @ExceptionHandler
+    fun handle(e: InvalidContactRecipientException) =
+        problem(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            "invalid-contact-recipient",
+            "Invalid contact recipient",
+            "The recipient cannot be a contact",
+        ).also { it.setProperty("reason", e.reason) }
+
+    @ExceptionHandler
+    fun handle(e: ContactLimitReachedException) =
+        problem(HttpStatus.UNPROCESSABLE_CONTENT, "contact-limit-reached", "Contact limit reached", "The customer already has 100 contacts")
+
+    /**
+     * A save lost the race to another save of the same recipient, and the winner was deleted before it could be read:
+     * rare, and a repeat settles it.
+     */
+    @ExceptionHandler
+    fun handle(e: ContactAlreadyExistsException) =
+        problem(HttpStatus.CONFLICT, "contact-conflict", "Contact conflict", "The contact changed concurrently; repeat the request")
 
     /** Only a service token has no customer; the route rules already keep it away, so this is a second fence. */
     @ExceptionHandler

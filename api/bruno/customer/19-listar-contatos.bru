@@ -1,0 +1,21 @@
+meta {
+  name: Listar contatos
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/customers/me/contacts
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("200 com o contato salvo, o nome e o telefone do destinatario", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.lengthOf(1);
+    expect(res.body[0].id).to.equal(bru.getVar("contactId"));
+    expect(res.body[0].recipientCustomerId).to.equal(bru.getVar("recipientId"));
+    expect(res.body[0].phone).to.equal(bru.getVar("recipientPhone"));
+  });
+}

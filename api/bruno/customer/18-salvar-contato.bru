@@ -1,0 +1,58 @@
+meta {
+  name: Salvar contato (repetido devolve o mesmo)
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/customers/me/contacts
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "recipientCustomerId": "{{recipientId}}",
+    "name": "Outro nome"
+  }
+}
+
+script:pre-request {
+  // O destinatario abre conta no accounts; o customer sabe disso ao consumir o AccountOpened (fila
+  // customer-accounts.fifo). Ate la o salvamento e 422 no_open_account: tenta por ate 30 s e guarda o contato criado.
+  const axios = require("axios");
+  const base = bru.getEnvVar("baseUrl");
+  await axios.post(`${base}/accounts`, null, {
+    headers: { Authorization: `Bearer ${bru.getVar("recipientToken")}`, "Idempotency-Key": bru.interpolate("{{$guid}}") },
+  });
+  const headers = { Authorization: `Bearer ${bru.getVar("customerToken")}` };
+  let saved = false;
+  let lastStatus;
+  let lastData;
+  for (let i = 0; i < 30 && !saved; i++) {
+    // O axios do Bruno lanca erro em qualquer status >= 400 (ignora validateStatus): o 422 de antes do consumo cai no catch.
+    try {
+      const r = await axios.post(`${base}/customers/me/contacts`,
+        { recipientCustomerId: bru.getVar("recipientId"), name: "  Destinatario  " },
+        { headers });
+      bru.setVar("contactId", r.data.id);
+      saved = true;
+    } catch (e) {
+      lastStatus = e.response?.status;
+      lastData = e.response?.data;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+  if (!saved) throw new Error(`o contato nao foi salvo em 30 s (ultimo status ${lastStatus}, corpo ${JSON.stringify(lastData)}): o customer consumiu o AccountOpened?`);
+}
+
+tests {
+  // O nome sem os espacos das pontas; o repetido nao renomeia.
+  test("200 com o contato ja salvo, o mesmo id e o nome original", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.id).to.equal(bru.getVar("contactId"));
+    expect(res.body.name).to.equal("Destinatario");
+    expect(res.body.recipientName).to.equal("Destinatario Bruno");
+    expect(res.body.phone).to.equal(bru.getVar("recipientPhone"));
+  });
+}

@@ -11,10 +11,12 @@ import { LocalIdentityProvider } from './identity/local-identity-provider.js';
 import { LOGGER, createLogger } from './observability/logger.js';
 import { KEY_VALUE_STORE, type KeyValueStore } from './redis/key-value-store.js';
 import { RedisKeyValueStore } from './redis/redis-key-value-store.js';
+import { ContactsController } from './screens/contacts.controller.js';
 import { HomeController } from './screens/home.controller.js';
 import { NotificationsController } from './screens/notifications.controller.js';
 import { ProfileController } from './screens/profile.controller.js';
 import { RecipientTokenService } from './screens/recipient-token.js';
+import { SuggestionTokenService } from './screens/suggestion-token.js';
 import { TransfersController } from './screens/transfers.controller.js';
 import { SessionGuard } from './session/session.guard.js';
 import { CLOCK, SessionService } from './session/session.service.js';
@@ -26,6 +28,7 @@ import { CLOCK, SessionService } from './session/session.service.js';
     ProfileController,
     HomeController,
     TransfersController,
+    ContactsController,
     NotificationsController,
   ],
   providers: [
@@ -55,6 +58,7 @@ import { CLOCK, SessionService } from './session/session.service.js';
     SessionGuard,
     BackendClient,
     RecipientTokenService,
+    SuggestionTokenService,
   ],
   exports: [SessionGuard, SessionService, BackendClient, APP_CONFIG, LOGGER],
 })

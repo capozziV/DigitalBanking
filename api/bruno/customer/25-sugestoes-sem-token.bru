@@ -1,0 +1,17 @@
+meta {
+  name: Sugestoes sem token
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/customers/me/suggestions
+  body: none
+  auth: none
+}
+
+tests {
+  test("401 sem token", function () {
+    expect(res.status).to.equal(401);
+  });
+}
