@@ -65,23 +65,24 @@ export function HomePage() {
         </div>
       ) : null}
       {home === null && !failed ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-busy="true">
-          <Skeleton className="h-56 rounded-2xl" />
-          <Skeleton className="h-56 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-72 rounded-2xl" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12" aria-busy="true">
+          <Skeleton className="h-56 rounded-2xl lg:col-span-8" />
+          <Skeleton className="h-56 rounded-2xl lg:col-span-4" />
+          <Skeleton className="h-28 rounded-2xl lg:col-span-4" />
+          <Skeleton className="h-28 rounded-2xl lg:col-span-8" />
+          <Skeleton className="h-72 rounded-2xl lg:col-span-12" />
         </div>
       ) : null}
       {home !== null ? (
         <>
           {account ? (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Reveal>
-                <GlassPanel className="flex h-full flex-col p-5">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-4">
+              <Reveal className="lg:col-span-8">
+                <GlassPanel className="flex h-full flex-col justify-center p-5 lg:p-6">
                   <div className="mb-5">
                     <BalanceSummary account={account} />
                   </div>
-                  <div className="mt-auto flex gap-2">
+                  <div className="flex gap-2">
                     <Button asChild className="flex-1">
                       <Link to="/transferir">Transferir</Link>
                     </Button>
@@ -91,12 +92,18 @@ export function HomePage() {
                   </div>
                 </GlassPanel>
               </Reveal>
-              <Reveal delay={0.08} className="flex items-center justify-center py-2">
-                <AccountCard type={account.type as AccountType} size="lg" />
+              <Reveal
+                delay={0.08}
+                className="flex items-center justify-center py-2 lg:col-span-4 lg:block lg:py-0 lg:[container-type:inline-size]"
+              >
+                <AccountCard type={account.type as AccountType} size="lg" fillOnDesktop />
               </Reveal>
               {limit ? (
-                <Reveal delay={0.16}>
-                  <GlassPanel className="p-5">
+                <Reveal
+                  delay={0.16}
+                  className={suggestions.length > 0 ? 'lg:col-span-4' : 'lg:col-span-12'}
+                >
+                  <GlassPanel className="h-full p-5">
                     <span className="text-xs tracking-wide text-muted-foreground uppercase">
                       Limite diário · {formatCents(limit.used)} de {formatCents(limit.limit)}
                     </span>
@@ -118,8 +125,8 @@ export function HomePage() {
                 </Reveal>
               ) : null}
               {suggestions.length > 0 ? (
-                <Reveal delay={0.2} className="lg:col-span-2">
-                  <GlassPanel className="px-5 py-4">
+                <Reveal delay={0.2} className={limit ? 'lg:col-span-8' : 'lg:col-span-12'}>
+                  <GlassPanel className="h-full px-5 py-4">
                     <h2 className="mb-3 font-heading text-base font-semibold">Enviar de novo</h2>
                     <ul className="flex gap-4 overflow-x-auto pb-1">
                       {suggestions.map((suggestion) => (
@@ -148,7 +155,7 @@ export function HomePage() {
                   </GlassPanel>
                 </Reveal>
               ) : null}
-              <Reveal delay={0.24} className={limit ? undefined : 'lg:col-span-2'}>
+              <Reveal delay={0.24} className="lg:col-span-12">
                 <GlassPanel className="px-5 py-4">
                   <h2 className="mb-1 font-heading text-base font-semibold">Últimos lançamentos</h2>
                   {home.latestEntries.length > 0 ? (

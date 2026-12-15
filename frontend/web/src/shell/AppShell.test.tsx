@@ -76,6 +76,15 @@ describe('AppShell', () => {
     );
   });
 
+  it('gives only the home the wide block next to the menu', () => {
+    const { unmount } = renderWithProviders(<AppShell />, { route: '/inicio' });
+    expect(screen.getByRole('main')).toHaveClass('lg:mx-0', 'lg:max-w-[80rem]');
+    unmount();
+    renderWithProviders(<AppShell />, { route: '/extrato' });
+    expect(screen.getByRole('main')).not.toHaveClass('lg:mx-0');
+    expect(screen.getByRole('main')).not.toHaveClass('lg:max-w-[80rem]');
+  });
+
   it('shows the footer', () => {
     renderWithProviders(<AppShell />, { route: '/inicio' });
     expect(screen.getByRole('contentinfo')).toHaveTextContent('© 2026 capzz.labs');

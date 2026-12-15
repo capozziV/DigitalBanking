@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { AmbientLights } from '@/design/AmbientLights';
 import { PageTransition } from '@/design/motion';
+import { cn } from '@/lib/utils';
 import { Footer } from '@/shell/Footer';
 import { NotificationBell } from '@/shell/NotificationBell';
 import { SideNav } from '@/shell/SideNav';
@@ -18,6 +19,8 @@ import {
 /** Frame of every customer screen: lights, navigation, the bell, the screen and the footer. */
 export function AppShell() {
   const { signOutFailed } = useSession();
+  // Only the home is laid out in wide bands, flush with the menu and the footer.
+  const wide = useLocation().pathname === '/inicio';
 
   // The bell is right at once (the session does not carry the count), then every 30 s.
   useEffect(() => {
@@ -35,7 +38,12 @@ export function AppShell() {
           <span className="font-heading text-lg font-bold tracking-[-0.03em]">capzzPay</span>
           <NotificationBell />
         </header>
-        <main className="mx-auto w-full max-w-[70rem] flex-1 px-5 pt-4 pb-8 lg:px-10 lg:pt-10">
+        <main
+          className={cn(
+            'mx-auto w-full max-w-[70rem] flex-1 px-5 pt-4 pb-8 lg:px-10 lg:pt-10',
+            wide && 'lg:mx-0 lg:max-w-[80rem]',
+          )}
+        >
           {signOutFailed ? (
             <div
               role="alert"

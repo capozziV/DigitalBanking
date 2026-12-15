@@ -141,6 +141,22 @@
   }
 }
 
+/* Home on desktop: the card is flat and fills its column (the parent is a size container) and the
+   row height, so its top and bottom line up with the balance panel next to it. */
+@media (width >= 64rem) {
+  .account-card[data-fill-desktop='true'] {
+    --card-width: 100cqw;
+    --card-tilt-x: 0deg;
+    --card-tilt-y: 0deg;
+    width: var(--card-width);
+    height: 100%;
+    aspect-ratio: auto;
+    transform: none;
+    animation: none;
+    will-change: auto;
+  }
+}
+
 .account-card::after {
   content: '';
   position: absolute;

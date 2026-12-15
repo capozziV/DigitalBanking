@@ -159,7 +159,7 @@ Pilha de sistema: SF Pro no Apple (Display nos títulos, Text no corpo), Segoe U
 ## Layout
 
 - **Celular (< 1024 px):** barra superior fina (marca e sininho), conteúdo com respiro de 20 px e uma barra de abas de vidro flutuando acima do indicador de início (64 px de altura, 12 px das bordas, respeitando a área segura).
-- **Computador (≥ 1024 px):** barra lateral fixa de 240 px (marca, sininho, cinco destinos, Sair embaixo) e uma coluna de conteúdo de até 70 rem com respiro de 40 px.
+- **Computador (≥ 1024 px):** barra lateral fixa de 240 px (marca, sininho, cinco destinos, Sair embaixo) e uma coluna de conteúdo de até 75 rem (1200 px) colada à barra lateral, com respiro de 40 px, alinhada ao rodapé. Início usa faixas numa grade de 12 colunas com 16 px de espaço: Saldo (8) e cartão (4); Limite diário (4) e Enviar de novo (8); Últimos lançamentos (12).
 - Rodapé "© 2026 capzz.labs" no fim da coluna de conteúdo.
 - Cinco destinos, na mesma ordem nos dois formatos: Início, Extrato, Transferir, Notificações, Minha conta.
 

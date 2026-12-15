@@ -8,6 +8,11 @@ interface AccountCardProps {
   still?: boolean;
   /** Below 1024 px the card shrinks to a compact width, so a form under it stays close to the top. */
   compactOnPhone?: boolean;
+  /**
+   * From 1024 px up the card takes the full width of its container (the parent must set
+   * `container-type: inline-size`), and the height of its row, flat and still.
+   */
+  fillOnDesktop?: boolean;
 }
 
 /**
@@ -20,6 +25,7 @@ export function AccountCard({
   size = 'md',
   still = false,
   compactOnPhone = false,
+  fillOnDesktop = false,
 }: AccountCardProps) {
   const reduced = usePrefersReducedMotion();
   const label = accountTypeLabel(type);
@@ -31,6 +37,7 @@ export function AccountCard({
       data-finish={type.toLowerCase()}
       data-size={size}
       data-compact-phone={compactOnPhone ? 'true' : undefined}
+      data-fill-desktop={fillOnDesktop ? 'true' : undefined}
       data-still={String(still || reduced)}
     >
       <div className="account-card__brand">capzzPay</div>

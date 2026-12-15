@@ -154,7 +154,73 @@ describe('HomePage', () => {
     bff.only('/bff/home').respond(200, { account, dailyLimit: null, latestEntries: [] });
     const grid = (await screen.findByTestId('balance')).closest('.grid');
     // An implicit auto column grows to the card's min-content and pushes the page sideways.
-    expect(grid).toHaveClass('grid-cols-1', 'lg:grid-cols-2');
+    expect(grid).toHaveClass('grid-cols-1', 'lg:grid-cols-12', 'lg:gap-4');
+  });
+
+  describe('desktop bands', () => {
+    // The grid cell that holds a block: the direct child of the page grid.
+    const span = (element: HTMLElement | null) => element?.closest('.grid > *');
+    const withData = async (suggestions: unknown[], dailyLimit: unknown) => {
+      await open();
+      bff.only('/bff/home').respond(200, {
+        account,
+        dailyLimit,
+        suggestions,
+        latestEntries: [entry('1', 'CREDIT', 100000, 'Transferência recebida')],
+      });
+      await screen.findByTestId('balance');
+    };
+    const limit = { limit: 500000, used: 120000, available: 380000 };
+    const suggestion = { ref: 'r1', name: 'Ana', intentRef: 'i1' };
+
+    it('lays the blocks in bands: balance 8 and card 4, limit 4 and suggestions 8, entries 12', async () => {
+      await withData([suggestion], limit);
+      expect(span(screen.getByTestId('balance'))).toHaveClass('lg:col-span-8');
+      expect(span(screen.getByRole('img', { name: 'Cartão Gold' }))).toHaveClass('lg:col-span-4');
+      expect(span(screen.getByRole('progressbar'))).toHaveClass('lg:col-span-4');
+      expect(span(screen.getByRole('heading', { name: 'Enviar de novo' }))).toHaveClass(
+        'lg:col-span-8',
+      );
+      expect(span(screen.getByRole('heading', { name: 'Últimos lançamentos' }))).toHaveClass(
+        'lg:col-span-12',
+      );
+    });
+
+    it('keeps the phone order of the blocks', async () => {
+      await withData([suggestion], limit);
+      const grid = screen.getByTestId('balance').closest('.grid');
+      const blocks = [
+        screen.getByTestId('balance'),
+        screen.getByRole('img', { name: 'Cartão Gold' }),
+        screen.getByRole('progressbar'),
+        screen.getByRole('heading', { name: 'Enviar de novo' }),
+        screen.getByRole('heading', { name: 'Últimos lançamentos' }),
+      ];
+      expect(blocks.map((block) => Array.from(grid?.children ?? []).indexOf(span(block)!))).toEqual(
+        [0, 1, 2, 3, 4],
+      );
+    });
+
+    it('makes the card fill its column on desktop, which measures its own width', async () => {
+      await withData([suggestion], limit);
+      const card = screen.getByRole('img', { name: 'Cartão Gold' });
+      // The card takes the column width through a container query (--card-width: 100cqw).
+      expect(card).toHaveAttribute('data-fill-desktop', 'true');
+      expect(span(card)).toHaveClass('lg:[container-type:inline-size]');
+      expect(span(card)).toHaveClass('lg:block', 'lg:py-0');
+    });
+
+    it('lets the remaining block fill the band when the limit or the suggestions are missing', async () => {
+      await withData([suggestion], null);
+      expect(span(screen.getByRole('heading', { name: 'Enviar de novo' }))).toHaveClass(
+        'lg:col-span-12',
+      );
+    });
+
+    it('lets the limit fill its band alone when there are no suggestions', async () => {
+      await withData([], limit);
+      expect(span(screen.getByRole('progressbar'))).toHaveClass('lg:col-span-12');
+    });
   });
 
   it('greets from the session while the home is loading, so nothing moves when it arrives', async () => {
@@ -163,8 +229,8 @@ describe('HomePage', () => {
     // The placeholder takes the shape of the loaded grid (four blocks, two columns from 1024 px),
     // so the footer starts below the fold instead of jumping when the data arrives.
     const busy = document.querySelector('[aria-busy="true"]');
-    expect(busy).toHaveClass('grid-cols-1', 'lg:grid-cols-2');
-    expect(busy?.children).toHaveLength(4);
+    expect(busy).toHaveClass('grid-cols-1', 'lg:grid-cols-12');
+    expect(busy?.children).toHaveLength(5);
   });
 
   it('fills the limit bar in proportion to what was used', async () => {
