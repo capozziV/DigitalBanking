@@ -35,7 +35,7 @@ export function AppShell() {
           <span className="font-heading text-lg font-bold tracking-[-0.03em]">capzzPay</span>
           <NotificationBell />
         </header>
-        <main className="mx-auto w-full max-w-[70rem] flex-1 px-5 pt-4 pb-8 lg:px-10 lg:pt-10">
+        <main className="mx-auto w-full max-w-[70rem] flex-1 px-5 pt-4 pb-8 lg:mx-0 lg:max-w-[80rem] lg:px-10 lg:pt-10">
           {signOutFailed ? (
             <div
               role="alert"
