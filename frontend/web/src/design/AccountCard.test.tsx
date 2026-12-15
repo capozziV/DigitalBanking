@@ -30,6 +30,19 @@ describe('AccountCard', () => {
     expect(card).not.toHaveTextContent('••••');
   });
 
+  it('can fill its container from 1024 px up, and does not by default', () => {
+    const { unmount } = render(<AccountCard type="GOLD" size="lg" fillOnDesktop />);
+    expect(screen.getByRole('img', { name: 'Cartão Gold' })).toHaveAttribute(
+      'data-fill-desktop',
+      'true',
+    );
+    unmount();
+    render(<AccountCard type="GOLD" size="lg" />);
+    expect(screen.getByRole('img', { name: 'Cartão Gold' })).not.toHaveAttribute(
+      'data-fill-desktop',
+    );
+  });
+
   it('can shrink on phones while keeping its size from 1024 px up', () => {
     render(<AccountCard type="BLACK" size="lg" compactOnPhone />);
     const card = screen.getByRole('img', { name: 'Cartão Black' });

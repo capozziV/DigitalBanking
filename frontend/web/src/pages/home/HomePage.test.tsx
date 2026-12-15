@@ -158,7 +158,8 @@ describe('HomePage', () => {
   });
 
   describe('desktop bands', () => {
-    const span = (element: HTMLElement | null) => element?.closest('[data-band]');
+    // The grid cell that holds a block: the direct child of the page grid.
+    const span = (element: HTMLElement | null) => element?.closest('.grid > *');
     const withData = async (suggestions: unknown[], dailyLimit: unknown) => {
       await open();
       bff.only('/bff/home').respond(200, {
@@ -187,10 +188,26 @@ describe('HomePage', () => {
 
     it('keeps the phone order of the blocks', async () => {
       await withData([suggestion], limit);
-      const order = Array.from(document.querySelectorAll('[data-band]')).map((band) =>
-        band.getAttribute('data-band'),
+      const grid = screen.getByTestId('balance').closest('.grid');
+      const blocks = [
+        screen.getByTestId('balance'),
+        screen.getByRole('img', { name: 'Cartão Gold' }),
+        screen.getByRole('progressbar'),
+        screen.getByRole('heading', { name: 'Enviar de novo' }),
+        screen.getByRole('heading', { name: 'Últimos lançamentos' }),
+      ];
+      expect(blocks.map((block) => Array.from(grid?.children ?? []).indexOf(span(block)!))).toEqual(
+        [0, 1, 2, 3, 4],
       );
-      expect(order).toEqual(['balance', 'card', 'limit', 'suggestions', 'entries']);
+    });
+
+    it('makes the card fill its column on desktop, which measures its own width', async () => {
+      await withData([suggestion], limit);
+      const card = screen.getByRole('img', { name: 'Cartão Gold' });
+      // The card takes the column width through a container query (--card-width: 100cqw).
+      expect(card).toHaveAttribute('data-fill-desktop', 'true');
+      expect(span(card)).toHaveClass('lg:[container-type:inline-size]');
+      expect(span(card)).not.toHaveClass('lg:justify-center');
     });
 
     it('lets the remaining block fill the band when the limit or the suggestions are missing', async () => {

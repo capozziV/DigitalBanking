@@ -77,7 +77,7 @@ export function HomePage() {
         <>
           {account ? (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-4">
-              <Reveal className="lg:col-span-8" band="balance">
+              <Reveal className="lg:col-span-8">
                 <GlassPanel className="flex h-full flex-col justify-center p-5 lg:p-6">
                   <div className="mb-5">
                     <BalanceSummary account={account} />
@@ -94,16 +94,14 @@ export function HomePage() {
               </Reveal>
               <Reveal
                 delay={0.08}
-                className="flex items-center justify-center py-2 lg:col-span-4 lg:py-0"
-                band="card"
+                className="flex items-center justify-center py-2 lg:col-span-4 lg:block lg:py-3 lg:[container-type:inline-size]"
               >
-                <AccountCard type={account.type as AccountType} size="lg" />
+                <AccountCard type={account.type as AccountType} size="lg" fillOnDesktop />
               </Reveal>
               {limit ? (
                 <Reveal
                   delay={0.16}
                   className={suggestions.length > 0 ? 'lg:col-span-4' : 'lg:col-span-12'}
-                  band="limit"
                 >
                   <GlassPanel className="h-full p-5">
                     <span className="text-xs tracking-wide text-muted-foreground uppercase">
@@ -127,11 +125,7 @@ export function HomePage() {
                 </Reveal>
               ) : null}
               {suggestions.length > 0 ? (
-                <Reveal
-                  delay={0.2}
-                  className={limit ? 'lg:col-span-8' : 'lg:col-span-12'}
-                  band="suggestions"
-                >
+                <Reveal delay={0.2} className={limit ? 'lg:col-span-8' : 'lg:col-span-12'}>
                   <GlassPanel className="h-full px-5 py-4">
                     <h2 className="mb-3 font-heading text-base font-semibold">Enviar de novo</h2>
                     <ul className="flex gap-4 overflow-x-auto pb-1">
@@ -161,7 +155,7 @@ export function HomePage() {
                   </GlassPanel>
                 </Reveal>
               ) : null}
-              <Reveal delay={0.24} className="lg:col-span-12" band="entries">
+              <Reveal delay={0.24} className="lg:col-span-12">
                 <GlassPanel className="px-5 py-4">
                   <h2 className="mb-1 font-heading text-base font-semibold">Últimos lançamentos</h2>
                   {home.latestEntries.length > 0 ? (

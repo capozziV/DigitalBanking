@@ -56,26 +56,16 @@ export function Reveal({
   children,
   delay = 0,
   className,
-  band,
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
-  /** Names the block in a page grid (`data-band`), for layout and tests. */
-  band?: string;
 }) {
   const reduced = usePrefersReducedMotion();
-  if (reduced) {
-    return (
-      <div className={className} data-band={band}>
-        {children}
-      </div>
-    );
-  }
+  if (reduced) return <div className={className}>{children}</div>;
   return (
     <div
       className={cn('reveal', className)}
-      data-band={band}
       style={{ '--reveal-delay': `${delay}s` } as CSSProperties}
     >
       {children}
