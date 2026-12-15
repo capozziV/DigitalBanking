@@ -48,7 +48,21 @@ class OpenApiIntegrationTest : CustomerIntegrationTest() {
             "GET /admin/customers/{id}",
             "PUT /admin/customers/{id}/status",
             "GET /internal/customers/{id}",
+            "GET /customers/me/contacts",
+            "POST /customers/me/contacts",
+            "PATCH /customers/me/contacts/{id}",
+            "DELETE /customers/me/contacts/{id}",
+            "GET /customers/me/suggestions",
         )
+    }
+
+    @Test
+    fun `the suggestions route documents its answer, without the phone`() {
+        val responses = operations().getValue("GET /customers/me/suggestions").get("responses")
+
+        assertThat(responses.propertyNames()).contains("200")
+        val schema = docs.get("components").get("schemas").get("ContactSuggestionDTO")
+        assertThat(schema.get("properties").propertyNames()).containsExactlyInAnyOrder("customerId", "name", "isContact")
     }
 
     @Test
@@ -105,5 +119,24 @@ class OpenApiIntegrationTest : CustomerIntegrationTest() {
                 .get("phone")
                 .get("pattern")
         assertThat(pattern.asString()).isEqualTo(PhoneNumber.PATTERN)
+    }
+
+    @Test
+    fun `the contact routes document their answers and errors`() {
+        val operations = operations()
+
+        assertThat(operations.getValue("GET /customers/me/contacts").get("responses").propertyNames()).contains("200")
+        assertThat(operations.getValue("POST /customers/me/contacts").get("responses").propertyNames())
+            .contains("201", "200", "400", "404", "409", "422")
+        assertThat(operations.getValue("PATCH /customers/me/contacts/{id}").get("responses").propertyNames()).contains("200", "400", "404")
+        assertThat(operations.getValue("DELETE /customers/me/contacts/{id}").get("responses").propertyNames()).contains("204", "404")
+        val name =
+            docs
+                .get("components")
+                .get("schemas")
+                .get("SaveContactDTO")
+                .get("properties")
+                .get("name")
+        assertThat(name.get("maxLength").asInt()).isEqualTo(40)
     }
 }

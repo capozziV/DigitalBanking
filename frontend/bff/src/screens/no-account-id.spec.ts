@@ -52,6 +52,12 @@ const ROUTES: Route[] = [
     },
   },
   { route: 'GET /bff/transfers/:id', call: (u) => u.get(`/bff/transfers/${IDS.transfer}`) },
+  { route: 'GET /bff/contacts', call: (u) => u.get('/bff/contacts') },
+  {
+    route: 'PATCH /bff/contacts/:id',
+    call: (u) => u.patch(`/bff/contacts/${IDS.contact}`).send({ name: 'Bruninho' }),
+  },
+  { route: 'DELETE /bff/contacts/:id', call: (u) => u.delete(`/bff/contacts/${IDS.contact}`) },
   { route: 'GET /bff/notifications', call: (u) => u.get('/bff/notifications') },
   {
     route: 'GET /bff/notifications/unread-count',
@@ -89,6 +95,13 @@ describe('no account or customer id reaches the browser', () => {
       status: 'COMPENSATED',
       failureReason: 'account-closed',
     };
+    const contactDto = {
+      id: IDS.contact,
+      recipientCustomerId: IDS.otherCustomer,
+      name: 'Bruninho',
+      recipientName: 'Bruno Lima',
+      phone: '+5521987654321',
+    };
     t = await createTestApp();
     t.backend
       .on('GET', `${URLS.customer}/customers/me`, { body: customer })
@@ -96,6 +109,13 @@ describe('no account or customer id reaches the browser', () => {
       .on('PUT', `${URLS.customer}/customers/me/phone`, { body: customer })
       .on('GET', `${URLS.customer}/customers/lookup?phone=%2B55${PHONE}`, {
         body: { customerId: IDS.otherCustomer, fullName: 'Bruno Lima' },
+      })
+      .on('GET', `${URLS.customer}/customers/me/contacts`, { body: [contactDto] })
+      .on('PATCH', `${URLS.customer}/customers/me/contacts/${IDS.contact}`, { body: contactDto })
+      .on('DELETE', `${URLS.customer}/customers/me/contacts/${IDS.contact}`, { status: 204 })
+      .on('POST', `${URLS.customer}/customers/me/contacts`, { status: 201, body: contactDto })
+      .on('GET', `${URLS.customer}/customers/me/suggestions`, {
+        body: [{ customerId: IDS.otherCustomer, name: 'Bruno Lima', isContact: false }],
       })
       .on('GET', `${URLS.accounts}/accounts/me`, { body: account })
       .on('POST', `${URLS.accounts}/accounts`, { status: 201, body: account })
@@ -178,6 +198,33 @@ describe('no account or customer id reaches the browser', () => {
       expectNoIds(response.text);
     },
   );
+
+  it('suggestions reach the browser as a ref and a name only, and resolve without ids or phones', async () => {
+    const home = await user.get('/bff/home').expect(200);
+    expectNoIds(home.text);
+    expect(home.body.suggestions).toEqual([
+      {
+        ref: expect.any(String),
+        intentRef: expect.any(String),
+        name: 'Bruno Lima',
+        isContact: false,
+      },
+    ]);
+    const found = await user
+      .get('/bff/transfers/recipient')
+      .query({ suggestion: home.body.suggestions[0].ref })
+      .expect(200);
+    expectNoIds(found.text);
+    const created = await user
+      .post('/bff/transfers')
+      .set('Idempotency-Key', 'key-2')
+      .send({
+        recipientToken: found.body.recipientToken,
+        amount: 100,
+      })
+      .expect(201);
+    expectNoIds(created.text);
+  });
 
   it('covers every route of the BFF', () => {
     const { router } = t.app.getHttpAdapter().getInstance() as {

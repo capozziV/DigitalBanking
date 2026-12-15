@@ -64,6 +64,19 @@ export class BackendClient {
     return this.request<T>(service, 'PUT', path, body, options);
   }
 
+  patch<T = unknown>(
+    service: BackendService,
+    path: string,
+    body: unknown,
+    options: CallOptions,
+  ): Promise<T> {
+    return this.request<T>(service, 'PATCH', path, body, options);
+  }
+
+  delete<T = unknown>(service: BackendService, path: string, options: CallOptions): Promise<T> {
+    return this.request<T>(service, 'DELETE', path, undefined, options);
+  }
+
   private async request<T>(
     service: BackendService,
     method: string,

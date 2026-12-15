@@ -18,6 +18,26 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${CUSTOMER_JWT_ISSUER_URI:http://localhost:8090/default}
+  cloud:
+    aws:
+      # The same endpoint and region as the outbox relay (customer.aws.*): LocalStack by default, blank on AWS (real
+      # endpoint and default credential chain). An endpoint comes with static test credentials (AwsCredentialsConfiguration
+      # without the relay; the relay's provider, by the same rule, with it).
+      region:
+        static: ${customer.aws.region}
+      sqs:
+        endpoint: ${customer.aws.endpoint}
+        # Each message is consumed in a span that continues the trace of its traceparent attribute (set by the outbox
+        # relay); off by default in Spring Cloud AWS.
+        observation-enabled: true
+  data:
+    redis:
+      # The source of the contact suggestions (RedisRecentCounterpartStore), not a cache. A command fails fast with
+      # Redis down: the consumption of TransferCompleted fails and the message comes back; the read answers empty.
+      host: ${CUSTOMER_REDIS_HOST:localhost}
+      port: ${CUSTOMER_REDIS_PORT:6379}
+      timeout: ${CUSTOMER_REDIS_TIMEOUT:100ms}
+      connect-timeout: ${CUSTOMER_REDIS_TIMEOUT:100ms}
 
 digitalbanking:
   observability:
@@ -38,6 +58,14 @@ customer:
     max-cycle-duration: 10s
     retry-backoff: 1s
     max-retry-backoff: 30s
+  queues:
+    accounts: ${CUSTOMER_ACCOUNTS_QUEUE:customer-accounts.fifo}
+    transfers: ${CUSTOMER_TRANSFERS_QUEUE:customer-transfers.fifo}
+    accounts-dlq: ${CUSTOMER_ACCOUNTS_DLQ:customer-accounts-dlq.fifo}
+    transfers-dlq: ${CUSTOMER_TRANSFERS_DLQ:customer-transfers-dlq.fifo}
+  dlq-metrics:
+    # How often the customer.dlq.messages gauge reads the DLQ depths from SQS (a scrape only reads the last value).
+    refresh-interval: ${CUSTOMER_DLQ_METRICS_REFRESH_INTERVAL:30s}
   aws:
     # LocalStack by default; an empty CUSTOMER_AWS_ENDPOINT uses the real AWS endpoint and credential chain.
     endpoint: ${CUSTOMER_AWS_ENDPOINT:http://localhost:4566}
@@ -73,9 +101,14 @@ management:
       export:
         url: ${digitalbanking.observability.otlp-endpoint}/v1/metrics
         step: 10s
+  health:
+    redis:
+      # Only the suggestions depend on Redis, and they degrade to an empty list: an outage must not turn the service DOWN.
+      enabled: false
   endpoints:
     web:
       exposure:
+        # customer.dlq.messages is read from /actuator/metrics (admin only).
         include: health,metrics
   endpoint:
     health:

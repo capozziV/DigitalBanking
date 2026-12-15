@@ -13,7 +13,7 @@
 ## Serviços
 | Serviço | Responsabilidade | Dados |
 |---|---|---|
-| customer | Cadastro e status do cliente (porta 8085, eventos `customer-events.fifo`) | PostgreSQL próprio |
+| customer | Cadastro e status do cliente, contatos e sugestões de contato (porta 8085, eventos `customer-events.fifo`) | PostgreSQL próprio + Redis (sugestões) |
 | accounts | Contas, ledger imutável e saldo (fonte da verdade) | PostgreSQL |
 | transfers | Saga orquestrada de transferência, idempotência, limite diário | PostgreSQL + Redis |
 | statement | Extrato para leitura (CQRS) | DynamoDB + Redis (cache da 1ª página) |
@@ -91,6 +91,7 @@ O BFF não passa pelo API Gateway: chama os Services do cluster direto. Testes m
 - Para mostrar o nome da outra parte, o `notification` consome também `AccountOpened` (`accounts-events.fifo`) e `CustomerRegistered` (`customer-events.fifo`, fila `notification-customer.fifo`) numa projeção própria; o texto é montado na leitura (ver [ADR 0025](adr/0025-nome-da-contraparte-nas-notificacoes.md)).
 - Idempotência do consumidor pela tabela `processed_events`, gravada na mesma transação das notificações; a mensagem é confirmada só depois do commit.
 - O `statement` (porta 8084, sem PostgreSQL) consome `AccountOpened` e `LedgerEntryRecorded` do `accounts-events.fifo` na fila FIFO `statement-accounts.fifo`, com DLQ `statement-accounts-dlq.fifo` (120 recebimentos, visibilidade 30 s: cerca de 1 hora de retentativa antes da DLQ, para o DynamoDB fora não tirar o lançamento do extrato; uma mensagem envenenada segura os lançamentos seguintes da mesma conta por esse tempo, e passada 1 hora o lançamento vai para a DLQ sem alarme). Não usa `processed_events`: o `PutItem` condicional é a idempotência.
+- O `customer` consome `AccountOpened` e `AccountClosed` (`accounts-events.fifo`, fila `customer-accounts.fifo`) e `TransferCompleted` (`transfers-events.fifo`, fila `customer-transfers.fifo`), cada uma com DLQ. Os eventos de conta mantêm o dono de cada conta no PostgreSQL; `TransferCompleted` alimenta, num sorted set do Redis por cliente (fonte das sugestões, não cache), as pessoas com quem o cliente transferiu por último. Idempotência pelas chaves naturais e por `ZADD GT`; conta encerrada sai das sugestões na leitura (ver [ADR 0030](adr/0030-sugestoes-de-contato-no-redis.md)).
 - (ver [ADR 0003](adr/0003-transactional-outbox-e-mensageria.md), [ADR 0015](adr/0015-outbox-relay-lider-e-sns-fifo.md), [ADR 0017](adr/0017-notification-com-banco-e-consumo-sqs.md) e [ADR 0018](adr/0018-chave-do-extrato-pela-sequencia.md))
 
 ### Borda e segurança

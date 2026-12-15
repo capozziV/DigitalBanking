@@ -5,7 +5,13 @@ import type { AccountSummary, Entry } from '@/lib/api-types';
 import { FakeBff } from '@/lib/test-support';
 import { fakeSession } from '@/test/fake-session';
 import { renderWithProviders } from '@/test/render';
+import { Route, Routes, useLocation } from 'react-router';
 import { HomePage } from './HomePage';
+
+function LocationProbe() {
+  const location = useLocation();
+  return <p data-testid="where">{`${location.pathname} ${JSON.stringify(location.state)}`}</p>;
+}
 
 vi.mock('@/lib/session', async () => (await import('@/test/fake-session')).fakeSessionModule());
 
@@ -88,6 +94,46 @@ describe('HomePage', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Transferir' })).toHaveAttribute('href', '/transferir');
     expect(screen.getByRole('link', { name: 'Extrato' })).toHaveAttribute('href', '/extrato');
+  });
+
+  describe('suggestions', () => {
+    const suggestions = [
+      { ref: 'ref-ana', intentRef: 'intent-ana', name: 'Ana Souza', isContact: false },
+      { ref: 'ref-bia', intentRef: 'intent-bia', name: 'Bia Lima', isContact: true },
+    ];
+    const home = { account, dailyLimit: null, latestEntries: [] };
+
+    it('shows only the name of who the customer sent money to, and opens Transferir by the ref', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/transferir" element={<LocationProbe />} />
+        </Routes>,
+      );
+      await waitFor(() => expect(bff.pending('/bff/home')).toHaveLength(1));
+      bff.only('/bff/home').respond(200, { ...home, suggestions });
+      expect(await screen.findByRole('heading', { name: 'Enviar de novo' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Transferir para Bia Lima' })).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Transferir para Ana Souza' }));
+      expect(await screen.findByTestId('where')).toHaveTextContent(
+        '/transferir {"suggestion":"ref-ana","intentRef":"intent-ana"}',
+      );
+    });
+
+    it('does not show the section without suggestions, or when the BFF omits them', async () => {
+      await open();
+      bff.only('/bff/home').respond(200, { ...home, suggestions: [] });
+      await screen.findByTestId('balance');
+      expect(screen.queryByRole('heading', { name: 'Enviar de novo' })).toBeNull();
+    });
+
+    it('never puts the ref in the page text', async () => {
+      await open();
+      bff.only('/bff/home').respond(200, { ...home, suggestions });
+      await screen.findByRole('heading', { name: 'Enviar de novo' });
+      expect(document.body.textContent).not.toContain('ref-ana');
+    });
   });
 
   it('highlights a negative balance as it is, with the available balance below', async () => {

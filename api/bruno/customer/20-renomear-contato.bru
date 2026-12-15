@@ -1,0 +1,25 @@
+meta {
+  name: Renomear contato
+  type: http
+  seq: 20
+}
+
+patch {
+  url: {{baseUrl}}/customers/me/contacts/{{contactId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Dest"
+  }
+}
+
+tests {
+  test("200 com o nome novo", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.id).to.equal(bru.getVar("contactId"));
+    expect(res.body.name).to.equal("Dest");
+  });
+}

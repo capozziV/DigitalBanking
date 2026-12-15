@@ -229,6 +229,22 @@ Confira o extrato de uma conta pela API. Depois da troca, rodar o script de novo
 
 **Extrato já perdido** (o LocalStack antigo parou ou foi recriado antes da cópia; `docker start` não devolve a tabela, porque ele roda sem persistência). Não há o que migrar: suba a stack nova (passo 8), faça backup com `pg_dump` do banco `accounts` e republique pelo outbox, primeiro os lançamentos e depois as aberturas de conta (`update outbox set published_at = null where event_type = 'LedgerEntryRecorded'`, depois `'AccountOpened'`). O `statement` grava por `accountId` + `sequence` com `PutItem` condicional e o `notification` descarta eventos já processados, então o reenvio não duplica nada. Confira que o extrato tem um item por lançamento do ledger e que a contagem de notificações por tipo não mudou. Foi assim que a stack `capzzpay` voltou em 2026-11-23 (#234). Antes de começar, confira de qual pasta e com qual `.env` a stack foi subida (`docker compose ls` mostra o arquivo de configuração): uma stack subida por uma worktree usa o `.env` dela, e o do checkout principal pode estar desatualizado. O `smoke.sh` cria clientes, contas e transferências: não o rode numa stack com dados que você quer manter como estão.
 
+### Atualizar uma stack anterior a Contatos
+Vale para a stack criada antes de Contatos (#274). O script `ready.d` só roda quando o LocalStack sobe, e numa stack já de pé ele não roda sozinho: rode-o à mão. Antes de recriar `customer` e `accounts`, crie as filas. A migration `V12` do `accounts` republica a abertura e o encerramento das contas antigas para preencher os donos de conta no `customer`; sem as filas, esses eventos se perdem.
+
+1. Crie as filas `customer-accounts.fifo` e `customer-transfers.fifo`, com as DLQs e as inscrições com filtro (`AccountOpened`/`AccountClosed` e `TransferCompleted`). Se a stack usa outro projeto compose, exporte `COMPOSE_PROJECT_NAME` antes:
+```bash
+docker compose --env-file infra/local/.env -f infra/local/docker-compose.yml exec localstack bash /etc/localstack/init/ready.d/06-customer-queues.sh
+```
+2. Recrie `customer` e depois `accounts`, porque o `accounts` consulta o `customer` a cada abertura de conta:
+```bash
+docker compose --env-file infra/local/.env -f infra/local/docker-compose.yml --profile apps up -d --no-deps customer
+docker compose --env-file infra/local/.env -f infra/local/docker-compose.yml --profile apps up -d --no-deps accounts
+```
+O `customer` agora usa Redis, pelas variáveis `CUSTOMER_REDIS_HOST` e `CUSTOMER_REDIS_PORT` (padrão `localhost` e `6379`; no compose, `redis`).
+
+Armadilha: o SNS FIFO descarta uma publicação com o mesmo `event_id` feita menos de 5 minutos depois da original. Se for republicar o outbox logo depois de criar contas em teste local, espere 5 minutos.
+
 ## 5. Conferir a API pelo nginx
 Primeiro o health, que deve responder `"status":"UP"` (aberto, sem token; os detalhes só para admin). Depois o seed do dono (abaixo) e o smoke. Os dois pegam tokens no `mock-oauth2-server` com `infra/local/auth/token.sh` e precisam dos cinco serviços no ar. O passo 6 do smoke (observabilidade) precisa ainda do BFF e do `--profile observability`, que só existem no compose: com os serviços em `bootRun`, ele é pulado com um `AVISO` (veja [Observabilidade](#observabilidade)):
 ```bash

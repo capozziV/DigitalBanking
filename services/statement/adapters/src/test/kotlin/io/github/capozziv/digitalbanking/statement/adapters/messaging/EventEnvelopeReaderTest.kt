@@ -61,6 +61,13 @@ class EventEnvelopeReaderTest {
     }
 
     @Test
+    fun `AccountClosed is ignored, so its republication by the accounts outbox changes nothing`() {
+        val body = envelope("AccountClosed", 1, """{"accountId":"$accountId","customerId":"$customerId"}""")
+
+        assertThat(reader.read(body)).isEqualTo(ReceivedEvent.Ignored("AccountClosed", 1))
+    }
+
+    @Test
     fun `an unsupported version of a known event is ignored`() {
         assertThat(reader.read(envelope("LedgerEntryRecorded", 2, ledgerPayload())))
             .isEqualTo(ReceivedEvent.Ignored("LedgerEntryRecorded", 2))

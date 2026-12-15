@@ -16,6 +16,7 @@ requiredEnv:
   - CUSTOMER_DB_URL
   - CUSTOMER_JWT_ISSUER_URI
   - CUSTOMER_TOPIC_ARN
+  - CUSTOMER_REDIS_HOST
 
 env:
   # Coletor ADOT do namespace (chart otel-collector, OTLP/HTTP); so existe na AWS. Coletor fora nao atrasa o servico.
@@ -29,6 +30,13 @@ env:
   CUSTOMER_AWS_ENDPOINT: ""
   CUSTOMER_AWS_REGION: sa-east-1
   CUSTOMER_TOPIC_ARN: ""
+  # Redis do ElastiCache (o mesmo do statement e do transfers): fonte das sugestoes de contato, chaves com o prefixo customer:.
+  CUSTOMER_REDIS_HOST: ""
+  CUSTOMER_REDIS_PORT: "6379"
+  CUSTOMER_ACCOUNTS_QUEUE: customer-accounts.fifo
+  CUSTOMER_TRANSFERS_QUEUE: customer-transfers.fifo
+  CUSTOMER_ACCOUNTS_DLQ: customer-accounts-dlq.fifo
+  CUSTOMER_TRANSFERS_DLQ: customer-transfers-dlq.fifo
 
 secretEnv:
   customer-db:

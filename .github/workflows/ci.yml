@@ -60,6 +60,8 @@ jobs:
               - 'services/accounts/bootstrap/src/contractTest/resources/contracts/messaging/**'
             customer:
               - 'services/customer/**'
+              - 'services/accounts/bootstrap/src/contractTest/resources/contracts/messaging/**'
+              - 'services/transfers/bootstrap/src/contractTest/resources/contracts/messaging/**'
             frontend:
               - 'frontend/**'
             e2e:

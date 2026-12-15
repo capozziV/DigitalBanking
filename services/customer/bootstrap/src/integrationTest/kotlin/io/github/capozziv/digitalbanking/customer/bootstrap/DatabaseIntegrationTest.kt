@@ -45,6 +45,54 @@ class DatabaseIntegrationTest : CustomerIntegrationTest() {
     }
 
     @Test
+    fun `the application user writes account owners without deleting them and deletes contacts`() {
+        val account = UUID.randomUUID()
+        appJdbc
+            .sql("insert into account_owner (account_id, customer_id) values (:id, :customer)")
+            .param("id", account)
+            .param("customer", UUID.randomUUID())
+            .update()
+        assertThat(appJdbc.sql("update account_owner set closed_at = now() where account_id = :id").param("id", account).update())
+            .isEqualTo(1)
+        assertThatThrownBy { appJdbc.sql("delete from account_owner where account_id = :id").param("id", account).update() }
+            .isInstanceOf(DataAccessException::class.java)
+
+        val contact = UUID.randomUUID()
+        appJdbc
+            .sql(
+                """
+                insert into contact (id, owner_customer_id, recipient_customer_id, name, created_at, updated_at)
+                values (:id, :owner, :recipient, 'Ana', now(), now())
+                """.trimIndent(),
+            ).param("id", contact)
+            .param("owner", insertCustomer())
+            .param("recipient", insertCustomer())
+            .update()
+        assertThat(appJdbc.sql("update contact set name = 'Bia' where id = :id").param("id", contact).update()).isEqualTo(1)
+        assertThat(appJdbc.sql("delete from contact where id = :id").param("id", contact).update()).isEqualTo(1)
+    }
+
+    @Test
+    fun `the contact name column accepts 1 to 40 characters`() {
+        val insert =
+            """
+            insert into contact (id, owner_customer_id, recipient_customer_id, name, created_at, updated_at)
+            values (:id, :owner, :recipient, :name, now(), now())
+            """.trimIndent()
+        listOf("", "x".repeat(41)).forEach { name ->
+            assertThatThrownBy {
+                appJdbc
+                    .sql(insert)
+                    .param("id", UUID.randomUUID())
+                    .param("owner", insertCustomer())
+                    .param("recipient", insertCustomer())
+                    .param("name", name)
+                    .update()
+            }.describedAs("'$name'").isInstanceOf(DataAccessException::class.java)
+        }
+    }
+
+    @Test
     fun `the status column only accepts ACTIVE and BLOCKED`() {
         assertThatThrownBy {
             appJdbc

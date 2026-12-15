@@ -2,6 +2,8 @@ import { BadRequestException, Controller, Get, Query, UseGuards } from '@nestjs/
 import { BackendClient } from '../backend/backend-client.js';
 import { CurrentSession, SessionGuard } from '../session/session.guard.js';
 import type { Session } from '../session/session.service.js';
+import { SuggestionTokenService } from './suggestion-token.js';
+import type { ContactSuggestionDTO } from './contacts.js';
 import { orNull, toAccountView, toEntryView, type AccountDTO, type StatementDTO } from './views.js';
 
 const LATEST_ENTRIES = 5;
@@ -22,18 +24,22 @@ interface DailyLimitDTO {
 @Controller()
 @UseGuards(SessionGuard)
 export class HomeController {
-  constructor(private readonly backend: BackendClient) {}
+  constructor(
+    private readonly backend: BackendClient,
+    private readonly suggestionTokens: SuggestionTokenService,
+  ) {}
 
   @Get('home')
   async home(@CurrentSession() session: Session) {
     const options = { token: session.accessToken };
     const account = await this.backend.get<AccountDTO>('accounts', '/accounts/me', options);
     // Statement default page (the cached one); the screen shows its first entries.
-    const [limit, statement] = await Promise.all([
+    const [limit, statement, suggestions] = await Promise.all([
       this.backend.get<DailyLimitDTO>('transfers', `/accounts/${account.id}/daily-limit`, options),
       orNull(
         this.backend.get<StatementDTO>('statement', `/accounts/${account.id}/statement`, options),
       ),
+      this.suggestionsOf(session),
     ]);
     return {
       account: toAccountView(account),
@@ -45,7 +51,32 @@ export class HomeController {
       latestEntries: (statement ?? EMPTY_STATEMENT).entries
         .slice(0, LATEST_ENTRIES)
         .map(toEntryView),
+      suggestions,
     };
+  }
+
+  /**
+   * Who the customer paid or was paid by lately: a name and an opaque ref (the customer stays in Redis). The list is a
+   * convenience, so any failure of the customer service is an empty list, never a failed Home.
+   */
+  private async suggestionsOf(session: Session) {
+    try {
+      const found = await this.backend.get<ContactSuggestionDTO[]>(
+        'customer',
+        '/customers/me/suggestions',
+        { token: session.accessToken },
+      );
+      return await Promise.all(
+        found.map(async ({ customerId, name, isContact }) => ({
+          ref: await this.suggestionTokens.issue(customerId, name, session.id),
+          intentRef: await this.suggestionTokens.intentRef(session.email, customerId),
+          name,
+          isContact,
+        })),
+      );
+    } catch {
+      return [];
+    }
   }
 
   @Get('statement')

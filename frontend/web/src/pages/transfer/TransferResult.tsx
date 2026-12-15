@@ -136,6 +136,21 @@ export function TransferResult({
         </GlassPanel>
       </Reveal>
 
+      {created.contactSaved === true ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Contato salvo.
+        </p>
+      ) : null}
+      {created.contactSaved === false ? (
+        <p
+          role="status"
+          className="rounded-xl border border-line bg-glass px-4 py-3 text-left text-sm"
+        >
+          A transferência segue normal, mas não conseguimos salvar o contato. Você pode salvar numa
+          próxima transferência para o mesmo celular.
+        </p>
+      ) : null}
+
       {resumed ? (
         <p
           role="status"

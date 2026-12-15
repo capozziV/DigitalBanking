@@ -21,5 +21,10 @@ class CustomerSecurityConfiguration {
             authorize(HttpMethod.GET, "/customers/me", hasAnyRole(CUSTOMER, ADMIN))
             authorize(HttpMethod.PUT, "/customers/me/phone", hasAnyRole(CUSTOMER, ADMIN))
             authorize(HttpMethod.GET, "/customers/lookup", hasAnyRole(CUSTOMER, ADMIN))
+            authorize(HttpMethod.GET, "/customers/me/contacts", hasAnyRole(CUSTOMER, ADMIN))
+            authorize(HttpMethod.POST, "/customers/me/contacts", hasAnyRole(CUSTOMER, ADMIN))
+            authorize(HttpMethod.PATCH, "/customers/me/contacts/{id}", hasAnyRole(CUSTOMER, ADMIN))
+            authorize(HttpMethod.DELETE, "/customers/me/contacts/{id}", hasAnyRole(CUSTOMER, ADMIN))
+            authorize(HttpMethod.GET, "/customers/me/suggestions", hasAnyRole(CUSTOMER, ADMIN))
         }
 }

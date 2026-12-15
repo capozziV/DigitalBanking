@@ -198,6 +198,12 @@ services:
       CUSTOMER_DB_OWNER_USER: customer_owner
       CUSTOMER_DB_OWNER_PASSWORD: ${CUSTOMER_DB_OWNER_PASSWORD:-customer_owner}
       CUSTOMER_AWS_ENDPOINT: http://localstack:4566
+      CUSTOMER_REDIS_HOST: redis
+      CUSTOMER_REDIS_PORT: "6379"
+      CUSTOMER_ACCOUNTS_QUEUE: customer-accounts.fifo
+      CUSTOMER_TRANSFERS_QUEUE: customer-transfers.fifo
+      CUSTOMER_ACCOUNTS_DLQ: customer-accounts-dlq.fifo
+      CUSTOMER_TRANSFERS_DLQ: customer-transfers-dlq.fifo
       CUSTOMER_JWT_ISSUER_URI: http://mock-oauth2-server:8080/default
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       OTEL_SERVICE_NAME: customer

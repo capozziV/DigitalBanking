@@ -1,0 +1,18 @@
+meta {
+  name: Apagar contato de novo
+  type: http
+  seq: 23
+}
+
+delete {
+  url: {{baseUrl}}/customers/me/contacts/{{contactId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("404 contact-not-found", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.type).to.contain("contact-not-found");
+  });
+}

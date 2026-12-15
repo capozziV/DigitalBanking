@@ -79,6 +79,13 @@ export const routes: RouteObject[] = [
                   Component: (await import('@/pages/transfer/TransferPage')).TransferPage,
                 }),
               },
+              {
+                path: 'contatos',
+                handle: titled('Contatos'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/contacts/ContactsPage')).ContactsPage,
+                }),
+              },
               { path: 'avisos', element: <Navigate to="/notificacoes" replace /> },
               {
                 path: 'notificacoes',
