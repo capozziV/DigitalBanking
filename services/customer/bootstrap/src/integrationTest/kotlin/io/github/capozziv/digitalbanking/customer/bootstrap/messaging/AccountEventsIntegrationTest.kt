@@ -42,6 +42,7 @@ import java.net.http.HttpResponse
 import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import software.amazon.awssdk.services.sns.model.MessageAttributeValue as SnsAttribute
 
@@ -87,9 +88,15 @@ class AccountEventsIntegrationTest : CustomerIntegrationTest() {
         dlqAtStart = visibleMessages(ACCOUNTS_DLQ)
     }
 
-    /** A contact of [owner] (a new customer) for [recipient], written straight to the repository. */
-    private fun contactFor(recipient: UUID) =
-        Contact(UUID.randomUUID(), insertCustomer(), recipient, ContactName("Contact"), Instant.now(), Instant.now()).also(contacts::insert)
+    /**
+     * A contact of [owner] (a new customer) for [recipient], written straight to the repository. Its instants are in whole
+     * microseconds, as the clock bean ticks: PostgreSQL keeps no more, and on Linux `Instant.now()` carries nanoseconds,
+     * so the contact read back would not equal this one.
+     */
+    private fun contactFor(recipient: UUID): Contact {
+        val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
+        return Contact(UUID.randomUUID(), insertCustomer(), recipient, ContactName("Contact"), now, now).also(contacts::insert)
+    }
 
     @Test
     fun `an account opened published on the accounts topic records its owner, once however often it arrives`() {
