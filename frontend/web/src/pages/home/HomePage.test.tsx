@@ -207,7 +207,7 @@ describe('HomePage', () => {
       // The card takes the column width through a container query (--card-width: 100cqw).
       expect(card).toHaveAttribute('data-fill-desktop', 'true');
       expect(span(card)).toHaveClass('lg:[container-type:inline-size]');
-      expect(span(card)).not.toHaveClass('lg:justify-center');
+      expect(span(card)).toHaveClass('lg:block', 'lg:py-0');
     });
 
     it('lets the remaining block fill the band when the limit or the suggestions are missing', async () => {

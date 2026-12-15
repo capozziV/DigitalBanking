@@ -94,7 +94,7 @@ export function HomePage() {
               </Reveal>
               <Reveal
                 delay={0.08}
-                className="flex items-center justify-center py-2 lg:col-span-4 lg:block lg:py-3 lg:[container-type:inline-size]"
+                className="flex items-center justify-center py-2 lg:col-span-4 lg:block lg:py-0 lg:[container-type:inline-size]"
               >
                 <AccountCard type={account.type as AccountType} size="lg" fillOnDesktop />
               </Reveal>

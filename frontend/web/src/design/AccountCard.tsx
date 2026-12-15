@@ -10,7 +10,7 @@ interface AccountCardProps {
   compactOnPhone?: boolean;
   /**
    * From 1024 px up the card takes the full width of its container (the parent must set
-   * `container-type: inline-size`), with a gentler tilt so it stays inside that width.
+   * `container-type: inline-size`), and the height of its row, flat and still.
    */
   fillOnDesktop?: boolean;
 }

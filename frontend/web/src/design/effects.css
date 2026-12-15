@@ -141,16 +141,19 @@
   }
 }
 
-/* Home on desktop: the card fills its column (the parent is a size container) and tilts less,
-   so the visible outline stays inside the column instead of floating away from its neighbour. */
+/* Home on desktop: the card is flat and fills its column (the parent is a size container) and the
+   row height, so its top and bottom line up with the balance panel next to it. */
 @media (width >= 64rem) {
   .account-card[data-fill-desktop='true'] {
-    /* A few pixels short of the column: the tilt makes the near edge stick out by about that much. */
-    --card-width: calc(100cqw - 4px);
-    --card-tilt-x: 3deg;
-    --card-tilt-y: -3deg;
+    --card-width: 100cqw;
+    --card-tilt-x: 0deg;
+    --card-tilt-y: 0deg;
     width: var(--card-width);
-    animation-name: card-float-fill;
+    height: 100%;
+    aspect-ratio: auto;
+    transform: none;
+    animation: none;
+    will-change: auto;
   }
 }
 
@@ -244,17 +247,6 @@
   }
   50% {
     transform: perspective(900px) translateY(-6px) rotateX(6deg) rotateY(8deg);
-  }
-}
-
-@keyframes card-float-fill {
-  0%,
-  100% {
-    transform: perspective(900px) translateY(0) rotateX(var(--card-tilt-x))
-      rotateY(var(--card-tilt-y));
-  }
-  50% {
-    transform: perspective(900px) translateY(-3px) rotateX(1.5deg) rotateY(2deg);
   }
 }
 
